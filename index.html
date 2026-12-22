@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F20D1E">
 <title>PocketPainter</title>
-<meta name="claude:search" content="A phone app prototype for painting contractors: a login screen with cellphone number and PIN, then a home page showing a 1% cashback wallet, loyalty tier progress, a member card with QR code, monthly paint spend and recent invoices. Clean white and blue app design with a red phone-and-brush logo. Similar to a store loyalty card app.">
+<meta name="claude:search" content="A phone app prototype for painting contractors: log in with a cellphone number and PIN, see a cashback wallet and loyalty tier, browse sites with their paint colour cards, order a tinted colour with confirm checks, and a tinter screen that checks the formula. Clean white and blue app design with a red phone-and-brush logo. Similar to a store loyalty card app with job-site management.">
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,28 +15,28 @@
     --red: #F20D1E;
     --blue: #0A5FF5;
     --blue-dark: #0848BD;
+    --blue-soft: #EAF1FF;
     --ink: #0F1A24;
     --grey: #5B6672;
     --line: #E3E7EC;
     --bg: #F4F6F9;
     --card: #FFFFFF;
-    --gold: #C99A2E;
-    --silver: #8A97A6;
+    --green: #138A43;
+    --green-soft: #E6F6EC;
+    --red-soft: #FFE9EB;
     --bronze: #B06A3B;
     --radius: 18px;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
   body {
     font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    min-height: 100vh;
+    background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: clip;
   }
   .app { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; background: var(--bg); }
-  .screen { display: none; min-height: 100vh; }
-  .screen.active { display: block; }
-  button { font-family: inherit; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; color: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #9DBEFF; outline-offset: 2px; }
+  [hidden] { display: none !important; }
 
   /* ---------- Logo ---------- */
   .logo { display: flex; align-items: center; gap: 10px; }
@@ -46,7 +46,7 @@
   .wordmark .p2 { color: var(--blue); }
 
   /* ---------- Login ---------- */
-  #login { background: var(--card); padding: 0 24px 32px; }
+  #login { background: var(--card); padding: 0 24px 32px; min-height: 100vh; }
   .login-top { padding: 56px 0 28px; text-align: center; }
   .login-top .logo { justify-content: center; }
   .login-top .wordmark { font-size: 30px; }
@@ -58,15 +58,19 @@
   .input-wrap { display: flex; align-items: center; border: 2px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
   .input-wrap:focus-within { border-color: var(--blue); }
   .input-wrap .prefix { padding: 0 0 0 14px; color: var(--grey); font-weight: 600; }
-  input {
-    font-family: inherit; font-size: 18px; border: 0; outline: 0; padding: 14px; width: 100%; background: transparent; color: var(--ink);
+  input, select {
+    font-family: inherit; font-size: 17px; border: 0; outline: 0; padding: 14px; width: 100%; background: transparent; color: var(--ink);
   }
   input.pin { letter-spacing: 10px; font-weight: 700; }
   .btn {
-    display: block; width: 100%; border: 0; border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 600;
+    display: block; width: 100%; border: 0; border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 600; min-height: 52px;
   }
   .btn-primary { background: var(--blue); color: #fff; }
   .btn-primary:active { background: var(--blue-dark); }
+  .btn-primary:disabled { background: #B9C9E6; color: #fff; cursor: not-allowed; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:disabled { background: #A9D2B8; cursor: not-allowed; }
+  .btn-light { background: var(--blue-soft); color: var(--blue); }
   .btn-ghost { background: transparent; color: var(--blue); font-weight: 600; padding: 12px; }
   .error { color: var(--red); font-size: 14px; min-height: 20px; margin: -4px 0 10px; }
   .demo-hint { margin-top: 18px; background: var(--bg); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--grey); }
@@ -74,108 +78,191 @@
   .divider { text-align: center; color: var(--grey); font-size: 13px; margin: 18px 0 6px; }
   .prominent-note { text-align: center; color: var(--grey); font-size: 12px; margin-top: 28px; }
 
-  /* ---------- Home ---------- */
+  /* ---------- Shared screen parts ---------- */
   .topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 20px 8px; position: sticky; top: 0; background: var(--bg); z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 20px 10px; position: sticky; top: 0; background: var(--bg); z-index: 5;
   }
   .topbar .wordmark { font-size: 19px; }
-  .avatar {
-    width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; border: 0;
-    font-weight: 600; font-size: 15px;
+  .back {
+    width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--card); display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
   }
-  .content { padding: 4px 20px 110px; }
+  .topbar h1 { font-size: 18px; margin: 0; flex: 1; line-height: 1.2; }
+  .topbar h1 small { display: block; font-size: 12px; font-weight: 500; color: var(--grey); }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; border: 0; font-weight: 600; font-size: 15px; }
+  .content { padding: 4px 20px 120px; }
+  .content.with-bar { padding-bottom: 170px; }
   .hello { margin: 8px 0 16px; }
   .hello h2 { margin: 0; font-size: 22px; }
   .hello p { margin: 2px 0 0; color: var(--grey); font-size: 14px; }
+  .section-title { font-size: 15px; font-weight: 600; margin: 24px 0 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .section-title button { border: 0; background: none; font-size: 13px; color: var(--blue); font-weight: 600; padding: 6px 0; }
+  .muted { color: var(--grey); font-size: 13px; }
+  .pro-tag { background: var(--red); color: #fff; border-radius: 6px; font-size: 10px; font-weight: 700; padding: 2px 6px; vertical-align: middle; letter-spacing: 0.3px; }
+  .demo-note { font-size: 12px; color: var(--grey); text-align: center; margin: 18px 0 0; }
 
-  .wallet {
-    background: var(--blue); color: #fff; border-radius: var(--radius); padding: 20px; position: relative; overflow: hidden;
-  }
-  .wallet::after {
-    content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%;
-    background: rgba(255,255,255,0.08);
-  }
-  .wallet-row { display: flex; justify-content: space-between; align-items: flex-start; }
+  /* ---------- Wallet ---------- */
+  .wallet { background: var(--blue); color: #fff; border-radius: var(--radius); padding: 20px; position: relative; overflow: hidden; }
+  .wallet::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,0.08); }
+  .wallet-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
   .wallet .label { font-size: 13px; opacity: 0.85; }
   .wallet .amount { font-size: 34px; font-weight: 700; margin: 2px 0 14px; letter-spacing: -0.5px; }
-  .tier {
-    display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--bronze);
-    border-radius: 999px; padding: 4px 12px 4px 8px; font-size: 13px; font-weight: 700; position: relative; z-index: 1;
-  }
+  .tier { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--bronze); border-radius: 999px; padding: 4px 12px 4px 8px; font-size: 13px; font-weight: 700; position: relative; z-index: 1; white-space: nowrap; }
   .tier .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--bronze); }
   .progress { background: rgba(255,255,255,0.25); height: 8px; border-radius: 99px; overflow: hidden; }
   .progress > div { height: 100%; background: #fff; border-radius: 99px; }
   .progress-text { font-size: 13px; margin-top: 8px; opacity: 0.95; }
   .wallet-actions { display: flex; gap: 10px; margin-top: 16px; position: relative; z-index: 1; }
-  .wallet-actions button {
-    flex: 1; border: 0; border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 600;
-    background: rgba(255,255,255,0.18); color: #fff;
-  }
+  .wallet-actions button { flex: 1; border: 0; border-radius: 12px; padding: 11px; min-height: 44px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,0.18); color: #fff; }
   .wallet-actions button.solid { background: #fff; color: var(--blue); }
 
-  .section-title { font-size: 15px; font-weight: 600; margin: 24px 0 10px; display: flex; justify-content: space-between; align-items: baseline; }
-  .section-title a { font-size: 13px; color: var(--blue); text-decoration: none; font-weight: 600; }
-
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stats { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
   .stat { background: var(--card); border-radius: 16px; padding: 14px 16px; }
   .stat .k { font-size: 12px; color: var(--grey); }
   .stat .v { font-size: 20px; font-weight: 700; margin-top: 2px; }
-  .stat .v small { font-size: 12px; color: var(--grey); font-weight: 500; }
 
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .tile {
-    background: var(--card); border: 0; border-radius: 16px; padding: 16px 8px 14px; text-align: center; color: var(--ink);
-    font-size: 13px; font-weight: 600;
-  }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .tile { background: var(--card); border: 0; border-radius: 16px; padding: 16px 6px 14px; text-align: center; font-size: 13px; font-weight: 600; position: relative; }
   .tile .ic { width: 44px; height: 44px; border-radius: 12px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; }
+  .tile .pro-tag { position: absolute; top: 8px; right: 8px; }
   .tile:active { transform: scale(0.97); }
-  .tile .soon { display: block; font-size: 10px; color: var(--grey); font-weight: 500; margin-top: 2px; }
 
   .list { background: var(--card); border-radius: 16px; overflow: hidden; }
-  .row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; font-size: inherit; }
   .row:last-child { border-bottom: 0; }
-  .row .ic { width: 38px; height: 38px; border-radius: 10px; background: #EAF1FF; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  button.row:active { background: var(--bg); }
+  .row .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--blue-soft); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
   .row .main { flex: 1; min-width: 0; }
   .row .t { font-size: 14px; font-weight: 600; }
   .row .s { font-size: 12px; color: var(--grey); }
-  .row .r { text-align: right; font-size: 14px; font-weight: 600; }
-  .row .r small { display: block; font-size: 11px; color: #138A43; font-weight: 600; }
+  .row .r { text-align: right; font-size: 14px; font-weight: 600; flex: 0 0 auto; }
+  .row .r small { display: block; font-size: 11px; color: var(--green); font-weight: 600; }
+  .chev { color: #A3ACB6; flex: 0 0 auto; }
 
-  .pro {
-    margin-top: 24px; background: var(--ink); color: #fff; border-radius: var(--radius); padding: 20px; display: flex; gap: 14px; align-items: center;
-  }
+  .pro { margin-top: 24px; background: var(--ink); color: #fff; border-radius: var(--radius); padding: 20px; display: flex; gap: 14px; align-items: center; }
   .pro .badge { background: var(--red); border-radius: 8px; font-size: 11px; font-weight: 700; padding: 3px 8px; display: inline-block; margin-bottom: 6px; }
   .pro h3 { margin: 0; font-size: 17px; }
   .pro p { margin: 4px 0 0; font-size: 13px; opacity: 0.8; }
-  .pro button { border: 0; background: #fff; color: var(--ink); border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 13px; flex: 0 0 auto; }
-
+  .pro button { border: 0; background: #fff; color: var(--ink); border-radius: 12px; padding: 10px 14px; min-height: 44px; font-weight: 700; font-size: 13px; flex: 0 0 auto; }
   .version { text-align: center; color: #A3ACB6; font-size: 11px; margin-top: 24px; }
 
+  /* ---------- Sites ---------- */
+  .banner { background: var(--blue-soft); color: var(--blue-dark); border-radius: 14px; padding: 12px 14px; font-size: 14px; margin-bottom: 14px; }
+  .search { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; padding: 0 14px; margin-bottom: 14px; border: 2px solid transparent; }
+  .search:focus-within { border-color: var(--blue); }
+  .search input { padding: 13px 0; }
+  .site-dots { display: flex; gap: 4px; margin-top: 6px; }
+  .site-dots span { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(0,0,0,0.08); }
+
+  /* ---------- Colour cards ---------- */
+  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .ccard { background: var(--card); border: 0; border-radius: 16px; padding: 8px; text-align: left; }
+  .ccard .t { font-size: 14px; font-weight: 600; margin: 8px 4px 0; }
+  .ccard .s { font-size: 12px; color: var(--grey); margin: 0 4px 4px; }
+  /* A drawn tinting card that looks like the real label + brushed paint */
+  .tcard { background: #fff; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 3 / 5; display: flex; flex-direction: column; }
+  .tcard .lbl { padding: 7% 7% 5%; font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 7px; line-height: 1.35; text-align: center; }
+  .tcard .lbl b { font-size: 9px; display: block; letter-spacing: 0.3px; }
+  .tcard .lbl .nm { font-size: 10px; font-weight: 700; margin: 1px 0; text-transform: uppercase; }
+  .tcard .paint { flex: 1; position: relative; }
+  .tcard .paint::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 12px; background: inherit; clip-path: polygon(0 60%,5% 20%,9% 55%,14% 15%,19% 50%,25% 25%,31% 55%,37% 10%,43% 45%,50% 20%,56% 50%,62% 15%,68% 45%,74% 25%,80% 55%,86% 10%,92% 45%,100% 30%,100% 100%,0 100%); }
+  .photo-card { width: 100%; border-radius: 6px; display: block; aspect-ratio: 3 / 5; object-fit: cover; background: #eee; }
+  .big-card { max-width: 260px; margin: 0 auto; }
+  .big-card .tcard .lbl { font-size: 9px; }
+  .big-card .tcard .lbl b { font-size: 12px; }
+  .big-card .tcard .lbl .nm { font-size: 14px; }
+
+  .facts { background: var(--card); border-radius: 16px; padding: 6px 16px; }
+  .fact { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .fact:last-child { border-bottom: 0; }
+  .fact span:first-child { color: var(--grey); }
+  .fact span:last-child { font-weight: 600; text-align: right; }
+  .formula { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 6px 10px; align-items: center; font-size: 14px; }
+  .formula .sw { width: 16px; height: 16px; border-radius: 4px; }
+  .formula .amt { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { border: 2px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 14px; min-height: 44px; font-size: 15px; font-weight: 600; }
+  .chip.on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .stepper { display: flex; align-items: center; background: var(--card); border-radius: 14px; overflow: hidden; width: max-content; border: 2px solid var(--line); }
+  .stepper button { width: 52px; height: 48px; border: 0; background: none; font-size: 22px; font-weight: 600; color: var(--blue); }
+  .stepper output { width: 56px; text-align: center; font-size: 18px; font-weight: 700; }
+  .store { display: flex; align-items: center; gap: 12px; width: 100%; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; text-align: left; }
+  .store.on { border-color: var(--blue); background: var(--blue-soft); }
+  .store .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #B9C3CF; flex: 0 0 auto; }
+  .store.on .radio { border: 7px solid var(--blue); }
+  .store .t { font-weight: 600; font-size: 14px; }
+  .store .s { font-size: 12px; color: var(--grey); }
+  .select-wrap { background: var(--card); border-radius: 14px; border: 2px solid var(--line); }
+
+  .confirm-box { display: flex; gap: 12px; align-items: flex-start; background: #FFF7E0; border: 2px solid #F2C94C; border-radius: 14px; padding: 14px; cursor: pointer; }
+  .confirm-box input { width: 26px; height: 26px; padding: 0; flex: 0 0 auto; accent-color: var(--green); margin: 2px 0 0; }
+  .confirm-box span { font-size: 14px; line-height: 1.45; }
+  .warn { background: var(--red-soft); color: #A30A16; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-top: 12px; }
+
+  /* Sticky action bar above the bottom edge (order flow, tinter) */
+  .actionbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--line); padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); z-index: 10; }
+  .actionbar .sum { display: flex; justify-content: space-between; font-size: 13px; color: var(--grey); margin-bottom: 8px; }
+  .actionbar .sum b { color: var(--ink); }
+
+  /* Order status */
+  .steps { background: var(--card); border-radius: 16px; padding: 16px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; padding: 6px 0; }
+  .step .b { width: 26px; height: 26px; border-radius: 50%; background: var(--line); color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .step.done .b { background: var(--green); }
+  .step.now .b { background: var(--blue); }
+  .step .t { font-weight: 600; font-size: 14px; }
+  .step .s { font-size: 12px; color: var(--grey); }
+  .status-pill { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; background: var(--blue-soft); color: var(--blue); }
+  .status-pill.ready { background: var(--green-soft); color: var(--green); }
+
+  /* Tinter */
+  .tinter-head { background: var(--ink); color: #fff; border-radius: 16px; padding: 14px 16px; font-size: 13px; }
+  .tinter-head b { font-size: 16px; display: block; }
+  .fcheck { display: grid; grid-template-columns: minmax(0,1fr) 90px 34px; gap: 8px; align-items: center; background: var(--card); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; }
+  .fcheck .n { font-size: 14px; font-weight: 600; }
+  .fcheck .n small { display: block; color: var(--grey); font-weight: 500; font-size: 12px; }
+  .fcheck input { border: 2px solid var(--line); border-radius: 10px; padding: 10px; text-align: right; font-weight: 700; font-size: 16px; }
+  .fcheck .res { font-size: 20px; text-align: center; }
+  .fcheck.ok { box-shadow: inset 0 0 0 2px var(--green); }
+  .fcheck.bad { box-shadow: inset 0 0 0 2px var(--red); }
+
+  /* Snap cards */
+  .drop { background: var(--card); border: 2px dashed #B9C3CF; border-radius: 18px; padding: 26px 18px; text-align: center; }
+  .drop svg { margin-bottom: 8px; }
+  .drop h3 { margin: 0 0 4px; font-size: 17px; }
+  .drop p { margin: 0 0 16px; font-size: 13px; color: var(--grey); }
+  .file-btn { position: relative; overflow: hidden; }
+  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+  .thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .thumbs img { width: 72px; height: 96px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+  .found { background: var(--card); border-radius: 16px; padding: 12px; display: grid; grid-template-columns: 70px minmax(0,1fr); gap: 12px; margin-bottom: 10px; }
+  .found.flag { box-shadow: inset 0 0 0 2px #F2C94C; }
+  .found .t { font-weight: 600; font-size: 15px; }
+  .found .s { font-size: 12px; color: var(--grey); }
+  .found .flagmsg { font-size: 12px; color: #8A6100; background: #FFF7E0; border-radius: 8px; padding: 6px 8px; margin-top: 6px; }
+  .found select, .found input { border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 15px; margin-top: 6px; background: #fff; }
+  .reading { text-align: center; padding: 30px 0; }
+  .spinner { width: 40px; height: 40px; border-radius: 50%; border: 4px solid var(--blue-soft); border-top-color: var(--blue); margin: 0 auto 12px; animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
   /* ---------- Bottom nav ---------- */
-  .nav {
-    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;
-    background: #fff; border-top: 1px solid var(--line); display: flex; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-    z-index: 10;
-  }
-  .nav button { flex: 1; border: 0; background: none; color: var(--grey); font-size: 11px; font-weight: 500; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--line); display: flex; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 10; }
+  .nav button { flex: 1; border: 0; background: none; color: var(--grey); font-size: 11px; font-weight: 500; padding: 6px 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .nav button.on { color: var(--blue); font-weight: 600; }
   .nav svg { width: 24px; height: 24px; }
 
   /* ---------- Pop-ups (close only with the button, never by tapping outside) ---------- */
   .overlay { position: fixed; inset: 0; background: rgba(15,26,36,0.55); display: none; align-items: flex-end; justify-content: center; z-index: 20; }
   .overlay.open { display: flex; }
-  .sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 22px 22px 0 0; padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); text-align: center; }
+  .sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 22px 22px 0 0; padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); text-align: center; max-height: 92vh; overflow-y: auto; }
   .sheet h3 { margin: 0 0 4px; font-size: 19px; }
   .sheet p { margin: 0 0 16px; color: var(--grey); font-size: 14px; }
   .qr { width: 220px; height: 220px; margin: 0 auto 12px; display: block; }
   .card-number { font-size: 20px; font-weight: 700; letter-spacing: 1px; margin-bottom: 18px; }
 
-  .toast {
-    position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: #fff;
-    padding: 12px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30;
-    width: max-content; max-width: calc(100% - 32px); text-align: center;
-  }
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30; width: max-content; max-width: calc(100% - 32px); text-align: center; }
   .toast.show { opacity: 1; }
 </style>
 </head>
@@ -183,16 +270,14 @@
 <div class="app">
 
   <!-- ================= LOGIN ================= -->
-  <section id="login" class="screen">
+  <section id="login" hidden>
     <div class="login-top">
       <div class="logo" id="loginLogo"></div>
       <p class="tagline">The painter's app, in your pocket.</p>
     </div>
-
     <div class="login-card">
       <h1>Welcome back</h1>
       <p class="sub">Log in with your cellphone number and PIN.</p>
-
       <div class="field">
         <label for="cell">Cellphone number</label>
         <div class="input-wrap">
@@ -200,129 +285,41 @@
           <input id="cell" type="tel" inputmode="numeric" autocomplete="tel" placeholder="82 123 4567" maxlength="12">
         </div>
       </div>
-
       <div class="field">
         <label for="pin">PIN</label>
         <div class="input-wrap">
           <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
         </div>
       </div>
-
       <div class="error" id="loginError"></div>
       <button class="btn btn-primary" id="loginBtn">Log in</button>
       <button class="btn btn-ghost" id="forgotBtn">Forgot your PIN?</button>
-
       <div class="divider">New to PocketPainter?</div>
-      <button class="btn btn-ghost" id="joinBtn">Join free and get 1% back</button>
-
+      <button class="btn btn-ghost" id="joinBtn">Join free and get money back</button>
       <div class="demo-hint">Demo for testing: number <b>82 123 4567</b>, PIN <b>1234</b></div>
     </div>
-
     <p class="prominent-note">In partnership with Prominent Paints</p>
   </section>
 
-  <!-- ================= HOME ================= -->
-  <section id="home" class="screen">
-    <header class="topbar">
-      <div class="logo" id="topLogo"></div>
-      <button class="avatar" id="avatarBtn" aria-label="My profile">JM</button>
-    </header>
+  <!-- ================= LOGGED-IN SCREENS (drawn by script) ================= -->
+  <main id="view" hidden></main>
 
-    <div class="content">
-      <div class="hello">
-        <h2 id="greeting">Morning, Johan</h2>
-        <p>JM Painting Contractors</p>
-      </div>
+  <nav class="nav" id="nav" hidden>
+    <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-tab="sites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>Sites</button>
+    <button data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Orders</button>
+    <button data-tab="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M16 15h2"/></svg>Wallet</button>
+    <button data-act="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
+  </nav>
 
-      <!-- Wallet -->
-      <div class="wallet">
-        <div class="wallet-row">
-          <div>
-            <div class="label">Your 1% back</div>
-            <div class="amount" id="walletAmount">R 0.00</div>
-          </div>
-          <span class="tier"><span class="dot"></span>Bronze</span>
-        </div>
-        <div class="progress"><div id="tierBar" style="width:0%"></div></div>
-        <div class="progress-text" id="tierText"></div>
-        <div class="wallet-actions">
-          <button class="solid" id="cardBtn">Show my card</button>
-          <button id="spendBtn">Use my 1%</button>
-        </div>
-      </div>
-
-      <!-- This month -->
-      <div class="section-title">This month on Prominent</div>
-      <div class="stats">
-        <div class="stat"><div class="k">Spent</div><div class="v" id="spentMonth">R 0</div></div>
-        <div class="stat"><div class="k">Earned back</div><div class="v" id="earnedMonth">R 0</div></div>
-      </div>
-
-      <!-- Quick tiles -->
-      <div class="section-title">My Prominent account</div>
-      <div class="tiles">
-        <button class="tile" data-soon="Invoices">
-          <div class="ic" style="background:#EAF1FF">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h8M9 17h6"/></svg>
-          </div>Invoices
-        </button>
-        <button class="tile" data-soon="Statements">
-          <div class="ic" style="background:#EAF1FF">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h8"/></svg>
-          </div>Statements
-        </button>
-        <button class="tile" data-soon="My colours">
-          <div class="ic" style="background:#FFE9EB">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F20D1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.3-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>
-          </div>My colours
-        </button>
-      </div>
-
-      <!-- Recent invoices -->
-      <div class="section-title">Latest invoices <a href="#" data-soon="All invoices">See all</a></div>
-      <div class="list" id="invoiceList"></div>
-
-      <!-- Pro -->
-      <div class="pro">
-        <div style="flex:1">
-          <span class="badge">PRO</span>
-          <h3>Know your profit per site</h3>
-          <p>Sites, team, daily updates, costs and profit on every job.</p>
-        </div>
-        <button data-soon="PocketPainter Pro">See Pro</button>
-      </div>
-
-      <div class="version">PocketPainter · framework v0.1 · demo data</div>
-    </div>
-
-    <!-- Bottom nav -->
-    <nav class="nav">
-      <button class="on" data-nav="home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home
-      </button>
-      <button data-soon="Invoices">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>Invoices
-      </button>
-      <button data-soon="My colours">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.3-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/></svg>Colours
-      </button>
-      <button data-soon="Wallet">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M16 15h2"/></svg>Wallet
-      </button>
-      <button id="logoutBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out
-      </button>
-    </nav>
-  </section>
-
-  <!-- ================= MY CARD (closes only with the button) ================= -->
+  <!-- My card pop-up (closes only with its button) -->
   <div class="overlay" id="cardSheet">
     <div class="sheet">
       <h3>My PocketPainter card</h3>
-      <p>Show this at any Prominent store, or give your cellphone number, to earn 1% back.</p>
+      <p>Show this at the Prominent counter. Buying with your card counts as buying through the app.</p>
       <svg class="qr" id="qr" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg>
       <div class="card-number">082 123 4567</div>
-      <button class="btn btn-primary" id="closeCard">Close</button>
+      <button class="btn btn-primary" data-act="closeCard">Close</button>
     </div>
   </div>
 
@@ -330,20 +327,118 @@
 </div>
 
 <script>
-  // ---------- Demo data (replaced by real Prominent data in a later layer) ----------
-  const DEMO_USER = { cell: '821234567', pin: '1234', first: 'Johan', business: 'JM Painting Contractors' };
-  const DEMO = {
-    wallet: 2847.60,
-    spentThisMonth: 15500,
-    tier: { name: 'Bronze', next: 'Silver', nextAt: 20000 },
-    invoices: [
-      { no: 'INV 104392', store: 'Prominent Pretoria East', date: '24 Oct', amount: 6240.00 },
-      { no: 'INV 104211', store: 'Prominent Centurion',     date: '19 Oct', amount: 4875.50 },
-      { no: 'INV 103980', store: 'Prominent Pretoria East', date: '12 Oct', amount: 4384.50 },
-    ],
+{
+  // ================= DEMO DATA (replaced by real Prominent data in a later layer) =================
+  const USER = { cell: '821234567', pin: '1234', first: 'Johan', business: 'JM Painting Contractors', initials: 'JM' };
+
+  // Tiers reward buying THROUGH THE APP (app orders + in-store with the QR card). Same service for everyone.
+  const TIERS = [
+    { name: 'Bronze', from: 0,     pct: 1.0 },
+    { name: 'Silver', from: 20000, pct: 1.25 },
+    { name: 'Gold',   from: 75000, pct: 1.5 },
+  ];
+  const WALLET = 2847.60;
+  const APP_SPEND_MONTH = 15500;
+
+  const STORES = [
+    { id: 'alrode',   name: 'Alrode Decorating Centre', area: 'Alrode, Alberton',   km: 6.2 },
+    { id: 'ptaeast',  name: 'Prominent Pretoria East',  area: 'Lynnwood, Pretoria', km: 48 },
+    { id: 'centurion',name: 'Prominent Centurion',      area: 'Centurion',          km: 52 },
+  ];
+
+  // Colourants as named on the tinting label
+  const TINTS = {
+    'W-PWA': { name: 'White',        hex: '#F4F4F2' },
+    'W-PKC': { name: 'Black',        hex: '#1D1D1D' },
+    'W-PRE': { name: 'Red oxide',    hex: '#9C3B22' },
+    'W-PYA': { name: 'Yellow oxide', hex: '#C8922B' },
+    'W-PBL': { name: 'Blue',         hex: '#2546A8' },
+    'W-PGR': { name: 'Green',        hex: '#2F7A4A' },
   };
 
-  // ---------- Logo (same shapes as the vector logo files) ----------
+  const SITES = [
+    { id: 'newmarket', name: 'Newmarket Mall',        note: 'Phase 3 exterior',   area: 'Alberton' },
+    { id: 'menlyn',    name: 'Menlyn Office Park',    note: 'Block C, walls + trims', area: 'Pretoria East' },
+    { id: 'village',   name: 'The Village complex',   note: '48 units, exterior', area: 'Centurion' },
+  ];
+
+  // Formula amounts are for the card's own size (as printed on the label)
+  let COLOURS = [
+    { id: 'canterberry', site: 'newmarket', name: 'Canterberry', product: 'Newmarket WB', base: 'Clear', size: 5,
+      formula: [['W-PYA', 77.5], ['W-PKC', 220], ['W-PRE', 15], ['W-PWA', 455]],
+      store: 'Alrode Decorating Centre', tinted: '2024-08-05', hex: '#8C8884', photo: 'img/card-canterberry.jpg',
+      orders: [['2024-08-05', 5, 1], ['2024-08-12', 20, 6], ['2024-09-03', 20, 4], ['2024-10-21', 20, 2]] },
+    { id: 'whitestone', site: 'newmarket', name: 'Whitestone', product: 'Newmarket WB', base: 'Pastel', size: 20,
+      formula: [['W-PYA', 18], ['W-PKC', 6.5], ['W-PRE', 2]],
+      store: 'Alrode Decorating Centre', tinted: '2024-08-05', hex: '#E7E2D6',
+      orders: [['2024-08-05', 20, 8], ['2024-09-03', 20, 10]] },
+    { id: 'ironbark', site: 'newmarket', name: 'Ironbark', product: 'Select Sheen', base: 'Deep', size: 5,
+      formula: [['W-PKC', 310], ['W-PRE', 96], ['W-PYA', 140]],
+      store: 'Alrode Decorating Centre', tinted: '2024-08-19', hex: '#4E4741',
+      orders: [['2024-08-19', 5, 4]] },
+    { id: 'sandveld', site: 'menlyn', name: 'Sandveld', product: 'Newmarket WB', base: 'Pastel', size: 20,
+      formula: [['W-PYA', 126], ['W-PRE', 22], ['W-PKC', 31]],
+      store: 'Prominent Pretoria East', tinted: '2025-03-11', hex: '#D4C2A2',
+      orders: [['2025-03-11', 20, 5], ['2025-04-02', 20, 7]] },
+    { id: 'harbourblue', site: 'menlyn', name: 'Harbour Blue', product: 'Select Sheen', base: 'Mid', size: 5,
+      formula: [['W-PBL', 188], ['W-PKC', 64], ['W-PWA', 40]],
+      store: 'Prominent Pretoria East', tinted: '2025-03-14', hex: '#3E5F86',
+      orders: [['2025-03-14', 5, 3]] },
+    { id: 'olivegrove', site: 'village', name: 'Olive Grove', product: 'Premium Roof & Paving', base: 'Mid', size: 20,
+      formula: [['W-PGR', 210], ['W-PYA', 160], ['W-PKC', 88]],
+      store: 'Prominent Centurion', tinted: '2025-11-04', hex: '#6F7451',
+      orders: [['2025-11-04', 20, 12], ['2025-11-25', 20, 9]] },
+    { id: 'linen', site: 'village', name: 'Linen', product: 'Newmarket WB', base: 'Pastel', size: 20,
+      formula: [['W-PYA', 24], ['W-PRE', 3], ['W-PKC', 5]],
+      store: 'Prominent Centurion', tinted: '2025-11-04', hex: '#ECE5D5',
+      orders: [['2025-11-04', 20, 14]] },
+  ];
+
+  const INVOICES = [
+    { no: 'INV 104392', store: 'Prominent Pretoria East', date: '18 Dec', amount: 6240.00 },
+    { no: 'INV 104211', store: 'Alrode Decorating Centre', date: '11 Dec', amount: 4875.50 },
+    { no: 'INV 103980', store: 'Prominent Centurion',      date: '4 Dec',  amount: 4384.50 },
+  ];
+
+  const ORDERS = [];   // orders placed in this demo
+
+  // ================= HELPERS =================
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rand = n => 'R ' + n.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const randWhole = n => 'R ' + Math.round(n).toLocaleString('en-ZA');
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const nice = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
+  const todayIso = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+  const fmtAmt = n => (Math.round(n * 100) / 100).toFixed(2);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+  const siteOf = id => SITES.find(s => s.id === id);
+  const colourOf = id => COLOURS.find(c => c.id === id);
+  const tierFor = spend => [...TIERS].reverse().find(t => spend >= t.from);
+  const nextTier = spend => TIERS.find(t => t.from > spend);
+  const litres = c => c.orders.reduce((a, o) => a + o[1] * o[2], 0);
+  const lastOrder = c => c.orders[c.orders.length - 1];
+
+  // Icons
+  const I = {
+    back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    chev: '<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+    doc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>',
+    site: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>',
+    camera: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>',
+    search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6672" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  };
+
+  // ================= LOGO =================
   function iconSvg(size) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 200 200" aria-hidden="true">
       <rect width="200" height="200" rx="38" fill="#F20D1E"/>
@@ -357,110 +452,468 @@
       <circle cx="100" cy="132" r="5" fill="#fff"/>
     </svg>`;
   }
-  function logoHtml(iconSize) {
-    return iconSvg(iconSize) + '<span class="wordmark"><span class="p1">Pocket</span><span class="p2">Painter</span></span>';
-  }
-  document.getElementById('loginLogo').innerHTML = logoHtml(52);
-  document.getElementById('topLogo').innerHTML = logoHtml(34);
+  const logoHtml = s => iconSvg(s) + '<span class="wordmark"><span class="p1">Pocket</span><span class="p2">Painter</span></span>';
+  $('loginLogo').innerHTML = logoHtml(52);
 
-  // ---------- Helpers ----------
-  const rand = n => 'R ' + n.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const randWhole = n => 'R ' + Math.round(n).toLocaleString('en-ZA');
-  const store = {
-    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  // ================= COLOUR CARD PICTURES =================
+  const formulaText = (c, sizeL) => c.formula.map(([k, v]) => `${k}=${fmtAmt(v * (sizeL || c.size) / c.size)}`).join(' ');
+  function cardPic(c) {
+    if (c.photo) return `<img class="photo-card" src="${esc(c.photo)}" alt="Tinting card for ${esc(c.name)}">`;
+    return `<div class="tcard" role="img" aria-label="Tinting card for ${esc(c.name)}">
+      <div class="lbl"><b>PROMINENT · ${esc(c.product)}</b><div class="nm">${esc(c.name)}</div>${esc(c.base)} ${c.size} L · Tinting shade<br>${esc(formulaText(c))}<br>${esc(c.store)} · Tinted ${esc(c.tinted)}</div>
+      <div class="paint" style="background:${esc(c.hex)}"></div>
+    </div>`;
+  }
+
+  // ================= SCREENS =================
+  // Each screen returns { html, nav, bar } ; nav = which tab is lit (or null to hide the menu)
+  const screens = {};
+
+  screens.home = () => {
+    const h = new Date().getHours();
+    const part = h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
+    const tier = tierFor(APP_SPEND_MONTH), next = nextTier(APP_SPEND_MONTH);
+    const pct = next ? Math.min(100, (APP_SPEND_MONTH - tier.from) / (next.from - tier.from) * 100) : 100;
+    const open = ORDERS.filter(o => o.status !== 'Collected');
+    return { nav: 'home', html: `
+      <header class="topbar"><div class="logo">${logoHtml(34)}</div><button class="avatar" data-act="soon" data-what="Your profile" aria-label="My profile">${USER.initials}</button></header>
+      <div class="content">
+        <div class="hello"><h2>${part}, ${esc(USER.first)}</h2><p>${esc(USER.business)}</p></div>
+
+        <div class="wallet">
+          <div class="wallet-row">
+            <div><div class="label">Your money back</div><div class="amount">${rand(WALLET)}</div></div>
+            <span class="tier"><span class="dot"></span>${tier.name} · ${tier.pct}%</span>
+          </div>
+          <div class="progress"><div style="width:${pct}%"></div></div>
+          <div class="progress-text">${next ? `${randWhole(next.from - APP_SPEND_MONTH)} more through the app this month to reach ${next.name} (${next.pct}% back)` : 'Top level reached this month'}</div>
+          <div class="wallet-actions">
+            <button class="solid" data-act="openCard">Show my card</button>
+            <button data-act="soon" data-what="Spending your money back">Use it</button>
+          </div>
+        </div>
+
+        <div class="section-title">This month</div>
+        <div class="stats">
+          <div class="stat"><div class="k">Bought through the app</div><div class="v">${randWhole(APP_SPEND_MONTH)}</div></div>
+          <div class="stat"><div class="k">Earned back</div><div class="v">${rand(APP_SPEND_MONTH * tier.pct / 100)}</div></div>
+        </div>
+
+        ${open.length ? `<div class="section-title">Your orders <button data-go="orders">See all</button></div>
+        <div class="list">${open.slice(0, 2).map(orderRow).join('')}</div>` : ''}
+
+        <div class="section-title">My Prominent account</div>
+        <div class="tiles">
+          <button class="tile" data-go="sites"><span class="pro-tag">PRO</span><div class="ic" style="background:#FFE9EB"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F20D1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.3-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></div>Sites &amp; colours</button>
+          <button class="tile" data-act="soon" data-what="Invoices"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h8M9 17h6"/></svg></div>Invoices</button>
+          <button class="tile" data-act="soon" data-what="Statements"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h8"/></svg></div>Statements</button>
+        </div>
+
+        <div class="section-title">Latest invoices <button data-act="soon" data-what="All invoices">See all</button></div>
+        <div class="list">${INVOICES.map(inv => `
+          <div class="row"><div class="ic">${I.doc}</div>
+            <div class="main"><div class="t">${inv.no}</div><div class="s">${inv.store} · ${inv.date}</div></div>
+            <div class="r">${rand(inv.amount)}<small>+${rand(inv.amount * tier.pct / 100)}</small></div></div>`).join('')}
+        </div>
+
+        <div class="pro">
+          <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
+          <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
+        </div>
+        <div class="version">PocketPainter · framework v0.2 · demo data</div>
+      </div>` };
   };
-  let toastTimer;
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
-  }
-  function show(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
-    window.scrollTo(0, 0);
+
+  screens.sites = (p) => {
+    const q = (p.q || '').toLowerCase();
+    const list = SITES.filter(s => !q || s.name.toLowerCase().includes(q) || COLOURS.some(c => c.site === s.id && c.name.toLowerCase().includes(q)));
+    return { nav: 'sites', html: `
+      <header class="topbar"><h1>Sites &amp; colours <span class="pro-tag">PRO</span><small>Every colour card, linked to its site</small></h1></header>
+      <div class="content">
+        ${p.ordering ? '<div class="banner">To order paint: choose the site, then the colour.</div>' : ''}
+        <label class="search" for="siteSearch">${I.search}<input id="siteSearch" type="search" placeholder="Search a site or colour" value="${esc(p.q || '')}" autocomplete="off"></label>
+        <div class="list">${list.map(s => {
+          const cs = COLOURS.filter(c => c.site === s.id);
+          return `<button class="row" data-go="site" data-id="${s.id}">
+            <div class="ic">${I.site}</div>
+            <div class="main"><div class="t">${esc(s.name)}</div><div class="s">${esc(s.note)} · ${cs.length} colour${cs.length === 1 ? '' : 's'}</div>
+              <div class="site-dots">${cs.slice(0, 6).map(c => `<span style="background:${esc(c.hex)}"></span>`).join('')}</div></div>
+            ${I.chev}</button>`; }).join('') || '<div class="row"><div class="main muted">No site or colour matches that search.</div></div>'}
+        </div>
+        <div style="margin-top:16px"><button class="btn btn-light" data-go="snap">${'Snap colour cards'}</button></div>
+        <p class="demo-note">Demo sites and colours. The Canterberry card is a real photo.</p>
+      </div>` };
+  };
+
+  screens.site = (p) => {
+    const s = siteOf(p.id), cs = COLOURS.filter(c => c.site === s.id);
+    return { nav: 'sites', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(s.name)}<small>${esc(s.note)} · ${esc(s.area)}</small></h1></header>
+      <div class="content">
+        <div class="section-title" style="margin-top:6px">${cs.length} colour card${cs.length === 1 ? '' : 's'} <button data-go="snap" data-site="${s.id}">+ Snap a card</button></div>
+        <div class="card-grid">${cs.map(c => {
+          const lo = lastOrder(c);
+          return `<button class="ccard" data-go="colour" data-id="${c.id}">${cardPic(c)}
+            <div class="t">${esc(c.name)}</div><div class="s">${esc(c.product)} · ${litres(c)} L ordered<br>Last: ${nice(lo[0])}</div></button>`; }).join('')}
+        </div>
+      </div>` };
+  };
+
+  screens.colour = (p) => {
+    const c = colourOf(p.id), s = siteOf(c.site);
+    return { nav: null, bar: `<button class="btn btn-primary" data-go="order" data-id="${c.id}">Order this colour</button>`, html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(c.name)}<small>${esc(s.name)}</small></h1></header>
+      <div class="content with-bar">
+        <div class="big-card">${cardPic(c)}</div>
+        <div class="section-title">Card details</div>
+        <div class="facts">
+          <div class="fact"><span>Product</span><span>${esc(c.product)}</span></div>
+          <div class="fact"><span>Base</span><span>${esc(c.base)}</span></div>
+          <div class="fact"><span>Card size</span><span>${c.size} L</span></div>
+          <div class="fact"><span>First tinted</span><span>${nice(c.tinted)}</span></div>
+          <div class="fact"><span>Tinted at</span><span>${esc(c.store)}</span></div>
+          <div class="fact"><span>Site</span><span>${esc(s.name)}</span></div>
+        </div>
+        <div class="section-title">Tint formula (for ${c.size} L)</div>
+        <div class="facts" style="padding:12px 16px"><div class="formula">${c.formula.map(([k, v]) => `
+          <span class="sw" style="background:${TINTS[k].hex};border:1px solid #ddd"></span><span>${k} · ${TINTS[k].name}</span><span class="amt">${fmtAmt(v)}</span>`).join('')}</div></div>
+        <div class="section-title">Order history · ${litres(c)} L in total</div>
+        <div class="list">${[...c.orders].reverse().map(o => `
+          <div class="row"><div class="main"><div class="t">${nice(o[0])}</div></div><div class="r">${o[2]} × ${o[1]} L</div></div>`).join('')}</div>
+      </div>` };
+  };
+
+  // ---------- Ordering ----------
+  let draft = null;
+  function newDraft(colourId) {
+    const c = colourOf(colourId), lo = lastOrder(c);
+    const usual = STORES.find(s => s.name === c.store) || STORES[0];
+    draft = { colour: colourId, store: usual.id, size: lo[1], qty: lo[2], method: 'collect', date: todayIso(), sure: false };
   }
 
-  // ---------- Login ----------
-  const cellInput = document.getElementById('cell');
-  const pinInput = document.getElementById('pin');
-  const loginError = document.getElementById('loginError');
+  screens.order = (p) => {
+    if (!draft || draft.colour !== p.id) newDraft(p.id);
+    const c = colourOf(draft.colour), s = siteOf(c.site);
+    const sizes = [1, 5, 20];
+    return { nav: null, bar: `<div class="sum"><span>${esc(c.name)} · ${draft.qty} × ${draft.size} L</span><b>${draft.qty * draft.size} L</b></div><button class="btn btn-primary" data-act="toReview">Next: check your order</button>`, html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Order paint<small>${esc(c.name)} · ${esc(s.name)}</small></h1></header>
+      <div class="content with-bar">
+        <div class="list"><div class="row" style="align-items:flex-start">
+          <div style="width:64px;flex:0 0 auto">${cardPic(c)}</div>
+          <div class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.product)} · ${esc(c.base)} base<br>Site: ${esc(s.name)}<br>Last ordered ${nice(lastOrder(c)[0])}</div></div>
+        </div></div>
 
+        <div class="section-title">Size</div>
+        <div class="chip-row">${sizes.map(z => `<button class="chip ${draft.size === z ? 'on' : ''}" data-act="size" data-v="${z}">${z} L</button>`).join('')}</div>
+
+        <div class="section-title">How many tins</div>
+        <div class="stepper"><button data-act="qty" data-v="-1" aria-label="One less">−</button><output>${draft.qty}</output><button data-act="qty" data-v="1" aria-label="One more">+</button></div>
+
+        <div class="section-title">Store</div>
+        ${STORES.map(st => `<button class="store ${draft.store === st.id ? 'on' : ''}" data-act="store" data-v="${st.id}"><span class="radio"></span>
+          <span class="main"><span class="t" style="display:block">${esc(st.name)}</span><span class="s">${esc(st.area)} · ${st.km} km${st.name === c.store ? ' · tinted this colour before' : ''}</span></span></button>`).join('')}
+
+        <div class="section-title">Collect or deliver</div>
+        <div class="chip-row">
+          <button class="chip ${draft.method === 'collect' ? 'on' : ''}" data-act="method" data-v="collect">I'll collect</button>
+          <button class="chip ${draft.method === 'deliver' ? 'on' : ''}" data-act="method" data-v="deliver">Deliver to site</button>
+        </div>
+
+        <div class="section-title">When</div>
+        <div class="select-wrap"><input id="orderDate" type="date" value="${esc(draft.date)}" min="${todayIso()}"></div>
+        <p class="muted" style="margin-top:14px">Charged to your normal Prominent account. Buying through the app earns you money back.</p>
+      </div>` };
+  };
+
+  screens.review = () => {
+    const c = colourOf(draft.colour), s = siteOf(c.site), st = STORES.find(x => x.id === draft.store);
+    const tier = tierFor(APP_SPEND_MONTH);
+    return { nav: null, bar: `<button class="btn btn-green" data-act="send" ${draft.sure ? '' : 'disabled'}>Send order to ${esc(st.name)}</button>`, html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Check your order<small>Make 100% sure before you send</small></h1></header>
+      <div class="content with-bar">
+        <div class="big-card" style="max-width:190px">${cardPic(c)}</div>
+        <div class="section-title">Is this the right colour?</div>
+        <div class="facts">
+          <div class="fact"><span>Colour</span><span>${esc(c.name)}</span></div>
+          <div class="fact"><span>Site</span><span>${esc(s.name)}</span></div>
+          <div class="fact"><span>Product</span><span>${esc(c.product)}</span></div>
+          <div class="fact"><span>Base</span><span>${esc(c.base)}</span></div>
+          <div class="fact"><span>Amount</span><span>${draft.qty} × ${draft.size} L = ${draft.qty * draft.size} L</span></div>
+          <div class="fact"><span>Store</span><span>${esc(st.name)}</span></div>
+          <div class="fact"><span>${draft.method === 'collect' ? 'Collect on' : 'Deliver on'}</span><span>${nice(draft.date)}</span></div>
+          <div class="fact"><span>Tint formula</span><span style="font-weight:500;font-size:12px">${esc(formulaText(c, draft.size))}</span></div>
+        </div>
+        <div class="section-title">Your confirmation</div>
+        <label class="confirm-box"><input type="checkbox" id="sure" ${draft.sure ? 'checked' : ''}>
+          <span>I have checked the card picture and details. <b>${esc(c.name)}</b> in <b>${esc(c.product)}</b> is the correct colour and product for <b>${esc(s.name)}</b>.</span></label>
+        <p class="muted" style="margin-top:12px">Your confirmation and the tinter's formula check are saved with the order, so everyone is protected if there's a question later. This order earns about ${rand(estimate() * tier.pct / 100)} back.</p>
+      </div>` };
+  };
+
+  // Rough rand value of the draft for the "money back" estimate (demo price per litre)
+  const estimate = () => draft.qty * draft.size * 92;
+
+  function orderRow(o) {
+    const c = colourOf(o.colour);
+    return `<button class="row" data-go="sent" data-id="${o.no}">
+      <div style="width:40px;flex:0 0 auto">${cardPic(c)}</div>
+      <div class="main"><div class="t">${esc(c.name)} · ${o.qty} × ${o.size} L</div><div class="s">${esc(o.storeName)} · ${o.no}</div></div>
+      <span class="status-pill ${o.status === 'Ready' ? 'ready' : ''}">${esc(o.status)}</span></button>`;
+  }
+
+  screens.sent = (p) => {
+    const o = ORDERS.find(x => x.no === p.id), c = colourOf(o.colour);
+    const stages = [
+      ['Order sent', 'The store has your order with the card picture and formula'],
+      ['Tinter checks the formula', 'The formula on the tinting machine must match your card'],
+      ['Tinted and packed', 'A new card is made and added to your site'],
+      [o.method === 'collect' ? 'Ready for collection' : 'Out for delivery', o.method === 'collect' ? 'We\'ll let you know when it\'s ready' : 'Delivered to your site'],
+    ];
+    const at = o.status === 'Ready' ? 4 : 1;
+    return { nav: 'orders', html: `
+      <header class="topbar"><button class="back" data-act="home" aria-label="Back to home">${I.back}</button><h1>Order ${esc(o.no)}<small>${esc(c.name)} · ${o.qty} × ${o.size} L · ${esc(o.storeName)}</small></h1></header>
+      <div class="content">
+        <div class="steps">${stages.map((s, i) => `<div class="step ${i < at ? 'done' : i === at ? 'now' : ''}"><span class="b">${i < at ? '✓' : i + 1}</span><div><div class="t">${s[0]}</div><div class="s">${s[1]}</div></div></div>`).join('')}</div>
+        ${o.status === 'Ready' ? `<div class="banner" style="margin-top:14px;background:var(--green-soft);color:var(--green)">The tinter matched the formula and your paint is ready.</div>` : ''}
+        <div class="section-title">For the demo</div>
+        <button class="btn btn-light" data-go="tinter" data-id="${o.no}">See what the tinter sees</button>
+        <p class="demo-note">In real life only the Prominent store sees the tinter screen.</p>
+      </div>` };
+  };
+
+  screens.orders = () => ({ nav: 'orders', html: `
+      <header class="topbar"><h1>My orders<small>Paint ordered through the app</small></h1></header>
+      <div class="content">
+        ${ORDERS.length ? `<div class="list">${ORDERS.slice().reverse().map(orderRow).join('')}</div>`
+          : `<div class="banner">No orders yet. To order paint, open a site and pick the colour.</div>`}
+        <div style="margin-top:16px"><button class="btn btn-primary" data-go="sites" data-ordering="1">Order paint</button></div>
+      </div>` });
+
+  // ---------- Tinter screen (store side) ----------
+  let tintCheck = {};
+  screens.tinter = (p) => {
+    const o = ORDERS.find(x => x.no === p.id), c = colourOf(o.colour), s = siteOf(c.site);
+    const tc = tintCheck[o.no] || (tintCheck[o.no] = { vals: {}, checked: false });
+    const allOk = tc.checked && c.formula.every(([k, v]) => Math.abs((+tc.vals[k] || 0) - v * o.size / c.size) < 0.01);
+    const bar = o.status === 'Ready'
+      ? `<button class="btn btn-light" data-go="sent" data-id="${o.no}">Back to the painter's view</button>`
+      : allOk ? `<button class="btn btn-green" data-act="markReady" data-id="${o.no}">Tinted and packed: mark ready</button>`
+              : `<button class="btn btn-primary" data-act="checkFormula" data-id="${o.no}">Check the formula</button>`;
+    return { nav: null, bar, html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Tinter screen<small>${esc(o.storeName)}</small></h1></header>
+      <div class="content with-bar">
+        <div class="tinter-head"><b>${esc(o.no)} · ${esc(USER.business)}</b>${esc(c.name)} · ${esc(c.product)} · ${esc(c.base)} base · ${o.qty} × ${o.size} L<br>Site: ${esc(s.name)} · Painter confirmed the colour ✓</div>
+        <div class="section-title">The painter's card</div>
+        <div style="max-width:180px;margin:0 auto">${cardPic(c)}</div>
+        <div class="section-title">1. Enter the formula from the tinting machine</div>
+        <p class="muted" style="margin:-4px 0 10px">For ${o.size} L. The app compares it with the card.</p>
+        ${c.formula.map(([k]) => {
+          const exp = c.formula.find(f => f[0] === k)[1] * o.size / c.size;
+          const val = tc.vals[k] ?? '';
+          const state = tc.checked ? (Math.abs((+val || 0) - exp) < 0.01 ? 'ok' : 'bad') : '';
+          return `<div class="fcheck ${state}"><div class="n">${k}<small>${TINTS[k].name}</small></div>
+            <input type="text" inputmode="decimal" data-tint="${k}" data-order="${o.no}" value="${esc(val)}" aria-label="${k} amount">
+            <div class="res">${state === 'ok' ? '✅' : state === 'bad' ? '❌' : ''}</div></div>`; }).join('')}
+        ${tc.checked && !allOk ? `<div class="warn"><b>Stop. The formula does not match the painter's card.</b> Don't tint. Check the machine, or phone the painter before going on.</div>` : ''}
+        ${allOk && o.status !== 'Ready' ? `<div class="banner" style="background:var(--green-soft);color:var(--green);margin-top:12px"><b>Formula matches the card.</b> Safe to tint. Snap the new card when done.</div>
+          <label class="btn btn-light file-btn" style="text-align:center;margin-top:8px">${I.camera} Snap the new tinted card<input type="file" accept="image/*" capture="environment" data-act="tintPhoto"></label>` : ''}
+        <button class="btn btn-ghost" data-act="fillMachine" data-id="${o.no}" style="margin-top:10px">Demo: fill in from the machine</button>
+        <p class="demo-note">Demo tip: change one number and press Check to see the warning.</p>
+      </div>` };
+  };
+
+  // ---------- Snap colour cards ----------
+  let snap = null;   // { photos: [urls], state: 'pick'|'reading'|'found', found: [...] }
+  screens.snap = (p) => {
+    if (!snap || p.fresh) { snap = { photos: [], state: 'pick', found: [], site: p.site || '' }; delete p.fresh; }
+    let body = '';
+    if (snap.state === 'pick') body = `
+      <div class="drop">
+        <div style="color:var(--blue)">${I.camera}</div>
+        <h3>Photograph your colour cards</h3>
+        <p>Lay up to 9 cards on a table, labels facing up, and take one photo. Add as many photos as you need.</p>
+        <label class="btn btn-primary file-btn">Take or choose photos<input type="file" accept="image/*" multiple data-act="snapFiles"></label>
+        <button class="btn btn-ghost" data-act="snapDemo">No cards nearby? Use the demo photo</button>
+      </div>
+      <p class="muted" style="margin-top:14px">The app reads every label: colour name, product, base, size, formula, store and date. It sorts each card onto the right site, by date. Anything it can't read clearly is marked for you to check. Nothing is thrown away.</p>`;
+    else if (snap.state === 'reading') body = `
+      <div class="thumbs">${snap.photos.map(u => `<img src="${esc(u)}" alt="">`).join('')}</div>
+      <div class="reading"><div class="spinner"></div><b>Reading ${snap.photos.length} photo${snap.photos.length === 1 ? '' : 's'}…</b><p class="muted">Finding each card and reading its label</p></div>`;
+    else body = `
+      <div class="banner" style="background:var(--green-soft);color:var(--green)"><b>${snap.found.length} cards found.</b> Check the site for each, then save.</div>
+      ${snap.found.map((f, i) => `
+        <div class="found ${f.flag ? 'flag' : ''}">
+          <div>${f.photo ? `<img class="photo-card" src="${esc(f.photo)}" alt="">` : cardPic(f)}</div>
+          <div><div class="t">${esc(f.name)}</div><div class="s">${esc(f.product)} · ${esc(f.base)} ${f.size} L<br>${esc(f.store)}</div>
+            <label class="muted" style="margin-top:6px;font-weight:500" for="fdate${i}">Tinted on</label>
+            <input type="date" id="fdate${i}" data-found="${i}" data-field="tinted" value="${esc(f.tinted)}">
+            <select data-found="${i}" data-field="site" aria-label="Site for ${esc(f.name)}">
+              <option value="">Choose the site…</option>
+              ${SITES.map(s => `<option value="${s.id}" ${f.site === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            </select>
+            ${f.flag ? `<div class="flagmsg">${esc(f.flag)}</div>` : ''}
+          </div>
+        </div>`).join('')}
+      <p class="demo-note">Demo: these results are made up. The real card reader is connected in a later layer.</p>`;
+    return { nav: null, bar: snap.state === 'found' ? `<button class="btn btn-primary" data-act="snapSave">Save ${snap.found.length} cards to my sites</button>` : '', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Snap colour cards<small>Load all your tinting cards</small></h1></header>
+      <div class="content ${snap.state === 'found' ? 'with-bar' : ''}">${body}</div>` };
+  };
+
+  function readCards() {
+    snap.state = 'reading'; render();
+    setTimeout(() => {
+      const site = snap.site;
+      snap.found = [
+        { name: 'Pebble Shore', product: 'Newmarket WB', base: 'Pastel', size: 20, formula: [['W-PYA', 64], ['W-PKC', 40], ['W-PRE', 8]], store: 'Alrode Decorating Centre', tinted: '2024-06-12', hex: '#B9B2A6', site: site || 'newmarket' },
+        { name: 'Charcoal Mist', product: 'Select Sheen', base: 'Deep', size: 5, formula: [['W-PKC', 402], ['W-PBL', 30]], store: 'Prominent Pretoria East', tinted: '2025-02-20', hex: '#45484C', site: site || 'menlyn' },
+        { name: 'Desert Sand', product: 'Newmarket WB', base: 'Pastel', size: 20, formula: [['W-PYA', 140], ['W-PRE', 30]], store: 'Prominent Centurion', tinted: '', hex: '#D8C3A0', site: site || '',
+          flag: 'The date on this label was hard to read, and no site name was found. Please fill in the date and choose the site.' },
+      ];
+      if (snap.photos[0]) snap.found[0].photo = snap.photos[0];
+      snap.state = 'found'; render();
+    }, 1800);
+  }
+
+  // ================= ROUTER =================
+  let stack = [];   // [{ name, p }]
+  function go(name, p = {}, replace = false) {
+    if (replace) stack[stack.length - 1] = { name, p }; else stack.push({ name, p });
+    render(); window.scrollTo(0, 0);
+  }
+  function back() { if (stack.length > 1) stack.pop(); render(); window.scrollTo(0, 0); }
+  function tab(name, p = {}) { stack = [{ name: 'home', p: {} }]; if (name !== 'home') stack.push({ name, p }); render(); window.scrollTo(0, 0); }
+
+  function render() {
+    const cur = stack[stack.length - 1];
+    const s = screens[cur.name](cur.p);
+    $('view').innerHTML = s.html + (s.bar ? `<div class="actionbar">${s.bar}</div>` : '');
+    $('nav').hidden = !s.nav || !!s.bar;
+    document.querySelectorAll('#nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === s.nav));
+  }
+
+  // ================= EVENTS =================
+  $('view').addEventListener('click', e => {
+    const el = e.target.closest('[data-go],[data-act]');
+    if (!el) return;
+    if (el.dataset.go) {
+      const p = { id: el.dataset.id };
+      if (el.dataset.site) p.site = el.dataset.site;
+      if (el.dataset.ordering) p.ordering = true;
+      if (el.dataset.go === 'snap') p.fresh = true;
+      return go(el.dataset.go, p);
+    }
+    const a = el.dataset.act;
+    if (a === 'back') return back();
+    if (a === 'home') return tab('home');
+    if (a === 'soon') return toast(`${el.dataset.what}: coming in the next layers.`);
+    if (a === 'openCard') return $('cardSheet').classList.add('open');
+    if (a === 'size') { draft.size = +el.dataset.v; return render(); }
+    if (a === 'qty') { draft.qty = Math.max(1, Math.min(99, draft.qty + +el.dataset.v)); return render(); }
+    if (a === 'store') { draft.store = el.dataset.v; return render(); }
+    if (a === 'method') { draft.method = el.dataset.v; return render(); }
+    if (a === 'toReview') { draft.sure = false; return go('review'); }
+    if (a === 'send') {
+      if (!draft.sure) return;
+      const st = STORES.find(x => x.id === draft.store);
+      const o = { no: 'PP-' + (1041 + ORDERS.length), ...draft, storeName: st.name, status: 'Sent', confirmedAt: new Date().toISOString() };
+      ORDERS.push(o); draft = null;
+      stack = [{ name: 'home', p: {} }, { name: 'sent', p: { id: o.no } }];
+      render(); window.scrollTo(0, 0);
+      return toast('Order sent to the store.');
+    }
+    if (a === 'fillMachine') {
+      const o = ORDERS.find(x => x.no === el.dataset.id), c = colourOf(o.colour);
+      tintCheck[o.no] = { vals: Object.fromEntries(c.formula.map(([k, v]) => [k, fmtAmt(v * o.size / c.size)])), checked: false };
+      return render();
+    }
+    if (a === 'checkFormula') {
+      const tc = tintCheck[el.dataset.id];
+      document.querySelectorAll('[data-tint]').forEach(i => { tc.vals[i.dataset.tint] = i.value.trim(); });
+      tc.checked = true; return render();
+    }
+    if (a === 'markReady') {
+      const o = ORDERS.find(x => x.no === el.dataset.id), c = colourOf(o.colour);
+      o.status = 'Ready';
+      c.orders.push([todayIso(), o.size, o.qty]);   // the new tint goes onto the site's history
+      stack = [{ name: 'home', p: {} }, { name: 'sent', p: { id: o.no } }];
+      render(); window.scrollTo(0, 0);
+      return toast('Marked ready. The painter has been told.');
+    }
+    if (a === 'snapDemo') { snap.photos = ['img/card-canterberry.jpg']; return readCards(); }
+    if (a === 'snapSave') {
+      const missing = snap.found.filter(f => !f.site || !f.tinted);
+      if (missing.length) return toast('Please choose a site and date for every card first.');
+      snap.found.forEach((f, i) => COLOURS.push({ id: 'snap' + Date.now() + i, ...f, flag: undefined, orders: [[f.tinted, f.size, 1]] }));
+      const n = snap.found.length; snap = null;
+      back(); return toast(`${n} cards saved to your sites.`);
+    }
+  });
+
+  $('view').addEventListener('input', e => {
+    const t = e.target;
+    if (t.id === 'siteSearch') {
+      const cur = stack[stack.length - 1]; cur.p.q = t.value;
+      const pos = t.selectionStart; render(); const n = $('siteSearch'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (err) {}
+    }
+    if (t.dataset.tint) { const tc = tintCheck[t.dataset.order]; tc.vals[t.dataset.tint] = t.value; }
+  });
+
+  $('view').addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'sure') { draft.sure = t.checked; return render(); }
+    if (t.id === 'orderDate' && t.value) draft.date = t.value;
+    if (t.dataset.found !== undefined) { snap.found[+t.dataset.found][t.dataset.field] = t.value; if (t.value && snap.found[+t.dataset.found].site && snap.found[+t.dataset.found].tinted) { snap.found[+t.dataset.found].flag = ''; render(); } }
+    if (t.dataset.act === 'snapFiles' && t.files.length) { snap.photos = [...t.files].map(f => URL.createObjectURL(f)); readCards(); }
+    if (t.dataset.act === 'tintPhoto' && t.files.length) toast('New card photo saved to the painter\'s site.');
+  });
+
+  $('nav').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.act === 'logout') { store.del('pp_logged_in'); $('view').hidden = true; $('nav').hidden = true; $('login').hidden = false; window.scrollTo(0, 0); return; }
+    if (b.dataset.tab === 'wallet') return toast('Wallet: coming in the next layers.');
+    tab(b.dataset.tab);
+  });
+
+  // ================= LOGIN =================
+  const cellInput = $('cell'), pinInput = $('pin'), loginError = $('loginError');
   cellInput.addEventListener('input', () => {
     let d = cellInput.value.replace(/\D/g, '');
-    if (d.startsWith('0')) d = d.slice(1);       // allow people to type 082...
+    if (d.startsWith('0')) d = d.slice(1);
     d = d.slice(0, 9);
     cellInput.value = [d.slice(0, 2), d.slice(2, 5), d.slice(5)].filter(Boolean).join(' ');
     loginError.textContent = '';
   });
   pinInput.addEventListener('input', () => { pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 4); loginError.textContent = ''; });
   pinInput.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
-
   function login() {
-    const cell = cellInput.value.replace(/\D/g, '');
-    const pin = pinInput.value;
+    const cell = cellInput.value.replace(/\D/g, ''), pin = pinInput.value;
     if (cell.length !== 9) { loginError.textContent = 'Please enter your full cellphone number.'; return; }
     if (pin.length !== 4) { loginError.textContent = 'Your PIN is 4 numbers.'; return; }
-    if (cell !== DEMO_USER.cell || pin !== DEMO_USER.pin) { loginError.textContent = 'That number and PIN don\'t match. Try again.'; return; }
-    store.set('pp_logged_in', '1');
-    pinInput.value = '';
-    openHome();
+    if (cell !== USER.cell || pin !== USER.pin) { loginError.textContent = 'That number and PIN don\'t match. Try again.'; return; }
+    store.set('pp_logged_in', '1'); pinInput.value = '';
+    openApp();
   }
-  document.getElementById('loginBtn').addEventListener('click', login);
-  document.getElementById('forgotBtn').addEventListener('click', () => toast('PIN reset by SMS comes in a later layer.'));
-  document.getElementById('joinBtn').addEventListener('click', () => toast('Joining comes in the next layer.'));
+  function openApp() { $('login').hidden = true; $('view').hidden = false; tab('home'); }
+  $('loginBtn').addEventListener('click', login);
+  $('forgotBtn').addEventListener('click', () => toast('PIN reset by SMS comes in a later layer.'));
+  $('joinBtn').addEventListener('click', () => toast('Joining comes in the next layer.'));
 
-  // ---------- Home ----------
-  function openHome() {
-    const h = new Date().getHours();
-    const part = h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
-    document.getElementById('greeting').textContent = `${part}, ${DEMO_USER.first}`;
-
-    document.getElementById('walletAmount').textContent = rand(DEMO.wallet);
-    document.getElementById('spentMonth').textContent = randWhole(DEMO.spentThisMonth);
-    document.getElementById('earnedMonth').textContent = rand(DEMO.spentThisMonth * 0.01);
-
-    const pct = Math.min(100, DEMO.spentThisMonth / DEMO.tier.nextAt * 100);
-    document.getElementById('tierBar').style.width = pct + '%';
-    const left = DEMO.tier.nextAt - DEMO.spentThisMonth;
-    document.getElementById('tierText').textContent = `${randWhole(left)} more this month to reach ${DEMO.tier.next}`;
-
-    document.getElementById('invoiceList').innerHTML = DEMO.invoices.map(inv => `
-      <div class="row">
-        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg></div>
-        <div class="main"><div class="t">${inv.no}</div><div class="s">${inv.store} · ${inv.date}</div></div>
-        <div class="r">${rand(inv.amount)}<small>+${rand(inv.amount * 0.01)}</small></div>
-      </div>`).join('');
-    show('home');
-  }
-
-  document.getElementById('logoutBtn').addEventListener('click', () => { store.del('pp_logged_in'); show('login'); });
-  document.getElementById('avatarBtn').addEventListener('click', () => toast('Your profile comes in a later layer.'));
-  document.getElementById('spendBtn').addEventListener('click', () => toast('Spending your 1% comes in a later layer.'));
-  document.querySelectorAll('[data-soon]').forEach(el => el.addEventListener('click', e => {
-    e.preventDefault();
-    toast(`${el.dataset.soon}: coming in the next layers.`);
-  }));
-
-  // ---------- My card (a demo QR pattern; a real scannable code comes later) ----------
-  function drawQr() {
+  // ================= MY CARD (demo QR pattern; a real scannable code comes later) =================
+  (function drawQr() {
     const n = 29; let seed = 82123;
     const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
     let cells = '';
     const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#0F1A24"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#0F1A24"/>`;
     const inFinder = (x, y) => (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      if (!inFinder(x, y) && rnd() > 0.52) cells += `<rect x="${x}" y="${y}" width="1" height="1" fill="#0F1A24"/>`;
-    }
-    document.getElementById('qr').innerHTML = `<rect width="29" height="29" fill="#fff"/>${cells}${finder(0,0)}${finder(n-7,0)}${finder(0,n-7)}`;
-  }
-  drawQr();
-  document.getElementById('cardBtn').addEventListener('click', () => document.getElementById('cardSheet').classList.add('open'));
-  document.getElementById('closeCard').addEventListener('click', () => document.getElementById('cardSheet').classList.remove('open'));
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!inFinder(x, y) && rnd() > 0.52) cells += `<rect x="${x}" y="${y}" width="1" height="1" fill="#0F1A24"/>`;
+    $('qr').innerHTML = `<rect width="29" height="29" fill="#fff"/>${cells}${finder(0,0)}${finder(n-7,0)}${finder(0,n-7)}`;
+  })();
+  document.querySelector('[data-act="closeCard"]').addEventListener('click', () => $('cardSheet').classList.remove('open'));
 
-  // ---------- Start ----------
-  if (store.get('pp_logged_in') === '1') openHome(); else show('login');
+  // ================= START =================
+  if (store.get('pp_logged_in') === '1') openApp(); else $('login').hidden = false;
+}
 </script>
 </body>
 </html>
