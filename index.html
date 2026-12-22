@@ -90,6 +90,8 @@
   .topbar h1 { font-size: 18px; margin: 0; flex: 1; line-height: 1.2; }
   .topbar h1 small { display: block; font-size: 12px; font-weight: 500; color: var(--grey); }
   .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; border: 0; font-weight: 600; font-size: 15px; }
+  .bizlogo { border: 0; background: #fff; border-radius: 12px; padding: 4px 6px; height: 58px; max-width: 50%; display: flex; align-items: center; box-shadow: 0 1px 4px rgba(15,26,36,.08); }
+  .bizlogo img { height: 100%; width: auto; max-width: 100%; object-fit: contain; display: block; }
   .content { padding: 4px 20px 120px; }
   .content.with-bar { padding-bottom: 170px; }
   .hello { margin: 8px 0 16px; }
@@ -106,7 +108,7 @@
   .wallet::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,0.08); }
   .wallet-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
   .wallet .label { font-size: 13px; opacity: 0.85; }
-  .wallet .amount { font-size: 34px; font-weight: 700; margin: 2px 0 14px; letter-spacing: -0.5px; }
+  .wallet .amount { white-space: nowrap; font-size: 34px; font-weight: 700; margin: 2px 0 14px; letter-spacing: -0.5px; }
   .tier { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--bronze); border-radius: 999px; padding: 4px 12px 4px 8px; font-size: 13px; font-weight: 700; position: relative; z-index: 1; white-space: nowrap; }
   .tier .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--bronze); }
   .progress { background: rgba(255,255,255,0.25); height: 8px; border-radius: 99px; overflow: hidden; }
@@ -329,7 +331,7 @@
 <script>
 {
   // ================= DEMO DATA (replaced by real Prominent data in a later layer) =================
-  const USER = { cell: '821234567', pin: '1234', first: 'Johan', business: 'JM Painting Contractors', initials: 'JM' };
+  const USER = { cell: '821234567', pin: '1234', first: 'Ferdi', business: 'Power Rock Painting', initials: 'PR', logo: 'img/biz-logo.png' };
 
   // Tiers reward buying THROUGH THE APP (app orders + in-store with the QR card). Same service for everyone.
   const TIERS = [
@@ -405,8 +407,8 @@
   // ================= HELPERS =================
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const rand = n => 'R ' + n.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const randWhole = n => 'R ' + Math.round(n).toLocaleString('en-ZA');
+  const rand = n => 'R\u00A0' + n.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const randWhole = n => 'R\u00A0' + Math.round(n).toLocaleString('en-ZA');
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const nice = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
   const todayIso = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
@@ -476,7 +478,7 @@
     const pct = next ? Math.min(100, (APP_SPEND_MONTH - tier.from) / (next.from - tier.from) * 100) : 100;
     const open = ORDERS.filter(o => o.status !== 'Collected');
     return { nav: 'home', html: `
-      <header class="topbar"><div class="logo">${logoHtml(34)}</div><button class="avatar" data-act="soon" data-what="Your profile" aria-label="My profile">${USER.initials}</button></header>
+      <header class="topbar"><div class="logo">${logoHtml(34)}</div>${USER.logo ? `<button class="bizlogo" data-act="soon" data-what="Your profile" aria-label="My profile"><img src="${USER.logo}" alt="${esc(USER.business)} logo"></button>` : `<button class="avatar" data-act="soon" data-what="Your profile" aria-label="My profile">${USER.initials}</button>`}</header>
       <div class="content">
         <div class="hello"><h2>${part}, ${esc(USER.first)}</h2><p>${esc(USER.business)}</p></div>
 
