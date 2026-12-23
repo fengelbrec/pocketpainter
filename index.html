@@ -382,11 +382,13 @@
   .refbox { border: 3px solid #0F1A24; border-radius: 6px; padding: 10px 12px; margin: 12px 0; text-align: center; background: #fff; color: #0F1A24; overflow-wrap: anywhere; } .refbox span { display: block; font-size: 12px; } .refbox b { display: block; font-size: 25px; line-height: 1.2; font-weight: 800; } .refbox small { display: block; font-size: 12px; font-weight: 700; margin-top: 4px; }
   button.wallet-row { width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; } .wallet .wallet-row .amount { margin-bottom: 0; } .wallet .see-stmt { display: block; margin: 4px 0 14px; white-space: nowrap; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .earnbox { background: var(--green-soft); color: #0B5C2B; border-radius: 16px; padding: 14px; font-size: 14px; margin-bottom: 8px; } .earnbox b { font-size: 16px; }
-  .grid { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid #B9C3CF; border-radius: 14px; overflow: hidden; font-size: 13px; font-variant-numeric: tabular-nums; }
-  .grid th, .grid td { border-right: 1px solid #B9C3CF; border-bottom: 1px solid #B9C3CF; padding: 11px 7px; text-align: right; white-space: nowrap; } .grid tr > :last-child { border-right: 0; } .grid tr:last-child > * { border-bottom: 0; }
-  .grid thead th { background: var(--blue-soft); color: var(--blue-dark); font-size: 12px; font-weight: 600; white-space: normal; vertical-align: bottom; } .grid tr > :first-child { text-align: left; } .grid tbody th { font-weight: 600; } .grid .c { text-align: center; }
-  .grid small { display: block; font-size: 12px; font-weight: 600; color: #A30B18; } .grid td.good { color: var(--green); font-weight: 700; } .grid td.none { color: var(--grey); } .grid tr.sum > * { background: #F4F6F9; font-weight: 700; }
-  @media (max-width: 350px) { .grid { font-size: 11.5px; } .grid th, .grid td { padding: 10px 4px; } .grid thead th { font-size: 10.5px; } }
+  .grid { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid #B9C3CF; border-radius: 14px; overflow: hidden; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .grid th, .grid td { border-right: 1px solid #B9C3CF; border-bottom: 1px solid #B9C3CF; padding: 10px 6px; text-align: right; white-space: nowrap; } .grid tr > :last-child { border-right: 0; } .grid tr:last-child > * { border-bottom: 0; }
+  .grid thead th { background: var(--blue-soft); color: var(--blue-dark); font-size: 11px; font-weight: 600; white-space: normal; vertical-align: bottom; } .grid tr > :first-child { text-align: left; } .grid tbody th { font-weight: 600; } .grid .c { text-align: center; }
+  .grid span { display: block; font-size: 11px; font-weight: 500; color: var(--grey); white-space: normal; } .grid td.c { padding: 0; } .grid button { border: 0; background: none; color: var(--blue); font-size: inherit; font-weight: 700; min-height: 44px; } .grid td.c button { width: 100%; } .grid td.c i { display: block; font-style: normal; font-size: 11px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .grid tr.inv td { background: #F8FAFC; vertical-align: top; padding-top: 12px; } .grid tr.inv td:first-child { padding-top: 0; } .grid tr.inv button { padding: 0; min-height: 40px; text-decoration: underline; text-underline-offset: 3px; }
+  .grid small { display: block; font-size: 11px; font-weight: 600; color: #A30B18; } .grid td.good { color: var(--green); font-weight: 700; } .grid td.none { color: var(--grey); } .grid tr.sum > * { background: #F4F6F9; font-weight: 700; }
+  @media (max-width: 379px) { .grid { font-size: 11px; width: calc(100% + 24px); margin: 0 -12px; } .grid th, .grid td { padding: 10px 4px; } .grid thead th { font-size: 10px; } }
   .row .s.earn { color: var(--green); font-weight: 600; }
   .po-title { text-align: center; font-size: 18px; font-weight: 700; letter-spacing: 1px; margin-top: 14px; }
   .po .p-info b { overflow-wrap: anywhere; }
@@ -487,16 +489,16 @@
   ];
   // Money back that is already in the balance (made up). Early payment rebates and this month's app cashback are added at month end.
   const CASHBACK = [
-    { date: '2026-10-01', text: 'Balance brought forward', amount: 1525.21 },
+    { date: '2026-10-01', text: 'Balance brought forward', amount: 1604.56 },
     { date: '2026-10-31', text: 'App cashback, October', note: '1.25% of R\u00A058\u00A0000 bought through the app', amount: 725 },
     { date: '2026-11-14', text: 'Used on an order', note: 'Alrode Paint Centre', amount: -500 },
     { date: '2026-11-30', text: 'App cashback, November', note: '1.25% of R\u00A062\u00A0400 bought through the app', amount: 780 },
-    { date: '2026-11-30', text: 'Early payment rebate, November', note: '2% of R\u00A015\u00A0869,57 before VAT', amount: 317.39 },
+    { date: '2026-11-30', text: 'Early payment rebate, November', note: '1.5% of R\u00A015\u00A0869,57 before VAT', amount: 238.04 },
   ];
   const wallet = () => cents(CASHBACK.reduce((t, x) => t + x.amount, 0));
-  // Rule from Ferdi: 2% back when an invoice is paid while it is Current or 30 days, so by the end of the month after the invoice (= its due date).
+  // Rule from Ferdi: 1.5% back when an invoice is paid while it is Current or 30 days, so by the end of the month after the invoice (= its due date).
   // Still to be confirmed by Prominent: worked out before VAT, and only once the whole invoice is paid.
-  const REBATE_PCT = 2;
+  const REBATE_PCT = 1.5;
   const APP_SPEND_MONTH = 15500;
 
   // Prominent's paint centres, from the store locator on their website (Dec 2026). Only the pilot branches can take orders.
@@ -687,8 +689,9 @@
     // What is still open, one line per due date. Late invoices are in the list too, because they are paid first, but they earn nothing.
     const owing = [];
     open.forEach(o => {
-      const late = o.inv.due < ACCOUNT.asOf, g = owing.find(x => x.due === o.inv.due) || (owing.push({ due: o.inv.due, late, count: 0, pay: 0, back: 0 }), owing[owing.length - 1]);
-      g.count++; g.pay = cents(g.pay + o.left); if (!late) g.back = cents(g.back + rebateOf(o.inv));
+      const late = o.inv.due < ACCOUNT.asOf, g = owing.find(x => x.due === o.inv.due) || (owing.push({ due: o.inv.due, late, list: [], pay: 0, cash: 0, back: 0 }), owing[owing.length - 1]);
+      const cash = cashOf(o.inv), back = late ? 0 : rebateOf(o.inv);
+      g.list.push({ ...o, cash, back }); g.pay = cents(g.pay + o.left); g.cash = cents(g.cash + cash); g.back = cents(g.back + back);
     });
     owing.sort((a, b) => a.due < b.due ? -1 : 1);
     return { done, waiting, waitingSum: sum(waiting), owing };
@@ -697,6 +700,10 @@
   let appCashAdded = 0;         // this month's app cashback that is already in the balance
   // Bought through the app this month: the starting figure plus every new invoice that belongs to an app order, before VAT
   const appSpend = () => round2(APP_SPEND_MONTH + INVOICES.filter(i => !STARTING.includes(i) && (!i.fake || i.po) && i.date.slice(0, 7) === ACCOUNT.asOf.slice(0, 7)).reduce((t, i) => t + netOf(i.lines), 0));
+  // The cashback one invoice earns, at the tier of the month it was bought in. An invoice that is not linked to an app order earns none.
+  const PAST_SPEND = { '2026-10': 58000, '2026-11': 62400 };
+  const cashPct = i => i.fake && !i.po ? 0 : tierFor(i.date.slice(0, 7) === ACCOUNT.asOf.slice(0, 7) ? appSpend() : PAST_SPEND[i.date.slice(0, 7)] || 0).pct;
+  const cashOf = i => round2(netOf(i.lines) * cashPct(i) / 100);
   const appCash = () => Math.max(0, cents(appSpend() * tierFor(appSpend()).pct / 100 - appCashAdded));
   const AGES = ['Current', '30 days', '60 days', '90+ days'];
   function account() {
@@ -905,7 +912,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.17 · demo data</div>
+        <div class="version">PocketPainter · framework v0.18 · demo data</div>
       </div>` };
   };
 
@@ -1018,7 +1025,18 @@
       <div class="s">${d.onTime ? `${REBATE_PCT}% of ${rand(netOf(d.inv.lines))} before VAT` : `Invoice of ${rand(d.inv.amount)}`}<br>Paid in full ${nice(d.date)}</div>
       <div class="s ${d.onTime ? 'earn' : 'bad'}">${!d.onTime ? `Paid after ${nice(d.inv.due)}: no rebate` : added.has(d.inv.no) ? 'In your balance' : d.confirmed ? `Confirmed. Added on ${niceShort(monthEnd(d.date))}` : 'Waiting for Prominent to confirm the payment'}</div></div><div class="r">${rand(d.amount)}</div>${I.chev}</button>`;
 
-  screens.cashback = () => {
+  // What to pay and what it earns, one row per due date. A tap on the number of invoices shows them.
+  function owingTable(owing, p) {
+    const open = p.open || [], all = owing.every(g => open.includes(g.due)), sum = k => cents(owing.reduce((t, g) => t + g[k], 0));
+    const rates = g => [...new Set(g.list.map(o => cashPct(o.inv)))].map(x => `${x}%`).join(', ');
+    const count = (n, v, on) => `<td class="c"><button data-act="owing" data-v="${v}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} ${n} invoice${n === 1 ? '' : 's'}">${n}<i>${on ? 'Hide' : 'Show'}</i></button></td>`;
+    return `<table class="grid"><thead><tr><th scope="col">Pay by</th><th scope="col" class="c">Invoices</th><th scope="col">Amount to pay</th><th scope="col">App cashback</th><th scope="col">${REBATE_PCT}% rebate</th></tr></thead><tbody>
+      ${owing.map(g => { const on = open.includes(g.due); return `<tr><th scope="row">${niceShort(g.due)}<span>${g.due.slice(0, 4)}</span>${g.late ? '<small>Overdue</small>' : ''}</th>${count(g.list.length, g.due, on)}<td>${rand(g.pay)}</td><td class="good">${rand(g.cash)}<span>${rates(g)}</span></td><td class="${g.late ? 'none' : 'good'}">${rand(g.back)}</td></tr>
+        ${on ? g.list.map(o => `<tr class="inv"><td colspan="2"><button data-go="invoice" data-id="${esc(o.inv.no)}">${esc(o.inv.no)}</button><span>${esc(siteOf(o.inv.site).name)}</span><span>${nice(o.inv.date)}</span></td><td>${rand(o.left)}</td><td>${rand(o.cash)}</td><td>${rand(o.back)}</td></tr>`).join('') : ''}`; }).join('')}
+      <tr class="sum"><th scope="row">Total</th>${count(owing.reduce((t, g) => t + g.list.length, 0), 'all', all)}<td>${rand(sum('pay'))}</td><td class="good">${rand(sum('cash'))}</td><td class="good">${rand(sum('back'))}</td></tr></tbody></table>`;
+  }
+
+  screens.cashback = (sp) => {
     const rb = rebates(), app = appCash(), waiting = cents(rb.waitingSum + app), tier = tierFor(appSpend());
     let bal = 0; const rows = [...CASHBACK].map(x => ({ ...x, bal: bal = cents(bal + x.amount) })).reverse();
     const early = CASHBACK.filter(x => /^Early/.test(x.text)).reduce((t, x) => t + x.amount, 0), appSum = CASHBACK.filter(x => /^App/.test(x.text)).reduce((t, x) => t + x.amount, 0), used = CASHBACK.filter(x => x.amount < 0).reduce((t, x) => t - x.amount, 0);
@@ -1028,11 +1046,9 @@
         <div class="wallet"><div class="label">Money back balance</div><div class="amount">${rand(wallet())}</div>
           <div class="owe"><span>Still waiting<b>${rand(waiting)}</b></span><span>With what is waiting<b>${rand(wallet() + waiting)}</b></span></div></div>
 
-        ${rb.owing.length ? `<div class="section-title">Pay on time and get ${REBATE_PCT}% back</div>
-          <table class="grid"><thead><tr><th scope="col">Pay by</th><th scope="col" class="c">Invoices</th><th scope="col">Amount to pay</th><th scope="col">You get back</th></tr></thead><tbody>
-          ${rb.owing.map(g => `<tr><th scope="row">${nice(g.due)}${g.late ? '<small>Overdue</small>' : ''}</th><td class="c">${g.count}</td><td>${rand(g.pay)}</td><td class="${g.late ? 'none' : 'good'}">${rand(g.back)}</td></tr>`).join('')}
-          <tr class="sum"><th scope="row">Total</th><td class="c">${rb.owing.reduce((t, g) => t + g.count, 0)}</td><td>${rand(cents(rb.owing.reduce((t, g) => t + g.pay, 0)))}</td><td class="good">${rand(cents(rb.owing.reduce((t, g) => t + g.back, 0)))}</td></tr></tbody></table>
-          <p class="muted" style="margin:8px 2px 10px">Your payments settle the oldest invoice first${rb.owing.some(g => g.late) ? ', so pay the overdue amount too' : ''}.</p><button class="btn btn-green" data-go="pay">I've paid</button>` : ''}
+        ${rb.owing.length ? `<div class="section-title">What your open invoices earn</div>
+          ${owingTable(rb.owing, sp)}
+          <p class="muted" style="margin:8px 2px 10px">Your payments settle the oldest invoice first${rb.owing.some(g => g.late) ? ', so pay the overdue amount too' : ''}. The app cashback does not depend on when you pay, and earlier months are already in your balance.</p><button class="btn btn-green" data-go="pay">I've paid</button>` : ''}
 
         <div class="section-title">Waiting to be added</div>
         ${waiting ? `<div class="list">${rb.waiting.map(rebateRow).join('')}${app ? `<div class="row"><div class="main"><div class="t">App cashback this month</div><div class="s">${tier.pct}% of ${randWhole(appSpend())} bought through the app<br>Added on ${niceShort(monthEnd(ACCOUNT.asOf))}</div></div><div class="r">${rand(app)}</div></div>` : ''}</div>` : '<p class="muted" style="margin:0 2px">Nothing is waiting.</p>'}
@@ -2279,6 +2295,10 @@
       if (a === 'payToday') p.date = todayIso();
       p.check = p.date <= ACCOUNT.statement.date ? 'old' : '';
       render(); window.scrollTo(0, 0); return toast(p.check ? 'This one is from before your last statement.' : 'Now send it to Prominent.');
+    }
+    if (a === 'owing') {   // show or hide the invoices of one due date, or of all of them
+      const p = stack[stack.length - 1].p, v = el.dataset.v, dues = v === 'all' ? rebates().owing.map(g => g.due) : [v], had = p.open || [];
+      p.open = dues.every(d => had.includes(d)) ? had.filter(d => !dues.includes(d)) : [...new Set([...had, ...dues])]; return render();
     }
     if (a === 'monthEnd') {
       const list = rebates().waiting.filter(d => d.confirmed), months = [...new Set(list.map(d => monthEnd(d.date)))].sort(), app = appCash(), before = wallet(), name = iso => 'January February March April May June July August September October November December'.split(' ')[+iso.slice(5, 7) - 1];
