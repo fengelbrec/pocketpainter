@@ -518,7 +518,7 @@
   let toastTimer;
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), Math.max(2600, msg.length * 90));
   }
   const siteOf = id => SITES.find(s => s.id === id);
   const colourOf = id => COLOURS.find(c => c.id === id);
@@ -631,6 +631,18 @@
     out.photo = canvas.toDataURL('image/jpeg', 0.85);
     return out;
   }
+  const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  // A proof the contractor picks himself. Returns what was read, or null (with a message) when it can't be used.
+  async function pickedPop(file) {
+    if (!isPdf(file)) { toast('Please choose the PDF from your bank, not a photo.'); return null; }
+    if (!acctNo()) { go('account'); toast('First add your Prominent account number, then choose the PDF again.'); return null; }
+    toast('Reading the proof of payment...');
+    let x; try { x = await readPop(file); } catch (err) { console.warn('Proof could not be read', err); toast('This PDF could not be opened. Please type in the payment.'); return null; }
+    x.name = file.name; x.mine = plainRef(x.words).includes(plainRef(acctNo()));
+    if (x.words.trim().length > 20 && !x.mine && !/prominent/i.test(x.payee)) { toast(`${acctNo()} is not on this proof, so it was not added.`); return null; }
+    if (x.trace && PAYMENTS.some(p => p.trace === x.trace)) { toast('You already have this proof of payment.'); return null; }
+    return x;
+  }
   // A proof that arrives by email. It only goes to Prominent by itself when it is clearly a new payment to them.
   async function receivePop(file) {
     if (!acctNo()) { go('account'); return toast('First add your Prominent account number.'); }
@@ -653,9 +665,10 @@
     NOTICES.unshift({ pay: pay.id }); tab('home'); toast('Proof of payment read.');
   }
 
-  const payState = p => p.check === 'other' ? 'Not for Prominent' : p.check === 'old' ? 'Older payment, not counted' : p.check === 'ref' ? 'Please check this one' : p.confirmed ? 'Confirmed by Prominent' : p.sentAt ? 'Sent to Prominent' : 'Proof still needed';
+  const payState = p => p.check === 'other' ? 'Not for Prominent' : p.check === 'old' ? 'Older payment, not counted' : p.check === 'ref' ? 'Please check this one' : p.confirmed ? 'Confirmed by Prominent' : p.sentAt ? 'Sent to Prominent' : 'Typed in by you';
   const payRow = p => `<button class="row" data-go="payment" data-id="${p.id}"><div class="main"><div class="t">${payState(p)}</div><div class="s">${nice(p.date)}<br>${p.proof ? 'Proof of payment saved' : 'No proof yet'}</div></div>
       <div class="r${p.confirmed ? ' paid' : ''}">${rand(p.amount)}</div>${I.chev}</button>`;
+  const clock = () => { const n = new Date(); return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`; };
   function addPayment(p) {
     const now = new Date(), time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const pay = { id: 'P' + (PAYMENTS.length + 1), confirmed: false, addedAt: time, sentAt: p.proof ? time : '', ...p };
@@ -723,7 +736,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.7 · demo data</div>
+        <div class="version">PocketPainter · framework v0.8 · demo data</div>
       </div>` };
   };
 
@@ -794,13 +807,15 @@
     return { nav: null, bar: '<button class="btn btn-green" data-act="savePay">Save payment</button>', html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>I've paid<small>Tell the app about a payment to Prominent</small></h1></header>
       <div class="content with-bar">
+        ${payDraft.proof ? `<div class="banner" style="overflow-wrap:anywhere"><b>${esc(payDraft.proof)}</b><br>${payDraft.read ? 'Check the amount and date below, then save.' : 'The app could not read this PDF. Please type in the amount and date.'}</div>
+          <button class="btn btn-ghost" style="margin-bottom:10px" data-act="payClear">Remove this PDF</button>`
+        : `<label class="btn btn-primary file-btn" style="text-align:center">Choose proof of payment (PDF)<input type="file" accept="application/pdf,.pdf" data-act="payProof"></label>
+        <p class="muted" style="margin:8px 2px 0">The app fills in the amount and date for you, and sends the proof to Prominent finance.</p>
+        <div class="divider">or type it in yourself</div>`}
         <div class="field"><label for="payAmount">Amount you paid</label><div class="input-wrap"><span class="prefix">R</span><input id="payAmount" inputmode="decimal" autocomplete="off" placeholder="Type the amount" value="${esc(payDraft.amount)}"></div>
           ${a.groups.length ? `<p class="muted" style="margin:6px 2px 0">${rand(a.groups[0].total)} is due on ${nice(a.groups[0].due)}. You can pay in parts: save each payment on its own.</p>` : ''}</div>
         <div class="field"><label for="payDate">Date you paid</label><div class="input-wrap"><input id="payDate" type="date" value="${esc(payDraft.date)}"></div></div>
-        <div class="field"><label>Proof of payment</label>
-          ${payDraft.proof ? `<div class="banner" style="margin-bottom:10px;overflow-wrap:anywhere">Added: ${esc(payDraft.proof)}</div>` : ''}
-          <label class="btn btn-light file-btn" style="text-align:center">${payDraft.proof ? 'Choose another' : 'Add photo or PDF'}<input type="file" accept="image/*,application/pdf" data-act="payProof"></label></div>
-        <p class="muted">Use this if your bank did not email the proof to the app. The proof is passed on to Prominent finance. This does not move any money.</p>
+        <p class="muted">${payDraft.proof ? '' : 'Without a PDF, the payment is saved as your own note. You can add the PDF later. '}This does not move any money.</p>
       </div>` };
   };
 
@@ -823,9 +838,9 @@
   screens.payment = (sp) => {
     const p = PAYMENTS.find(x => x.id === sp.id);
     const steps = [
-      [p.via === 'bank' ? 'Proof received from your bank' : p.proof ? 'Proof added by you' : 'Payment typed in by you', p.via === 'bank' ? `Emailed to the app at ${p.addedAt} and saved` : p.proof ? 'Saved in the app' : 'Add the proof of payment below'],
-      ['Sent to Prominent finance', p.sentAt ? `Emailed by the app at ${p.sentAt}` : 'The app sends it once the proof is added'],
-      ['Confirmed by Prominent', p.confirmed ? 'Added to your credit' : 'Your credit goes up when they confirm'],
+      [p.via === 'bank' ? 'Proof received from your bank' : p.proof ? 'Proof added by you' : 'Payment typed in by you', p.via === 'bank' ? `Emailed to the app at ${p.addedAt} and saved` : p.proof ? 'Saved in the app' : 'Saved as your own note'],
+      ['Sent to Prominent finance', p.sentAt ? `Emailed by the app at ${p.sentAt}` : 'Only once you add the PDF'],
+      ['Confirmed by Prominent', p.confirmed ? 'Added to your credit' : 'Your credit goes up when they confirm, or on your next statement'],
     ];
     const at = p.confirmed ? 3 : p.sentAt ? 2 : 1;
     if (p.check) steps[1] = ['Not sent to Prominent', p.check === 'old' ? 'It is already part of your last statement' : p.check === 'other' ? 'You set this one aside' : 'Waiting for you to check it'];
@@ -854,7 +869,7 @@
           <div class="p-foot">Sample, not a real document.</div><div class="p-stamp" aria-hidden="true">SAMPLE</div></div>`
         : p.photo ? `<img src="${esc(p.photo)}" alt="Proof of payment" style="width:100%;border-radius:12px;display:block">`
         : p.proof ? `<div class="banner" style="overflow-wrap:anywhere">Saved: ${esc(p.proof)}</div>`
-        : `<label class="btn btn-primary file-btn" style="text-align:center">Add photo or PDF<input type="file" accept="image/*,application/pdf" data-act="lateProof" data-id="${p.id}"></label>`}
+        : `<label class="btn btn-primary file-btn" style="text-align:center">Add the PDF<input type="file" accept="application/pdf,.pdf" data-act="lateProof" data-id="${p.id}"></label>`}
         ${p.sentAt && !p.confirmed ? `<div class="section-title">For the demo</div><button class="btn btn-light" data-act="demoConfirm" data-id="${p.id}">Prominent confirms this payment</button>` : ''}
         <p class="demo-note">Demo only. No email is really sent.</p>
       </div>` };
@@ -1225,12 +1240,15 @@
       if (!acctNo()) return toast('This phone could not save the number.');
       back(); return toast(`Saved. The app looks for ${v}.`);
     }
+    if (a === 'payClear') { payDraft = { amount: '', date: todayIso(), proof: '' }; return render(); }
     if (a === 'savePay') {
       const amount = readMoney(payDraft.amount);
       if (!amount) return toast('Please enter the amount you paid, like 5000 or 5000,50.');
       if (!payDraft.date) return toast('Please choose the date you paid.');
-      const pay = addPayment({ via: 'app', date: payDraft.date, amount, proof: payDraft.proof, photo: payDraft.photo }); payDraft = null;
-      back(); return toast(pay.proof ? 'Payment saved. Proof goes to Prominent finance.' : 'Payment saved. Add the proof when you have it.');
+      const d = payDraft, check = d.date <= ACCOUNT.statement.date ? 'old' : d.proof && d.mine === false && d.payee ? 'ref' : '';
+      const pay = addPayment({ via: 'app', date: d.date, amount, proof: d.proof, photo: d.photo, payee: d.payee, ref: d.ref, trace: d.trace, check }); payDraft = null;
+      if (check) pay.sentAt = '';
+      back(); return toast(check === 'old' ? 'Saved. It is from before your last statement, so your credit stays the same.' : check ? 'Saved, but the reference is not yours. Please check it under Payments.' : pay.proof ? 'Payment saved. Proof goes to Prominent finance.' : 'Payment saved as your own note.');
     }
     if (a === 'demoInvoice') { INVOICES.unshift(NEXT_INVOICE); addToHistory(NEXT_INVOICE); render(); window.scrollTo(0, 0); return toast(`${NEXT_INVOICE.no} arrived: ${rand(NEXT_INVOICE.amount)} off your credit.`); }
     if (a === 'demoPop') {
@@ -1273,9 +1291,20 @@
     const t = e.target;
     if (t.id === 'sure') { draft.sure = t.checked; return render(); }
     if (t.id === 'payDate') payDraft.date = t.value;
-    if (t.dataset.act === 'payProof' && t.files.length) { const f = t.files[0]; payDraft.proof = f.name; payDraft.photo = f.type.startsWith('image/') ? URL.createObjectURL(f) : ''; render(); }
+    if (t.dataset.act === 'payProof' && t.files.length) pickedPop(t.files[0]).then(x => {
+      if (!x || !payDraft) return;
+      Object.assign(payDraft, { proof: x.name, photo: x.photo, payee: x.payee, ref: x.ref, trace: x.trace, mine: x.mine, read: !!(x.amount && x.date) });
+      if (x.amount) payDraft.amount = x.amount.toFixed(2);
+      if (x.date) payDraft.date = x.date;
+      render(); toast(payDraft.read ? 'Filled in from your PDF.' : 'Please type in the rest.');
+    });
     if (t.dataset.act === 'testPop' && t.files.length) receivePop(t.files[0]);
-    if (t.dataset.act === 'lateProof' && t.files.length) { const f = t.files[0], pay = PAYMENTS.find(x => x.id === t.dataset.id); const now = new Date(); pay.proof = f.name; pay.photo = f.type.startsWith('image/') ? URL.createObjectURL(f) : ''; pay.sentAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`; render(); toast('Proof saved. It goes to Prominent finance.'); }
+    if (t.dataset.act === 'lateProof' && t.files.length) { const pay = PAYMENTS.find(x => x.id === t.dataset.id); pickedPop(t.files[0]).then(x => {
+      if (!x) return;
+      if (x.amount && x.amount !== pay.amount) return toast(`This proof is for ${rand(x.amount)}, but you typed ${rand(pay.amount)}. Please check.`);
+      Object.assign(pay, { proof: x.name, photo: x.photo, payee: x.payee, ref: x.ref, trace: x.trace, check: pay.check || (x.mine || !x.words.trim() ? '' : 'ref') });
+      pay.sentAt = pay.check ? '' : clock(); render(); toast(pay.check ? 'Proof saved. Please check it.' : 'Proof saved. It goes to Prominent finance.');
+    }); }
     if (t.id === 'orderDate' && t.value) draft.date = t.value;
     if (t.dataset.found !== undefined) { snap.found[+t.dataset.found][t.dataset.field] = t.value; if (t.value && snap.found[+t.dataset.found].site && snap.found[+t.dataset.found].tinted) { snap.found[+t.dataset.found].flag = ''; render(); } }
     if (t.dataset.act === 'snapFiles' && t.files.length) { snap.photos = [...t.files].map(f => URL.createObjectURL(f)); readCards(); }
