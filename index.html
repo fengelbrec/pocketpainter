@@ -676,25 +676,27 @@
   const monthEnd = iso => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7), 0)).toISOString().slice(0, 10);
   const rebateOf = i => round2(netOf(i.lines) * REBATE_PCT / 100);
   // Payments settle the oldest invoice first: confirmed payments first, then those still waiting
-  // With a date, only what was on the books that day counts: a payment must be made by then, and confirmed before the statement is released
+  // With a date, only what was on the books that day counts: a payment must show on Prominent's statement by then
+  // The date that counts for a payment is the date it shows on Prominent's statement (rule from Ferdi). Until then it is the day it was paid.
+  const countsOn = p => p.confirmed ? p.confirmedOn : p.date;
   function rebates(upTo) {
-    const live = PAYMENTS.filter(p => !p.check && (!upTo || (p.confirmed && p.confirmedOn <= outOf(upTo) && p.date <= upTo))), byDate = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+    const live = PAYMENTS.filter(p => !p.check && (!upTo || (p.confirmed && countsOn(p) <= upTo))), byDate = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
     const pays = [...live.filter(p => p.confirmed).sort(byDate), ...live.filter(p => !p.confirmed).sort(byDate)].map(p => ({ p, left: p.amount })), done = [], open = [];
     INVOICES.filter(i => !upTo || i.date <= upTo).sort(byDate).forEach(inv => {
       let need = inv.amount, date = '', confirmed = true, pay = null;
       while (need > 0.004 && pays.length) {
         const x = pays[0], use = Math.min(need, x.left); need = cents(need - use); x.left = cents(x.left - use);
-        if (x.p.date > date) date = x.p.date; confirmed = confirmed && x.p.confirmed; pay = x.p; if (x.left <= 0.004) pays.shift();
+        if (countsOn(x.p) > date) date = countsOn(x.p); confirmed = confirmed && x.p.confirmed; pay = x.p; if (x.left <= 0.004) pays.shift();
       }
       if (need > 0.004) open.push({ inv, left: need }); else { const onTime = date <= inv.due; done.push({ inv, date, confirmed, pay, onTime, amount: onTime ? rebateOf(inv) : 0 }); }
     });
     const waiting = done.filter(d => d.amount && !added.has(d.inv.no)), sum = l => cents(l.reduce((t, x) => t + x.amount, 0));
     // What is still open, one line per due date. Late invoices are in the list too, because they are paid first, but they earn nothing.
-    const owing = [];
+    const owing = [], paid = new Set(upTo ? rebates().done.map(d => d.inv.no) : []);   // paid, but not on Prominent's statement by this month end: only for the label
     open.forEach(o => {
-      const late = upTo ? o.inv.due <= upTo : o.inv.due < ACCOUNT.asOf, g = owing.find(x => x.due === o.inv.due) || (owing.push({ due: o.inv.due, late, list: [], pay: 0, cash: 0, back: 0 }), owing[owing.length - 1]);
+      const isPaid = paid.has(o.inv.no), late = upTo ? o.inv.due <= upTo : o.inv.due < ACCOUNT.asOf, g = owing.find(x => x.due === o.inv.due) || (owing.push({ due: o.inv.due, late: false, list: [], pay: 0, cash: 0, back: 0 }), owing[owing.length - 1]);
       const cash = cashOf(o.inv), back = late ? 0 : rebateOf(o.inv);
-      g.list.push({ ...o, cash, back }); g.pay = cents(g.pay + o.left); g.cash = cents(g.cash + cash); g.back = cents(g.back + back);
+      g.late = g.late || late; g.list.push({ ...o, cash, back, isPaid }); g.pay = cents(g.pay + o.left); g.cash = cents(g.cash + cash); g.back = cents(g.back + back);
     });
     owing.sort((a, b) => a.due < b.due ? -1 : 1);
     return { done, waiting, waitingSum: sum(waiting), owing };
@@ -847,7 +849,7 @@
     NOTICES.unshift({ pay: pay.id }); tab('home'); toast('Proof of payment read.');
   }
 
-  const payState = p => p.check === 'other' ? 'Not for Prominent' : p.check === 'old' ? 'Older payment, not counted' : p.check === 'ref' ? 'Please check this one' : p.confirmed ? 'Confirmed by Prominent' : p.sentAt ? 'Sent to Prominent' : p.proof ? 'Not sent to Prominent yet' : 'Add the PDF to send it';
+  const payState = p => p.check === 'other' ? 'Not for Prominent' : p.check === 'old' ? 'Older payment, not counted' : p.check === 'ref' ? 'Please check this one' : p.confirmed ? 'On Prominent’s statement' : p.sentAt ? 'Sent to Prominent' : p.proof ? 'Not sent to Prominent yet' : 'Add the PDF to send it';
   const payRow = p => `<button class="row" data-go="payment" data-id="${p.id}"><div class="main"><div class="t">${payState(p)}</div><div class="s">${nice(p.date)}<br>${p.proof ? 'Proof of payment saved' : 'No proof yet'}</div></div>
       <div class="r${p.confirmed ? ' paid' : ''}">${rand(p.amount)}</div>${I.chev}</button>`;
   const clock = () => { const n = new Date(); return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`; };
@@ -876,7 +878,7 @@
         ${news.map(n => `<div class="notice" role="status"><button class="n-main" data-go="${n.inv ? 'invoice' : 'sent'}" data-id="${n.no}"><b>${esc(n.title)}</b><span>${esc(n.text)}</span></button><button class="n-ok" data-act="noteOk" data-id="${n.no}">OK</button></div>`).join('')}
         ${acctNo() && finMail() && letterOk() ? '' : `<button class="setup" data-go="account"><span class="main"><b>Finish setting up</b><span>Add your Prominent account number, their finance email address and your letterhead.</span></span>${I.chev}</button>`}
         ${NOTICES.map(n => { const p = PAYMENTS.find(x => x.id === n.pay); return `<div class="notice" role="status">
-          <button class="n-main" data-go="payment" data-id="${p.id}"><b>Proof of payment received: ${rand(p.amount)}</b><span>${p.check ? 'Please check it.' : p.confirmed ? 'Prominent confirmed it.' : p.sentAt ? 'Sent to Prominent finance.' : 'Not sent to Prominent yet.'} Tap to see it.</span></button>
+          <button class="n-main" data-go="payment" data-id="${p.id}"><b>Proof of payment received: ${rand(p.amount)}</b><span>${p.check ? 'Please check it.' : p.confirmed ? 'It is on Prominent’s statement.' : p.sentAt ? 'Sent to Prominent finance.' : 'Not sent to Prominent yet.'} Tap to see it.</span></button>
           <button class="n-ok" data-act="dismiss" data-id="${p.id}">OK</button></div>`; }).join('')}
         <div class="wallet">
           <button class="wallet-row" data-go="cashback">
@@ -920,7 +922,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.19 · demo data</div>
+        <div class="version">PocketPainter · framework v0.20 · demo data</div>
       </div>` };
   };
 
@@ -981,7 +983,7 @@
         <button class="btn btn-light" style="margin-bottom:10px" data-act="demoPop">Your bank emails a proof of payment</button>${account().owe - account().waiting > 0 ? '<button class="btn btn-light" style="margin-bottom:10px" data-act="demoPop" data-v="all">Your bank emails proof that you paid everything</button>' : ''}
         <label class="btn btn-light file-btn" style="text-align:center;margin-bottom:10px">Test with a real proof (PDF)<input type="file" accept="application/pdf,.pdf" data-act="testPop"></label>
         ${INVOICES.some(i => i.no === NEXT_INVOICE.no) ? '' : '<button class="btn btn-light" data-act="demoInvoice">A new invoice arrives by email</button>'}
-        ${PAYMENTS.some(p => p.sentAt && !p.confirmed && !p.check) ? '<button class="btn btn-light" style="margin-top:10px" data-act="demoConfirm">Prominent confirms one payment</button>' : ''}
+        ${PAYMENTS.some(p => p.sentAt && !p.confirmed && !p.check) ? '<button class="btn btn-light" style="margin-top:10px" data-act="demoConfirm">One payment shows on Prominent’s statement</button>' : ''}
         <p class="demo-note">Demo account. These are not real figures.</p>
       </div>` };
   };
@@ -1030,8 +1032,8 @@
   };
 
   const rebateRow = d => `<button class="row" data-go="invoice" data-id="${esc(d.inv.no)}"><div class="main"><div class="t">${esc(d.inv.no)}</div><div class="ref">${esc(siteOf(d.inv.site).name)}</div>
-      <div class="s">${d.onTime ? `${REBATE_PCT}% of ${rand(netOf(d.inv.lines))} before VAT` : `Invoice of ${rand(d.inv.amount)}`}<br>Paid in full ${nice(d.date)}</div>
-      <div class="s ${d.onTime ? 'earn' : 'bad'}">${!d.onTime ? `Paid after ${nice(d.inv.due)}: no rebate` : added.has(d.inv.no) ? 'In your balance' : d.confirmed ? `Confirmed. On your ${niceShort(outFor(d.date))} statement` : 'Waiting for Prominent to confirm the payment'}</div></div><div class="r">${rand(d.amount)}</div>${I.chev}</button>`;
+      <div class="s">${d.onTime ? `${REBATE_PCT}% of ${rand(netOf(d.inv.lines))} before VAT` : `Invoice of ${rand(d.inv.amount)}`}<br>${d.confirmed ? 'On Prominent’s statement' : 'Paid in full'} ${nice(d.date)}</div>
+      <div class="s ${d.onTime ? 'earn' : 'bad'}">${!d.onTime ? d.confirmed ? `Shown after ${nice(d.inv.due)}: no rebate` : `Paid after ${nice(d.inv.due)}: no rebate` : added.has(d.inv.no) ? 'In your balance' : d.confirmed ? `Added on ${niceShort(outFor(d.date))}` : 'Waiting for the payment to show on Prominent’s statement'}</div></div><div class="r">${rand(d.amount)}</div>${I.chev}</button>`;
 
   // What to pay and what it earns, one row per due date. A tap on the number of invoices shows them.
   function owingTable(owing, p) {
@@ -1039,8 +1041,8 @@
     const rates = g => [...new Set(g.list.map(o => cashPct(o.inv)))].map(x => `${x}%`).join(', ');
     const count = (n, v, on) => `<td class="c"><button data-act="owing" data-v="${v}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} ${n} invoice${n === 1 ? '' : 's'}">${n}<i>${on ? 'Hide' : 'Show'}</i></button></td>`;
     return `<table class="grid"><thead><tr><th scope="col">Pay by</th><th scope="col" class="c">Invoices</th><th scope="col">Amount to pay</th><th scope="col">App cashback</th><th scope="col">${REBATE_PCT}% rebate</th></tr></thead><tbody>
-      ${owing.map(g => { const on = open.includes(g.due); return `<tr><th scope="row">${niceShort(g.due)}<span>${g.due.slice(0, 4)}</span>${g.late ? '<small>Overdue</small>' : ''}</th>${count(g.list.length, g.due, on)}<td>${rand(g.pay)}</td><td class="good">${rand(g.cash)}<span>${rates(g)}</span></td><td class="${g.late ? 'none' : 'good'}">${rand(g.back)}</td></tr>
-        ${on ? g.list.map(o => `<tr class="inv"><td colspan="2"><button data-go="invoice" data-id="${esc(o.inv.no)}">${esc(o.inv.no)}</button><span>${esc(siteOf(o.inv.site).name)}</span><span>${nice(o.inv.date)}</span></td><td>${rand(o.left)}</td><td>${rand(o.cash)}</td><td>${rand(o.back)}</td></tr>`).join('') : ''}`; }).join('')}
+      ${owing.map(g => { const on = open.includes(g.due); return `<tr><th scope="row">${niceShort(g.due)}<span>${g.due.slice(0, 4)}</span>${g.late ? '<small>Overdue</small>' : ''}</th>${count(g.list.length, g.due, on)}<td>${rand(g.pay)}</td><td class="good">${rand(g.cash)}<span>${rates(g)}</span></td><td class="${!g.back ? 'none' : 'good'}">${rand(g.back)}</td></tr>
+        ${on ? g.list.map(o => `<tr class="inv"><td colspan="2"><button data-go="invoice" data-id="${esc(o.inv.no)}">${esc(o.inv.no)}</button><span>${esc(siteOf(o.inv.site).name)}</span><span>${nice(o.inv.date)}</span>${o.isPaid ? '<span>Paid. Not on Prominent’s statement yet</span>' : ''}</td><td>${rand(o.left)}</td><td>${rand(o.cash)}</td><td>${rand(o.back)}</td></tr>`).join('') : ''}`; }).join('')}
       <tr class="sum"><th scope="row">Total</th>${count(owing.reduce((t, g) => t + g.list.length, 0), 'all', all)}<td>${rand(sum('pay'))}</td><td class="good">${rand(sum('cash'))}</td><td class="good">${rand(sum('back'))}</td></tr></tbody></table>`;
   }
 
@@ -1048,7 +1050,7 @@
     // The statement is a picture of the 15th. Newer invoices and payments are listed on their own, without any sums.
     const rb = rebates(lastCut), upTo = nice(lastCut), next = nice(nextOut());
     const later = [...INVOICES.filter(i => i.date > lastCut).map(i => ({ date: i.date, go: 'invoice', id: i.no, t: i.no, ref: siteOf(i.site).name, s: 'Invoice', amount: i.amount })),
-      ...PAYMENTS.filter(p => !p.check && !(p.confirmed && p.confirmedOn <= outOf(lastCut) && p.date <= lastCut)).map(p => ({ date: p.date, go: 'payment', id: p.id, t: 'Payment', ref: '', s: p.confirmed ? 'Confirmed by Prominent' : 'Waiting for Prominent to confirm', amount: p.amount }))].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+      ...PAYMENTS.filter(p => !p.check && !(p.confirmed && countsOn(p) <= lastCut)).map(p => ({ date: p.date, go: 'payment', id: p.id, t: 'Payment', ref: '', s: p.confirmed ? 'On Prominent’s statement' : 'Not on Prominent’s statement yet', amount: p.amount }))].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
     let bal = 0; const rows = [...CASHBACK].map(x => ({ ...x, bal: bal = cents(bal + x.amount) })).reverse();
     const early = CASHBACK.filter(x => /^Early/.test(x.text)).reduce((t, x) => t + x.amount, 0), appSum = CASHBACK.filter(x => /^App/.test(x.text)).reduce((t, x) => t + x.amount, 0), used = CASHBACK.filter(x => x.amount < 0).reduce((t, x) => t - x.amount, 0);
     return { nav: 'wallet', html: `
@@ -1073,7 +1075,7 @@
         <div class="list">${rows.map(x => `<div class="row"><div class="main"><div class="t">${esc(x.text)}</div><div class="s">${nice(x.date)}${x.note ? `<br>${esc(x.note)}` : ''}</div></div><div class="r${x.amount > 0 ? ' paid' : ''}">${x.amount < 0 ? '−\u00A0' : ''}${rand(Math.abs(x.amount))}<small class="g">Balance ${rand(x.bal)}</small></div></div>`).join('')}</div>
 
         <div class="section-title">How it works</div>
-        <div class="banner">Your money back is calculated until the end of each month. The statement is released on the ${OUT_DAY}th of the next month.<br><br><b>App cashback:</b> ${TIERS.map(x => `${x.name} ${x.pct}%`).join(', ')} of what you bought through the app in the month.<br><br><b>Rebate:</b> ${REBATE_PCT}% of an invoice that you pay in full while it is on Current or 30 days, so by the end of the month after the invoice. Prominent must confirm the payment before the statement is released.<br><br>Both are worked out before VAT.</div>
+        <div class="banner">Your money back is calculated until the end of each month. The statement is released on the ${OUT_DAY}th of the next month.<br><br><b>App cashback:</b> ${TIERS.map(x => `${x.name} ${x.pct}%`).join(', ')} of what you bought through the app in the month.<br><br><b>Rebate:</b> ${REBATE_PCT}% of an invoice that you pay in full while it is on Current or 30 days, so by the end of the month after the invoice. The date that counts is the date your payment shows on Prominent’s statement, not the date you paid. So pay a few days before the month end.<br><br>Both are worked out before VAT.</div>
         ${later.length ? `<div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="nextStatement">Pretend it is ${next}</button></div>` : ''}
         <p class="demo-note">Demo figures. Prominent still has to confirm the rebate rules.</p>
       </div>` };
@@ -1084,7 +1086,7 @@
     const steps = [
       [p.via === 'bank' ? 'Proof received from your bank' : p.proof ? 'Proof added by you' : 'Payment typed in by you', p.via === 'bank' ? `Emailed to the app at ${p.addedAt} and saved` : p.proof ? 'Saved in the app' : 'Saved in the app'],
       p.sentAt ? ['Sent to Prominent finance', `Test at ${p.sentAt}: no real email was sent`] : ['Send it to Prominent finance', p.proof ? 'Tap the green button below' : 'First add the proof of payment (PDF) below'],
-      ['Confirmed by Prominent', p.confirmed ? 'Added to your credit' : 'Your credit goes up when they confirm, or on your next statement'],
+      ['On Prominent’s statement', p.confirmed ? `Shown on ${nice(p.confirmedOn)}. Added to your credit` : 'Your credit goes up when the payment shows there'],
     ];
     const at = p.confirmed ? 3 : p.sentAt ? 2 : 1;
     if (p.check) steps[1] = ['Not sent to Prominent', p.check === 'old' ? 'It is already part of your last statement' : p.check === 'other' ? 'You set this one aside' : 'Waiting for you to check it'];
@@ -1121,7 +1123,7 @@
           <p style="margin:8px 0">Amount: ${rand(p.amount)}<br>Date paid: ${nice(p.date)}<br>Reference: ${esc(acctNo() || 'account number not added yet')}</p>
           <p style="margin:8px 0 10px">The proof of payment is attached.</p>
           <div class="attach">${I.doc}<span>${esc(p.proof)}</span></div></div>` : ''}
-        ${p.sentAt && !p.confirmed ? `<div class="section-title">For the demo</div><button class="btn btn-light" data-act="demoConfirm" data-id="${p.id}">Prominent confirms this payment</button>` : ''}
+        ${p.sentAt && !p.confirmed ? `<div class="section-title">For the demo</div><button class="btn btn-light" data-act="demoConfirm" data-id="${p.id}">It shows on Prominent’s statement</button>` : ''}
         <p class="demo-note">Test phase. No email is really sent.</p>
       </div>` };
   };
@@ -1147,7 +1149,7 @@
           <div class="p-foot">Line prices exclude VAT. Sample invoice, not a real document.</div>
           <div class="p-stamp" aria-hidden="true">SAMPLE</div>
         </div>
-        ${(d => d ? `<div class="list" style="margin-top:12px">${rebateRow(d)}</div>` : days >= 0 ? `<div class="earnbox" style="margin-top:12px">Pay this invoice by <b>${nice(i.due)}</b> and get <b>${rand(rebateOf(i))}</b> back.</div>` : '')(rebates().done.find(x => x.inv === i))}
+        ${(d => d ? `<div class="list" style="margin-top:12px">${rebateRow(d)}</div>` : days >= 0 ? `<div class="earnbox" style="margin-top:12px">Get <b>${rand(rebateOf(i))}</b> back if your payment shows on Prominent’s statement by <b>${nice(i.due)}</b>.</div>` : '')(rebates().done.find(x => x.inv === i))}
         <div style="margin-top:12px"><button class="btn btn-light" data-act="soon" data-what="Saving or sharing the invoice">Save or share invoice</button></div>
 
         ${tinted.length ? `<div class="section-title">Colours on this invoice</div>
@@ -2320,7 +2322,7 @@
       render(); window.scrollTo(0, 0); return toast(`New statement. ${rand(cents(wallet() - before))} added to your money back.`);
     }
     if (a === 'docs') { stack[stack.length - 1].p.tab = el.dataset.v; return render(); }
-    if (a === 'demoConfirm') { const p = PAYMENTS.find(x => x.id === el.dataset.id) || PAYMENTS.find(x => x.sentAt && !x.confirmed && !x.check); p.confirmed = true; p.confirmedOn = todayIso(); render(); window.scrollTo(0, 0); return toast('Payment confirmed. Your credit went up.'); }
+    if (a === 'demoConfirm') { const p = PAYMENTS.find(x => x.id === el.dataset.id) || PAYMENTS.find(x => x.sentAt && !x.confirmed && !x.check); p.confirmed = true; p.confirmedOn = todayIso(); render(); window.scrollTo(0, 0); return toast('The payment is on Prominent’s statement. Your credit went up.'); }
     if (a === 'snapDemo') { snap.photos = ['img/card-canterberry.jpg']; return readCards(); }
     if (a === 'snapSave') {
       const missing = snap.found.filter(f => !f.site || !f.tinted);
