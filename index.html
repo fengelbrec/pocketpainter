@@ -678,7 +678,9 @@
   // Payments settle the oldest invoice first: confirmed payments first, then those still waiting
   // With a date, only what was on the books that day counts: a payment must show on Prominent's statement by then
   // The date that counts for a payment is the date it shows on Prominent's statement (rule from Ferdi). Until then it is the day it was paid.
-  const countsOn = p => p.confirmed ? p.confirmedOn : p.date;
+  // A payment that shows on the 1st or 2nd still counts for the month before. From the 3rd it counts for its own month.
+  const GRACE_DAY = 2;
+  const countsOn = p => !p.confirmed ? p.date : +p.confirmedOn.slice(8, 10) <= GRACE_DAY ? cutOf(p.confirmedOn, 1) : p.confirmedOn;
   function rebates(upTo) {
     const live = PAYMENTS.filter(p => !p.check && (!upTo || (p.confirmed && countsOn(p) <= upTo))), byDate = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
     const pays = [...live.filter(p => p.confirmed).sort(byDate), ...live.filter(p => !p.confirmed).sort(byDate)].map(p => ({ p, left: p.amount })), done = [], open = [];
@@ -922,7 +924,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.20 · demo data</div>
+        <div class="version">PocketPainter · framework v0.21 · demo data</div>
       </div>` };
   };
 
@@ -1032,7 +1034,7 @@
   };
 
   const rebateRow = d => `<button class="row" data-go="invoice" data-id="${esc(d.inv.no)}"><div class="main"><div class="t">${esc(d.inv.no)}</div><div class="ref">${esc(siteOf(d.inv.site).name)}</div>
-      <div class="s">${d.onTime ? `${REBATE_PCT}% of ${rand(netOf(d.inv.lines))} before VAT` : `Invoice of ${rand(d.inv.amount)}`}<br>${d.confirmed ? 'On Prominent’s statement' : 'Paid in full'} ${nice(d.date)}</div>
+      <div class="s">${d.onTime ? `${REBATE_PCT}% of ${rand(netOf(d.inv.lines))} before VAT` : `Invoice of ${rand(d.inv.amount)}`}<br>${d.confirmed ? 'Payment counted on' : 'Paid in full'} ${nice(d.date)}</div>
       <div class="s ${d.onTime ? 'earn' : 'bad'}">${!d.onTime ? d.confirmed ? `Shown after ${nice(d.inv.due)}: no rebate` : `Paid after ${nice(d.inv.due)}: no rebate` : added.has(d.inv.no) ? 'In your balance' : d.confirmed ? `Added on ${niceShort(outFor(d.date))}` : 'Waiting for the payment to show on Prominent’s statement'}</div></div><div class="r">${rand(d.amount)}</div>${I.chev}</button>`;
 
   // What to pay and what it earns, one row per due date. A tap on the number of invoices shows them.
@@ -1075,7 +1077,7 @@
         <div class="list">${rows.map(x => `<div class="row"><div class="main"><div class="t">${esc(x.text)}</div><div class="s">${nice(x.date)}${x.note ? `<br>${esc(x.note)}` : ''}</div></div><div class="r${x.amount > 0 ? ' paid' : ''}">${x.amount < 0 ? '−\u00A0' : ''}${rand(Math.abs(x.amount))}<small class="g">Balance ${rand(x.bal)}</small></div></div>`).join('')}</div>
 
         <div class="section-title">How it works</div>
-        <div class="banner">Your money back is calculated until the end of each month. The statement is released on the ${OUT_DAY}th of the next month.<br><br><b>App cashback:</b> ${TIERS.map(x => `${x.name} ${x.pct}%`).join(', ')} of what you bought through the app in the month.<br><br><b>Rebate:</b> ${REBATE_PCT}% of an invoice that you pay in full while it is on Current or 30 days, so by the end of the month after the invoice. The date that counts is the date your payment shows on Prominent’s statement, not the date you paid. So pay a few days before the month end.<br><br>Both are worked out before VAT.</div>
+        <div class="banner">Your money back is calculated until the end of each month. The statement is released on the ${OUT_DAY}th of the next month.<br><br><b>App cashback:</b> ${TIERS.map(x => `${x.name} ${x.pct}%`).join(', ')} of what you bought through the app in the month.<br><br><b>Rebate:</b> ${REBATE_PCT}% of an invoice that you pay in full while it is on Current or 30 days, so by the end of the month after the invoice. The date that counts is the date your payment shows on Prominent’s statement, not the date you paid. If it shows on the 1st or ${GRACE_DAY}nd, it still counts for the month before. From the ${GRACE_DAY + 1}rd it counts for the new month.<br><br>Both are worked out before VAT.</div>
         ${later.length ? `<div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="nextStatement">Pretend it is ${next}</button></div>` : ''}
         <p class="demo-note">Demo figures. Prominent still has to confirm the rebate rules.</p>
       </div>` };
@@ -1086,7 +1088,7 @@
     const steps = [
       [p.via === 'bank' ? 'Proof received from your bank' : p.proof ? 'Proof added by you' : 'Payment typed in by you', p.via === 'bank' ? `Emailed to the app at ${p.addedAt} and saved` : p.proof ? 'Saved in the app' : 'Saved in the app'],
       p.sentAt ? ['Sent to Prominent finance', `Test at ${p.sentAt}: no real email was sent`] : ['Send it to Prominent finance', p.proof ? 'Tap the green button below' : 'First add the proof of payment (PDF) below'],
-      ['On Prominent’s statement', p.confirmed ? `Shown on ${nice(p.confirmedOn)}. Added to your credit` : 'Your credit goes up when the payment shows there'],
+      ['On Prominent’s statement', p.confirmed ? `Shown on ${nice(p.confirmedOn)}.${countsOn(p) < p.confirmedOn ? ` Counts for ${nice(countsOn(p))}.` : ''} Added to your credit` : 'Your credit goes up when the payment shows there'],
     ];
     const at = p.confirmed ? 3 : p.sentAt ? 2 : 1;
     if (p.check) steps[1] = ['Not sent to Prominent', p.check === 'old' ? 'It is already part of your last statement' : p.check === 'other' ? 'You set this one aside' : 'Waiting for you to check it'];
