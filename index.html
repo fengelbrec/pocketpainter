@@ -263,7 +263,13 @@
   .sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 22px 22px 0 0; padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); text-align: center; max-height: 92vh; overflow-y: auto; }
   .sheet h3 { margin: 0 0 4px; font-size: 19px; }
   .sheet p { margin: 0 0 16px; color: var(--grey); font-size: 14px; }
-  .qr { width: 220px; height: 220px; margin: 0 auto 12px; display: block; }
+  .qr { width: 200px; height: 200px; margin: 0 auto 10px; display: block; }
+  .pcard { border: 3px solid var(--red); border-radius: 18px; padding: 16px 14px 14px; margin: 0 auto 16px; max-width: 320px; }
+  .pcard-logo { height: 76px; max-width: 100%; object-fit: contain; display: block; margin: 0 auto 12px; }
+  .pcard-biz { font-weight: 600; font-size: 15px; margin-bottom: 12px; overflow-wrap: anywhere; }
+  .pcard .card-number { margin-bottom: 12px; }
+  .pcard-foot { border-top: 1px solid var(--line); padding-top: 12px; justify-content: center; }
+  .pcard-foot .wordmark { font-size: 15px; }
   .card-number { font-size: 20px; font-weight: 700; letter-spacing: 1px; margin-bottom: 18px; }
 
   .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30; width: max-content; max-width: calc(100% - 32px); text-align: center; }
@@ -320,9 +326,14 @@
   <div class="overlay" id="cardSheet">
     <div class="sheet">
       <h3>My PocketPainter card</h3>
-      <p>Show this at the Prominent counter. Buying with your card counts as buying through the app.</p>
-      <svg class="qr" id="qr" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg>
-      <div class="card-number">082 123 4567</div>
+      <p>Show it in store to earn your money back.</p>
+      <div class="pcard">
+        <img class="pcard-logo" id="cardLogo" alt="" hidden>
+        <div class="pcard-biz" id="cardBiz"></div>
+        <svg class="qr" id="qr" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg>
+        <div class="card-number">082 123 4567</div>
+        <div class="logo pcard-foot" id="cardFoot"></div>
+      </div>
       <button class="btn btn-primary" data-act="closeCard">Close</button>
     </div>
   </div>
@@ -458,6 +469,9 @@
   }
   const logoHtml = s => iconSvg(s) + '<span class="wordmark"><span class="p1">Pocket</span><span class="p2">Painter</span></span>';
   $('loginLogo').innerHTML = logoHtml(52);
+  $('cardFoot').innerHTML = logoHtml(24);
+  $('cardBiz').textContent = USER.business;
+  if (USER.logo) { $('cardLogo').src = USER.logo; $('cardLogo').alt = USER.business + ' logo'; $('cardLogo').hidden = false; $('cardBiz').hidden = true; }
 
   // ================= COLOUR CARD PICTURES =================
   const formulaText = (c, sizeL) => c.formula.map(([k, v]) => `${k}=${fmtAmt(v * (sizeL || c.size) / c.size)}`).join(' ');
