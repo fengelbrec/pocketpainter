@@ -484,7 +484,7 @@
   const CASHBACK = [
     { date: '2026-10-01', text: 'Balance brought forward', amount: 1525.21 },
     { date: '2026-10-31', text: 'App cashback, October', note: '1.25% of R\u00A058\u00A0000 bought through the app', amount: 725 },
-    { date: '2026-11-14', text: 'Used on an order', note: 'Alrode Decorating Centre', amount: -500 },
+    { date: '2026-11-14', text: 'Used on an order', note: 'Alrode Paint Centre', amount: -500 },
     { date: '2026-11-30', text: 'App cashback, November', note: '1.25% of R\u00A062\u00A0400 bought through the app', amount: 780 },
     { date: '2026-11-30', text: 'Early payment rebate, November', note: '2% of R\u00A015\u00A0869,57 before VAT', amount: 317.39 },
   ];
@@ -494,11 +494,14 @@
   const REBATE_PCT = 2;
   const APP_SPEND_MONTH = 15500;
 
-  const STORES = [
-    { id: 'alrode',   name: 'Alrode Decorating Centre', area: 'Alrode, Alberton',   km: 6.2 },
-    { id: 'ptaeast',  name: 'Prominent Pretoria East',  area: 'Lynnwood, Pretoria', km: 48 },
-    { id: 'centurion',name: 'Prominent Centurion',      area: 'Centurion',          km: 52 },
+  // Prominent's paint centres, from the store locator on their website (Dec 2026). Only the pilot branches can take orders.
+  const BRANCHES = [
+    { id: 'alrode',  town: 'Alberton', name: 'Alrode Paint Centre',   area: '11 Dan Jacobs Road, Alrode, Alberton', tel: '011 389 4661', pilot: true },
+    { id: 'gezina',  town: 'Gezina',   name: 'Pretoria Paint Centre', area: '620 Steve Biko Road, Gezina, Pretoria', tel: '012 335 9945', pilot: true },
+    { id: 'midrand', town: 'Midrand',  name: 'Midrand Paint Centre',  area: 'Carlswald D\u00E9cor Centre, Halfway Gardens, Midrand', tel: '010 447 4400', pilot: true },
+    ...['Bela-Bela', 'Bloemfontein', 'Cape Gate', 'East London', 'Edenvale', 'George', 'Nelspruit', 'Paarl', 'Port Elizabeth', 'Randburg', 'Rustenburg', 'Strand', 'Umhlanga', 'Ysterplaat'].map(n => ({ id: n.toLowerCase().replace(/[^a-z]/g, ''), town: n, name: `${n} Paint Centre` })),
   ];
+  const STORES = BRANCHES.filter(b => b.pilot);
 
   // Colourants as named on the tinting label
   const TINTS = {
@@ -520,31 +523,31 @@
   let COLOURS = [
     { id: 'canterberry', site: 'newmarket', name: 'Canterberry', product: 'Newmarket WB', base: 'Clear', size: 5,
       formula: [['W-PYA', 77.5], ['W-PKC', 220], ['W-PRE', 15], ['W-PWA', 455]],
-      store: 'Alrode Decorating Centre', tinted: '2024-08-05', hex: '#8C8884', photo: 'img/card-canterberry.jpg',
+      store: 'Alrode Paint Centre', tinted: '2024-08-05', hex: '#8C8884', photo: 'img/card-canterberry.jpg',
       orders: [['2024-08-05', 5, 1], ['2024-08-12', 20, 6], ['2024-09-03', 20, 4], ['2024-10-21', 20, 2]] },
     { id: 'whitestone', site: 'newmarket', name: 'Whitestone', product: 'Newmarket WB', base: 'Pastel', size: 20,
       formula: [['W-PYA', 18], ['W-PKC', 6.5], ['W-PRE', 2]],
-      store: 'Alrode Decorating Centre', tinted: '2024-08-05', hex: '#E7E2D6',
+      store: 'Alrode Paint Centre', tinted: '2024-08-05', hex: '#E7E2D6',
       orders: [['2024-08-05', 20, 8], ['2024-09-03', 20, 10]] },
     { id: 'ironbark', site: 'newmarket', name: 'Ironbark', product: 'Select Sheen', base: 'Deep', size: 5,
       formula: [['W-PKC', 310], ['W-PRE', 96], ['W-PYA', 140]],
-      store: 'Alrode Decorating Centre', tinted: '2024-08-19', hex: '#4E4741',
+      store: 'Alrode Paint Centre', tinted: '2024-08-19', hex: '#4E4741',
       orders: [['2024-08-19', 5, 4]] },
     { id: 'sandveld', site: 'menlyn', name: 'Sandveld', product: 'Newmarket WB', base: 'Pastel', size: 20,
       formula: [['W-PYA', 126], ['W-PRE', 22], ['W-PKC', 31]],
-      store: 'Prominent Pretoria East', tinted: '2025-03-11', hex: '#D4C2A2',
+      store: 'Pretoria Paint Centre', tinted: '2025-03-11', hex: '#D4C2A2',
       orders: [['2025-03-11', 20, 5], ['2025-04-02', 20, 7]] },
     { id: 'harbourblue', site: 'menlyn', name: 'Harbour Blue', product: 'Select Sheen', base: 'Mid', size: 5,
       formula: [['W-PBL', 188], ['W-PKC', 64], ['W-PWA', 40]],
-      store: 'Prominent Pretoria East', tinted: '2025-03-14', hex: '#3E5F86',
+      store: 'Pretoria Paint Centre', tinted: '2025-03-14', hex: '#3E5F86',
       orders: [['2025-03-14', 5, 3]] },
     { id: 'olivegrove', site: 'village', name: 'Olive Grove', product: 'Premium Roof & Paving', base: 'Mid', size: 20,
       formula: [['W-PGR', 210], ['W-PYA', 160], ['W-PKC', 88]],
-      store: 'Prominent Centurion', tinted: '2025-11-04', hex: '#6F7451',
+      store: 'Midrand Paint Centre', tinted: '2025-11-04', hex: '#6F7451',
       orders: [['2025-11-04', 20, 12], ['2025-11-25', 20, 9]] },
     { id: 'linen', site: 'village', name: 'Linen', product: 'Newmarket WB', base: 'Pastel', size: 20,
       formula: [['W-PYA', 24], ['W-PRE', 3], ['W-PKC', 5]],
-      store: 'Prominent Centurion', tinted: '2025-11-04', hex: '#ECE5D5',
+      store: 'Midrand Paint Centre', tinted: '2025-11-04', hex: '#ECE5D5',
       orders: [['2025-11-04', 20, 14]] },
   ];
 
@@ -580,15 +583,15 @@
   const withVat = n => round2(n * (1 + VAT));
   const demoInv = (no, store, site, date, due, ...lines) => { lines = lines.flat(); return { no, store, site, date, due, lines, amount: withVat(netOf(lines)) }; };
   // Demo only: the invoice that "arrives by email" when the demo button is tapped
-  const NEXT_INVOICE = demoInv('IN90104467', 'Alrode Decorating Centre', 'newmarket', '2026-12-22', '2027-01-31', invT('canterberry', 20, 2), invT('ironbark', 5, 1));
+  const NEXT_INVOICE = demoInv('IN90104467', 'Alrode Paint Centre', 'newmarket', '2026-12-22', '2027-01-31', invT('canterberry', 20, 2), invT('ironbark', 5, 1));
   const INVOICES = [   // unpaid invoices, newest first (made-up prices)
-    demoInv('IN90104392', 'Prominent Pretoria East', 'menlyn', '2026-12-18', '2027-01-31', invT('sandveld', 20, 3), invT('harbourblue', 5, 2), invX('roller', 5)),
-    demoInv('IN90104211', 'Alrode Decorating Centre', 'newmarket', '2026-12-11', '2027-01-31', invT('canterberry', 20, 3), invX('sheet', 5), invX('tape', 5)),
-    demoInv('IN90103980', 'Prominent Centurion', 'village', '2026-12-04', '2027-01-31', invT('linen', 20, 3), invX('tape', 1)),
-    demoInv('IN90103655', 'Prominent Centurion', 'village', '2026-11-26', '2026-12-31', invT('olivegrove', 20, 5), invX('primer', 1)),
-    demoInv('IN90103402', 'Prominent Pretoria East', 'menlyn', '2026-11-19', '2026-12-31', invT('sandveld', 20, 2), invT('harbourblue', 5, 5), invX('filler', 1), invX('tape', 1)),
-    demoInv('IN90103118', 'Alrode Decorating Centre', 'newmarket', '2026-11-12', '2026-12-31', invT('whitestone', 20, 5), invT('ironbark', 5, 1), invX('pole', 2)),
-    demoInv('IN90102874', 'Prominent Pretoria East', 'menlyn', '2026-10-22', '2026-11-30', invT('sandveld', 20, 2)),
+    demoInv('IN90104392', 'Pretoria Paint Centre', 'menlyn', '2026-12-18', '2027-01-31', invT('sandveld', 20, 3), invT('harbourblue', 5, 2), invX('roller', 5)),
+    demoInv('IN90104211', 'Alrode Paint Centre', 'newmarket', '2026-12-11', '2027-01-31', invT('canterberry', 20, 3), invX('sheet', 5), invX('tape', 5)),
+    demoInv('IN90103980', 'Midrand Paint Centre', 'village', '2026-12-04', '2027-01-31', invT('linen', 20, 3), invX('tape', 1)),
+    demoInv('IN90103655', 'Midrand Paint Centre', 'village', '2026-11-26', '2026-12-31', invT('olivegrove', 20, 5), invX('primer', 1)),
+    demoInv('IN90103402', 'Pretoria Paint Centre', 'menlyn', '2026-11-19', '2026-12-31', invT('sandveld', 20, 2), invT('harbourblue', 5, 5), invX('filler', 1), invX('tape', 1)),
+    demoInv('IN90103118', 'Alrode Paint Centre', 'newmarket', '2026-11-12', '2026-12-31', invT('whitestone', 20, 5), invT('ironbark', 5, 1), invX('pole', 2)),
+    demoInv('IN90102874', 'Pretoria Paint Centre', 'menlyn', '2026-10-22', '2026-11-30', invT('sandveld', 20, 2)),
   ];
   ACCOUNT.statement.owed = round2(INVOICES.filter(i => i.date <= ACCOUNT.statement.date).reduce((s, i) => s + i.amount, 0));
 
@@ -598,14 +601,14 @@
 
   // Two made-up orders from other painters, so the store's screen looks like a normal day. Painters never see each other's orders.
   const OTHER_COLOURS = [
-    { id: 'x-dune', name: 'Dune Grey', product: 'Newmarket WB', base: 'Pastel', size: 20, formula: [['W-PKC', 42], ['W-PYA', 30]], hex: '#C9C5BB', store: 'Alrode Decorating Centre', tinted: '2026-10-02' },
-    { id: 'x-brick', name: 'Old Brick', product: 'Select Sheen', base: 'Deep', size: 5, formula: [['W-PRE', 265], ['W-PKC', 48]], hex: '#8A4A38', store: 'Alrode Decorating Centre', tinted: '2026-11-14' },
+    { id: 'x-dune', name: 'Dune Grey', product: 'Newmarket WB', base: 'Pastel', size: 20, formula: [['W-PKC', 42], ['W-PYA', 30]], hex: '#C9C5BB', store: 'Alrode Paint Centre', tinted: '2026-10-02' },
+    { id: 'x-brick', name: 'Old Brick', product: 'Select Sheen', base: 'Deep', size: 5, formula: [['W-PRE', 265], ['W-PKC', 48]], hex: '#8A4A38', store: 'Alrode Paint Centre', tinted: '2026-11-14' },
   ];
   const demoToday = (() => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; })();
   const ORDERS = [   // orders placed in this demo
-    { no: 'DA317', business: 'Demo Painters A', siteName: 'Demo school', store: 'alrode', storeName: 'Alrode Decorating Centre', method: 'collect', date: demoToday, placed: demoToday, status: 'Ready', readyBy: 'Within 1 hour', total: 1450 * 2, account: 'CZA00001',
+    { no: 'DA317', business: 'Demo Painters A', siteName: 'Demo school', store: 'alrode', storeName: 'Alrode Paint Centre', method: 'collect', date: demoToday, placed: demoToday, status: 'Ready', readyBy: 'Within 1 hour', total: 1450 * 2, account: 'CZA00001',
       items: [{ colour: 'x-dune', size: 20, qty: 2 }], times: { Sent: { by: 'Painter A', at: '07:10' }, Accepted: { by: 'Sipho (tinter)', at: '07:14' }, Busy: { by: 'Sipho (tinter)', at: '07:30' }, Ready: { by: 'Sipho (tinter)', at: '07:55' } }, msgs: [], cards: { 0: 'demo' }, packed: {}, sentMs: Date.now() - 7200000 },
-    { no: 'DB088', business: 'Demo Painters B', siteName: 'Demo flats', store: 'alrode', storeName: 'Alrode Decorating Centre', method: 'deliver', date: demoToday, placed: demoToday, status: 'Busy', readyBy: 'Later today', total: 620 * 3 + 130, account: 'CZA00002',
+    { no: 'DB088', business: 'Demo Painters B', siteName: 'Demo flats', store: 'alrode', storeName: 'Alrode Paint Centre', method: 'deliver', date: demoToday, placed: demoToday, status: 'Busy', readyBy: 'Later today', total: 620 * 3 + 130, account: 'CZA00002',
       items: [{ colour: 'x-brick', size: 5, qty: 3 }, { extra: 'roller', qty: 1 }], times: { Sent: { by: 'Painter B', at: '07:40' }, Accepted: { by: 'Naledi (manager)', at: '07:45' }, Busy: { by: 'Sipho (tinter)', at: '08:00' } }, msgs: [], cards: {}, packed: {}, sentMs: Date.now() - 5400000 },
   ];
 
@@ -875,7 +878,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.13 · demo data</div>
+        <div class="version">PocketPainter · framework v0.14 · demo data</div>
       </div>` };
   };
 
@@ -1195,7 +1198,7 @@
     return [{ code: tintCode(c.product, c.base, it.size) || codeSeen(name), name, ctext: c.name, colour: it.colour, size: it.size, qty: it.qty }, { code: chargeCode(it.size), name: chargeName(it.size), ctext: c.name, qty: it.qty }];
   });
   function priceBook() {
-    const list = [], book = {}, area = s => (s || '').replace(/ Decor(ating)? Centre$/, '');
+    const list = [], book = {}, area = s => (s || '').replace(/ (Decor|Decorating|Paint) Centre$/, '');
     REAL_INVOICES.forEach(i => i.lines.forEach(l => list.push([i.date, l, i.no, i.store, true])));
     myOrders().filter(o => o.priced).forEach(o => o.lines.forEach(l => list.push([o.placed, l, o.no, o.storeName])));
     [...INVOICES].reverse().forEach(i => { const bad = i.po && !i.ok ? checkInv(i).bad : []; i.lines.forEach(l => { if (!bad.includes(l)) list.push([i.date, l, i.no, i.store]); }); });
@@ -1350,9 +1353,12 @@
         ${noPrice(cart) ? `<p class="muted" style="margin:8px 2px 0">${toCome(cart)}, so this order will cost more than ${rand(total)}. You must accept the price before the store starts.</p>` : ''}
         ${after < 0 ? `<div class="warnbox">This order is ${rand(-after)} more than your credit left. You can still send it, but the store may ask you to pay first.</div>` : ''}
         ${promised() ? `<p class="muted" style="margin:8px 2px 0">${rand(promised())} for orders you already sent is taken off too.</p>` : ''}` : ''}
-        <div class="section-title">Store</div>
-        ${STORES.map(st => `<button class="store ${cart.store === st.id ? 'on' : ''}" data-act="store" data-v="${st.id}"><span class="radio"></span>
-          <span class="main"><span class="t" style="display:block">${esc(st.name)}</span><span class="s">${esc(st.area)} · ${st.km} km${cart.items.some(i => i.colour && colourOf(i.colour).store === st.name) ? ' · tinted your colour before' : ''}</span></span></button>`).join('')}
+        <div class="section-title">Prominent Paint Centre</div>
+        <div class="select-wrap"><select id="branch" aria-label="Prominent Paint Centre for this order">
+          <optgroup label="Open for app orders">${STORES.map(b => `<option value="${b.id}" ${cart.store === b.id ? 'selected' : ''}>${esc(b.name.startsWith(b.town) ? b.name : `${b.town}: ${b.name.replace(' Centre', '')}`)}</option>`).join('')}</optgroup>
+          <optgroup label="Not in the pilot yet">${BRANCHES.filter(b => !b.pilot).map(b => `<option disabled>${esc(b.name)}</option>`).join('')}</optgroup></select></div>
+        ${(b => `<p class="muted" style="margin:8px 2px 0">${esc(b.area)}<br>Tel ${esc(b.tel)}</p>`)(STORES.find(b => b.id === cart.store))}
+        ${(l => l.length ? `<div class="banner" style="margin:10px 0 0">${esc([...new Set(l.map(itemName))].join(', '))} ${l.length === 1 ? 'was' : 'were'} last tinted at another branch. The formula goes with your order.</div>` : '')(cart.items.filter(it => it.colour && colourOf(it.colour).store !== STORES.find(b => b.id === cart.store).name))}
         <div class="section-title">Collect or deliver</div>
         <div class="chip-row"><button class="chip ${cart.method === 'collect' ? 'on' : ''}" data-act="method" data-v="collect">I'll collect</button><button class="chip ${cart.method === 'deliver' ? 'on' : ''}" data-act="method" data-v="deliver">Deliver to site</button></div>
         <div class="section-title">When</div>
@@ -1533,7 +1539,7 @@
         <div class="board">${cols.map(([name, list]) => `<section><h2>${name} <span>${list.length}</span></h2>${list.map(shopCard).join('') || '<p class="muted" style="margin:0 0 8px">Nothing here.</p>'}</section>`).join('')}</div>
         ${done.length ? `<div class="section-title">Finished</div><div class="board">${done.map(shopCard).join('')}</div>` : ''}
         <div class="demobox"><b>For the demo</b>
-          <div class="chip-row">${STORES.map(s => `<button class="chip ${s.id === shopId ? 'on' : ''}" data-act="shopPick" data-v="${s.id}">${esc(s.name)}</button>`).join('')}</div>
+          <div class="chip-row">${STORES.map(s => `<button class="chip ${s.id === shopId ? 'on' : ''}" data-act="shopPick" data-v="${s.id}">${esc(s.town)}</button>`).join('')}</div>
           ${newHere().some(o => !isLate(o)) ? `<button class="btn btn-light" style="margin-top:10px" data-act="demoLate">Pretend ${LATE_MIN} minutes passed</button>` : ''}
           <p class="muted" style="margin:10px 0 0">In real life each person logs in and only sees their own store.</p></div>
       </div>` };
@@ -1639,7 +1645,6 @@
         if (it.qty < 1) { items.splice(+el.dataset.i, 1); return show(`${itemName(it)} taken off your order.`); }
         return show();
       }
-      case 'store': cartFor(p.id).store = v; return show();
       case 'method': cartFor(p.id).method = v; return show();
       case 'toReview': cartFor(p.id).items.forEach(i => { i.sure = false; }); go('review', { id: p.id }); return true;
       case 'send': {
@@ -1890,7 +1895,7 @@
       const d = JSON.parse(store.get('pp_saved') || 'null'); if (!d || ![1, 2].includes(d.v)) return;
       COLOURS.push(...d.colours);
       if (d.v === 1) fromV1(d);
-      d.orders.forEach(o => { o.letterPic = d.letters[o.letterPic] || ''; ORDERS.push(o); if (o.times.Ready) o.items.forEach(it => { if (it.colour) colourOf(it.colour).orders.push([o.placed, it.size, it.qty]); }); });
+      d.orders.forEach(o => { o.store = { ptaeast: 'gezina', centurion: 'midrand' }[o.store] || o.store; o.letterPic = d.letters[o.letterPic] || ''; ORDERS.push(o); if (o.times.Ready) o.items.forEach(it => { if (it.colour) colourOf(it.colour).orders.push([o.placed, it.size, it.qty]); }); });
       INVOICES.unshift(...d.invoices);
       [...d.invoices].reverse().forEach(i => { const o = i.po && orderOf(i.po); if (!i.askLink && !(o && o.times.Ready)) addToHistory(i); });
     } catch (e) { console.warn('Saved orders could not be opened', e); }
@@ -1954,9 +1959,9 @@
     setTimeout(() => {
       const site = snap.site;
       snap.found = [
-        { name: 'Pebble Shore', product: 'Newmarket WB', base: 'Pastel', size: 20, formula: [['W-PYA', 64], ['W-PKC', 40], ['W-PRE', 8]], store: 'Alrode Decorating Centre', tinted: '2024-06-12', hex: '#B9B2A6', site: site || 'newmarket' },
-        { name: 'Charcoal Mist', product: 'Select Sheen', base: 'Deep', size: 5, formula: [['W-PKC', 402], ['W-PBL', 30]], store: 'Prominent Pretoria East', tinted: '2025-02-20', hex: '#45484C', site: site || 'menlyn' },
-        { name: 'Desert Sand', product: 'Newmarket WB', base: 'Pastel', size: 20, formula: [['W-PYA', 140], ['W-PRE', 30]], store: 'Prominent Centurion', tinted: '', hex: '#D8C3A0', site: site || '',
+        { name: 'Pebble Shore', product: 'Newmarket WB', base: 'Pastel', size: 20, formula: [['W-PYA', 64], ['W-PKC', 40], ['W-PRE', 8]], store: 'Alrode Paint Centre', tinted: '2024-06-12', hex: '#B9B2A6', site: site || 'newmarket' },
+        { name: 'Charcoal Mist', product: 'Select Sheen', base: 'Deep', size: 5, formula: [['W-PKC', 402], ['W-PBL', 30]], store: 'Pretoria Paint Centre', tinted: '2025-02-20', hex: '#45484C', site: site || 'menlyn' },
+        { name: 'Desert Sand', product: 'Newmarket WB', base: 'Pastel', size: 20, formula: [['W-PYA', 140], ['W-PRE', 30]], store: 'Midrand Paint Centre', tinted: '', hex: '#D8C3A0', site: site || '',
           flag: 'The date on this label was hard to read, and no site name was found. Please fill in the date and choose the site.' },
       ];
       if (snap.photos[0]) snap.found[0].photo = snap.photos[0];
@@ -2109,6 +2114,7 @@
       Object.assign(pay, { proof: x.name, photo: x.photo, payee: x.payee, ref: x.ref, trace: x.trace, date: x.date || pay.date, check: (x.date || pay.date) <= ACCOUNT.statement.date ? 'old' : x.mine || !x.words.trim() ? '' : 'ref' });
       pay.sentAt = ''; render(); toast(pay.check ? 'Proof saved. Please check it.' : 'Proof saved. Now send it to Prominent.');
     }); }
+    if (t.id === 'branch') { cartFor(stack[stack.length - 1].p.id).store = t.value; return render(); }
     if (t.id === 'orderDate') { const c = cartFor(stack[stack.length - 1].p.id); if (t.value >= todayIso()) c.date = t.value; else { t.value = c.date; toast('Choose today or a later date.'); } }
     if (t.dataset.found !== undefined) { snap.found[+t.dataset.found][t.dataset.field] = t.value; if (t.value && snap.found[+t.dataset.found].site && snap.found[+t.dataset.found].tinted) { snap.found[+t.dataset.found].flag = ''; render(); } }
     if (t.dataset.act === 'snapFiles' && t.files.length) { snap.photos = [...t.files].map(f => URL.createObjectURL(f)); readCards(); }
