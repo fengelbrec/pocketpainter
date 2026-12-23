@@ -379,8 +379,11 @@
   .po-head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #222; padding-bottom: 12px; } .po-head img { width: 96px; height: auto; flex: 0 0 auto; }
   .po-head b { display: block; font-size: 16px; } .po-head span { display: block; font-size: 11px; color: #333; overflow-wrap: anywhere; }
   @media (max-width: 350px) { .row:has(.stepper.small) { flex-wrap: wrap; } .row:has(.stepper.small) .main { flex: 1 1 170px; } .row .stepper.small { margin-left: auto; } }
+  .refbox { border: 3px solid #0F1A24; border-radius: 6px; padding: 10px 12px; margin: 12px 0; text-align: center; background: #fff; color: #0F1A24; overflow-wrap: anywhere; } .refbox span { display: block; font-size: 12px; } .refbox b { display: block; font-size: 25px; line-height: 1.2; font-weight: 800; } .refbox small { display: block; font-size: 12px; font-weight: 700; margin-top: 4px; }
   .po-title { text-align: center; font-size: 18px; font-weight: 700; letter-spacing: 1px; margin-top: 14px; }
   .po .p-info b { overflow-wrap: anywhere; }
+  .paper .code { display: block; font-size: 10px; color: var(--grey); } .paper td small { display: block; font-size: 10px; color: var(--grey); white-space: normal; }
+  .pricerow .two-in { width: 128px; flex: 0 0 auto; display: grid; gap: 6px; } .pricerow .two-in .input-wrap { width: 100%; } .pricerow .codein { font-size: 13px; }
   .paper td.tbc { white-space: normal; color: #A30B18; font-weight: 700; }
   .okbox { background: var(--green-soft); color: var(--green); border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
   .diffs { margin: 8px 0 0; padding: 0; list-style: none; } .diffs li { padding: 8px 0; border-top: 1px solid rgba(125,8,18,.2); }
@@ -533,41 +536,52 @@
 
   // Made-up account. The real one comes from Prominent once the daily feed and secure logins exist.
   // Credit left = limit - owed on the last emailed statement - invoices emailed since then + confirmed payments.
-  const ACCOUNT = { limit: 60000, asOf: '2026-12-22', asOfTime: '18:00', statement: { date: '2026-11-30', owed: 26815.50 }, lastPayment: { date: '2026-11-30', amount: 18250 } };
+  const ACCOUNT = { limit: 60000, asOf: '2026-12-22', asOfTime: '18:00', statement: { date: '2026-11-30', owed: 0 }, lastPayment: { date: '2026-11-30', amount: 18250 } };
   // Payments made since the last statement. via 'bank' = the bank emailed the proof to the app; 'app' = typed in with "I've paid".
   // The contractor sends it to Prominent's finance department with a button (sentAt), always with the PDF attached. In this demo nothing is really emailed.
   const PAYMENTS = [];
   const NOTICES = [];    // messages on the home page
   const DEMO_POPS = [10000, 7500, 5000];
-  // Demo only: the invoice that "arrives by email" when the demo button is tapped
-  const NEXT_INVOICE = { no: 'INV 104467', store: 'Alrode Decorating Centre', site: 'newmarket', date: '2026-12-22', due: '2027-01-31', amount: 3520.00,
-    lines: [{ colour: 'canterberry', size: 20, qty: 2, price: 1450 }, { colour: 'ironbark', size: 5, qty: 1, price: 620 }] };
-  const INVOICES = [   // unpaid invoices, newest first (made-up prices, VAT included)
-    { no: 'INV 104392', store: 'Prominent Pretoria East',  site: 'menlyn',    date: '2026-12-18', due: '2027-01-31', amount: 6240.00,
-      lines: [{ colour: 'sandveld', size: 20, qty: 3, price: 1450 }, { colour: 'harbourblue', size: 5, qty: 2, price: 620 }, { item: 'Roller set', qty: 5, price: 130 }] },
-    { no: 'INV 104211', store: 'Alrode Decorating Centre', site: 'newmarket', date: '2026-12-11', due: '2027-01-31', amount: 4875.50,
-      lines: [{ colour: 'canterberry', size: 20, qty: 3, price: 1450 }, { item: 'Drop sheet', qty: 5, price: 70.60 }, { item: 'Masking tape', qty: 5, price: 34.50 }] },
-    { no: 'INV 103980', store: 'Prominent Centurion',      site: 'village',   date: '2026-12-04', due: '2027-01-31', amount: 4384.50,
-      lines: [{ colour: 'linen', size: 20, qty: 3, price: 1450 }, { item: 'Masking tape', qty: 1, price: 34.50 }] },
-    { no: 'INV 103655', store: 'Prominent Centurion',      site: 'village',   date: '2026-11-26', due: '2026-12-31', amount: 9180.00,
-      lines: [{ colour: 'olivegrove', size: 20, qty: 5, price: 1720 }, { item: 'Primer', size: 5, qty: 1, price: 580 }] },
-    { no: 'INV 103402', store: 'Prominent Pretoria East',  site: 'menlyn',    date: '2026-11-19', due: '2026-12-31', amount: 6315.50,
-      lines: [{ colour: 'sandveld', size: 20, qty: 2, price: 1450 }, { colour: 'harbourblue', size: 5, qty: 5, price: 620 }, { item: 'Crack filler', qty: 1, price: 281 }, { item: 'Masking tape', qty: 1, price: 34.50 }] },
-    { no: 'INV 103118', store: 'Alrode Decorating Centre', site: 'newmarket', date: '2026-11-12', due: '2026-12-31', amount: 8420.00,
-      lines: [{ colour: 'whitestone', size: 20, qty: 5, price: 1450 }, { colour: 'ironbark', size: 5, qty: 1, price: 620 }, { item: 'Extension pole', qty: 2, price: 275 }] },
-    { no: 'INV 102874', store: 'Prominent Pretoria East',  site: 'menlyn',    date: '2026-10-22', due: '2026-11-30', amount: 2900.00,
-      lines: [{ colour: 'sandveld', size: 20, qty: 2, price: 1450 }] },
+  // Products are known by Prominent's item number, like on their tax invoices. All numbers and prices in this file are made up.
+  // Tinted paint is always two lines: the paint itself and a colour charge. Prices exclude VAT.
+  const TINT_PRODUCTS = ['Newmarket WB', 'Select Sheen', 'Premium Roof & Paving'], TINT_BASES = ['Pastel', 'Mid', 'Deep', 'Clear'], SIZES = [1, 5, 20];
+  const tintCode = (product, base, size) => { const p = TINT_PRODUCTS.indexOf(product), b = TINT_BASES.indexOf(base), s = SIZES.indexOf(size); return p < 0 || b < 0 || s < 0 ? '' : `FZA99${p}${b}0${s}`; };
+  const chargeCode = size => `FZA99900${SIZES.indexOf(size)}`;
+  const chargeName = size => `Colour charge 1 - ${size}LT`;
+  // Untinted items that can go on an order. No prices here: a price always comes from an invoice or from the store (see priceBook).
+  const EXTRAS = [
+    { id: 'primer', code: 'FZA998001', name: 'Primer 5 L' }, { id: 'filler', code: 'TZA998002', name: 'Crack filler' }, { id: 'roller', code: 'TZA998003', name: 'Roller set' },
+    { id: 'pole', code: 'TZA998004', name: 'Extension pole' }, { id: 'sheet', code: 'TZA998005', name: 'Drop sheet' }, { id: 'tape', code: 'TZA998006', name: 'Masking tape' }, { id: 'sand', code: 'TZA998007', name: 'Sandpaper pack' },
   ];
+  // The contractor's own invoices, only in the optional private.js. They give real prices, and their items can be ordered. They don't touch the demo statement.
+  const REAL_INVOICES = ((window.PP_PRIVATE || {}).invoices || []).map(i => ({ ...i, lines: i.lines.map(([code, name, colour, qty, retail, price]) => ({ code, name, ctext: colour, qty, retail, price })) }));
+  REAL_INVOICES.forEach(i => i.lines.forEach(l => { if (!/colour charge/i.test(l.name) && !EXTRAS.some(x => x.code === l.code)) EXTRAS.push({ id: l.code, code: l.code, name: l.name, real: true }); }));
+  const DEMO_NET = { p20: [1150, 2300], p5: [490, 980], r20: [1390, 2650], c20: [110, 157.14], c5: [48, 68.57], primer: [504, 912], filler: [244, 348.57], roller: [113, 161.43], pole: [239, 341.43], sheet: [61.40, 87.71], tape: [30, 42.86] };
+  const invT = (id, size, qty) => { const c = COLOURS.find(x => x.id === id), [n, rt] = DEMO_NET[(/roof/i.test(c.product) ? 'r' : 'p') + size], [cn, cr] = DEMO_NET['c' + size], up = c.name.toUpperCase();
+    return [{ code: tintCode(c.product, c.base, size), name: `${c.product} ${c.base} base ${size} L`, ctext: up.slice(0, 8), colour: id, size, qty, retail: rt, price: n }, { code: chargeCode(size), name: chargeName(size), ctext: up.slice(0, 5), qty, retail: cr, price: cn }]; };
+  const invX = (id, qty) => { const x = EXTRAS.find(e => e.id === id), [n, rt] = DEMO_NET[id]; return [{ code: x.code, name: x.name, ctext: 'PC', qty, retail: rt, price: n }]; };
+  const VAT = 0.15;
+  const round2 = n => Math.round(n * 100 + 1e-6) / 100;
+  const netOf = lines => round2(lines.reduce((s, l) => s + round2(l.qty * (l.price || 0)), 0));
+  const withVat = n => round2(n * (1 + VAT));
+  const demoInv = (no, store, site, date, due, ...lines) => { lines = lines.flat(); return { no, store, site, date, due, lines, amount: withVat(netOf(lines)) }; };
+  // Demo only: the invoice that "arrives by email" when the demo button is tapped
+  const NEXT_INVOICE = demoInv('IN90104467', 'Alrode Decorating Centre', 'newmarket', '2026-12-22', '2027-01-31', invT('canterberry', 20, 2), invT('ironbark', 5, 1));
+  const INVOICES = [   // unpaid invoices, newest first (made-up prices)
+    demoInv('IN90104392', 'Prominent Pretoria East', 'menlyn', '2026-12-18', '2027-01-31', invT('sandveld', 20, 3), invT('harbourblue', 5, 2), invX('roller', 5)),
+    demoInv('IN90104211', 'Alrode Decorating Centre', 'newmarket', '2026-12-11', '2027-01-31', invT('canterberry', 20, 3), invX('sheet', 5), invX('tape', 5)),
+    demoInv('IN90103980', 'Prominent Centurion', 'village', '2026-12-04', '2027-01-31', invT('linen', 20, 3), invX('tape', 1)),
+    demoInv('IN90103655', 'Prominent Centurion', 'village', '2026-11-26', '2026-12-31', invT('olivegrove', 20, 5), invX('primer', 1)),
+    demoInv('IN90103402', 'Prominent Pretoria East', 'menlyn', '2026-11-19', '2026-12-31', invT('sandveld', 20, 2), invT('harbourblue', 5, 5), invX('filler', 1), invX('tape', 1)),
+    demoInv('IN90103118', 'Alrode Decorating Centre', 'newmarket', '2026-11-12', '2026-12-31', invT('whitestone', 20, 5), invT('ironbark', 5, 1), invX('pole', 2)),
+    demoInv('IN90102874', 'Prominent Pretoria East', 'menlyn', '2026-10-22', '2026-11-30', invT('sandveld', 20, 2)),
+  ];
+  ACCOUNT.statement.owed = round2(INVOICES.filter(i => i.date <= ACCOUNT.statement.date).reduce((s, i) => s + i.amount, 0));
 
   // Every tinted line on an invoice also shows in that colour's order history
   const addToHistory = i => i.lines.forEach(l => { if (l.colour) COLOURS.find(c => c.id === l.colour).orders.push([i.date, l.size, l.qty]); });
   [...INVOICES].reverse().forEach(addToHistory);
 
-  // Untinted items that can go on an order. No prices here: a price always comes from an invoice or from the store (see priceBook).
-  const EXTRAS = [
-    { id: 'primer', name: 'Primer 5 L' }, { id: 'filler', name: 'Crack filler' }, { id: 'roller', name: 'Roller set' },
-    { id: 'pole', name: 'Extension pole' }, { id: 'sheet', name: 'Drop sheet' }, { id: 'tape', name: 'Masking tape' }, { id: 'sand', name: 'Sandpaper pack' },
-  ];
   // Two made-up orders from other painters, so the store's screen looks like a normal day. Painters never see each other's orders.
   const OTHER_COLOURS = [
     { id: 'x-dune', name: 'Dune Grey', product: 'Newmarket WB', base: 'Pastel', size: 20, formula: [['W-PKC', 42], ['W-PYA', 30]], hex: '#C9C5BB', store: 'Alrode Decorating Centre', tinted: '2026-10-02' },
@@ -575,10 +589,10 @@
   ];
   const demoToday = (() => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; })();
   const ORDERS = [   // orders placed in this demo
-    { no: 'PO-0317', business: 'Demo Painters A', siteName: 'Demo school', store: 'alrode', storeName: 'Alrode Decorating Centre', method: 'collect', date: demoToday, placed: demoToday, status: 'Ready', readyBy: 'Within 1 hour', total: 1450 * 2, account: 'CZA00001',
-      items: [{ colour: 'x-dune', size: 20, qty: 2, price: 1450 }], times: { Sent: { by: 'Painter A', at: '07:10' }, Accepted: { by: 'Sipho (tinter)', at: '07:14' }, Busy: { by: 'Sipho (tinter)', at: '07:30' }, Ready: { by: 'Sipho (tinter)', at: '07:55' } }, msgs: [], cards: { 0: 'demo' }, packed: {}, sentMs: Date.now() - 7200000 },
-    { no: 'PO-0088', business: 'Demo Painters B', siteName: 'Demo flats', store: 'alrode', storeName: 'Alrode Decorating Centre', method: 'deliver', date: demoToday, placed: demoToday, status: 'Busy', readyBy: 'Later today', total: 620 * 3 + 130, account: 'CZA00002',
-      items: [{ colour: 'x-brick', size: 5, qty: 3, price: 620 }, { extra: 'roller', qty: 1, price: 130 }], times: { Sent: { by: 'Painter B', at: '07:40' }, Accepted: { by: 'Naledi (manager)', at: '07:45' }, Busy: { by: 'Sipho (tinter)', at: '08:00' } }, msgs: [], cards: {}, packed: {}, sentMs: Date.now() - 5400000 },
+    { no: 'DA317', business: 'Demo Painters A', siteName: 'Demo school', store: 'alrode', storeName: 'Alrode Decorating Centre', method: 'collect', date: demoToday, placed: demoToday, status: 'Ready', readyBy: 'Within 1 hour', total: 1450 * 2, account: 'CZA00001',
+      items: [{ colour: 'x-dune', size: 20, qty: 2 }], times: { Sent: { by: 'Painter A', at: '07:10' }, Accepted: { by: 'Sipho (tinter)', at: '07:14' }, Busy: { by: 'Sipho (tinter)', at: '07:30' }, Ready: { by: 'Sipho (tinter)', at: '07:55' } }, msgs: [], cards: { 0: 'demo' }, packed: {}, sentMs: Date.now() - 7200000 },
+    { no: 'DB088', business: 'Demo Painters B', siteName: 'Demo flats', store: 'alrode', storeName: 'Alrode Decorating Centre', method: 'deliver', date: demoToday, placed: demoToday, status: 'Busy', readyBy: 'Later today', total: 620 * 3 + 130, account: 'CZA00002',
+      items: [{ colour: 'x-brick', size: 5, qty: 3 }, { extra: 'roller', qty: 1 }], times: { Sent: { by: 'Painter B', at: '07:40' }, Accepted: { by: 'Naledi (manager)', at: '07:45' }, Busy: { by: 'Sipho (tinter)', at: '08:00' } }, msgs: [], cards: {}, packed: {}, sentMs: Date.now() - 5400000 },
   ];
 
   // ================= HELPERS =================
@@ -824,7 +838,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.11 · demo data</div>
+        <div class="version">PocketPainter · framework v0.12 · demo data</div>
       </div>` };
   };
 
@@ -919,8 +933,8 @@
         : '<div class="banner" style="margin-top:16px">No purchase orders yet. Every order you send is saved here by itself.</div>',
       pops: () => PAYMENTS.length ? `<div class="list" style="margin-top:16px">${[...PAYMENTS].reverse().map(payRow).join('')}</div>`
         : '<div class="banner" style="margin-top:16px">No proofs of payment yet. When your bank emails one to the app, it is saved here.</div>',
-      prices: () => `<div class="banner" style="margin:16px 0 14px">The last price you paid for each product, VAT included. New orders use these prices. If a product is not here, the store fills in the price.</div>
-        <div class="list">${Object.values(priceBook()).sort((a, b) => a.name < b.name ? -1 : 1).map(x => `<div class="row"><div class="main"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.from)}, ${nice(x.date)}</div></div><div class="r">${rand(x.price)}</div></div>`).join('')}</div>`,
+      prices: () => `<div class="banner" style="margin:16px 0 14px">Your latest price for each item, VAT not included. New orders use these prices. If a product is not here, the store fills in the price.</div>
+        ${(all => [['From your own invoices', all.filter(x => x.real)], [REAL_INVOICES.length ? 'Demo prices (made up)' : '', all.filter(x => !x.real)]].map(([h, l]) => l.length ? `${h ? `<div class="section-title">${h}</div>` : ''}<div class="list">${l.map(priceRow).join('')}</div>` : '').join(''))(Object.values(priceBook()).sort((a, b) => a.name < b.name ? -1 : 1))}`,
     };
     return { nav: 'home', html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Documents<small>Invoices, purchase orders and payments</small></h1></header>
@@ -988,16 +1002,14 @@
         <div class="paper">
           <div class="p-top"><div><b class="p-brand">Prominent Paints</b><br>${esc(i.store)}</div><div class="p-title"><b>TAX INVOICE</b><br>${esc(i.no)}</div></div>
           <div class="p-info">
-            <div><span>To</span><b>${esc(USER.business)}</b></div><div><span>Date</span><b>${nice(i.date)}</b></div>
-            <div><span>Site reference</span><b>${esc(site)}</b></div><div><span>Pay by</span><b${days < 0 ? ' style="color:#C40D1C"' : ''}>${nice(i.due)}</b></div>
-            ${i.poRef ? `<div><span>Your order number</span><b>${esc(i.poRef)}</b></div><div></div>` : ''}
+            <div><span>To</span><b>${esc(acctNo())} ${esc(company())}</b></div><div><span>Date</span><b>${nice(i.date)}</b></div>
+            <div><span>Your ref</span><b>${esc(i.poRef || site)}</b></div><div><span>Pay by</span><b${days < 0 ? ' style="color:#C40D1C"' : ''}>${nice(i.due)}</b></div>
+            <div><span>Your Vat no</span><b>${esc(vatNo())}</b></div><div></div>
           </div>
-          <table><thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${i.lines.map(l => {
-            const c = l.colour && colourOf(l.colour);
-            return `<tr><td>${c ? `${esc(c.product)}<br><b>${esc(c.name)}</b>` : esc(l.item)}${l.size ? ` ${l.size} L` : ''}</td><td>${l.qty}</td><td>${num(l.price)}</td><td>${num(l.qty * l.price)}</td></tr>`; }).join('')}
+          <table><thead><tr><th>Item</th><th>Qty</th><th>Net price</th><th>Total</th></tr></thead><tbody>${i.lines.map(l => `<tr><td><span class="code">${esc(l.code)}</span>${esc(l.name)}<br><b>${esc(l.ctext)}</b>${l.retail ? `<small>Retail ${num(l.retail)}</small>` : ''}</td><td>${l.qty}</td><td>${num(l.price)}</td><td>${num(round2(l.qty * l.price))}</td></tr>`).join('')}
           </tbody></table>
-          <div class="p-tot"><div><span>Subtotal</span><span>${rand(i.amount / 1.15)}</span></div><div><span>VAT (15%)</span><span>${rand(i.amount - i.amount / 1.15)}</span></div><div class="big"><span>Total</span><span>${rand(i.amount)}</span></div></div>
-          <div class="p-foot">Line prices include VAT. Sample invoice, not a real document.</div>
+          <div class="p-tot"><div><span>Subtotal</span><span>${rand(netOf(i.lines))}</span></div><div><span>VAT (15%)</span><span>${rand(i.amount - netOf(i.lines))}</span></div><div class="big"><span>Total</span><span>${rand(i.amount)}</span></div></div>
+          <div class="p-foot">Line prices exclude VAT. Sample invoice, not a real document.</div>
           <div class="p-stamp" aria-hidden="true">SAMPLE</div>
         </div>
         <div style="margin-top:12px"><button class="btn btn-light" data-act="soon" data-what="Saving or sharing the invoice">Save or share invoice</button></div>
@@ -1018,11 +1030,14 @@
         <div class="banner">Use this number as the reference each time you pay Prominent. The app only picks up payments that have it, and ignores the rest.</div>
         <div class="field" style="margin-top:18px"><label for="finMail">Prominent finance email address</label><div class="input-wrap"><input id="finMail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" placeholder="name@prominentpaints.co.za" value="${esc(finMail())}"></div>
           <p class="muted" style="margin:6px 2px 0">The person at Prominent who gets your proofs of payment. Ask your store or sales rep if you are not sure.</p></div>
+        <div class="field"><label for="l-company">Company name on your Prominent account</label><div class="input-wrap"><input id="l-company" data-letter="company" autocomplete="organization" value="${esc(company())}"></div></div>
+        <div class="field"><label for="l-vat">VAT number, if you have one</label><div class="input-wrap"><input id="l-vat" data-letter="vat" inputmode="numeric" autocomplete="off" value="${esc(vatNo())}"></div>
+          <p class="muted" style="margin:6px 2px 0">Both go on every purchase order, so Prominent can put them on your tax invoice.</p></div>
         <div class="section-title">Your letterhead</div>
         <p class="muted" style="margin:-4px 0 10px">It goes at the top of every purchase order you send. Use a picture of your own letterhead, or type in your details.</p>
         <div class="paper" id="letterBox">${letterHtml(letterPic(), letterInfo())}</div>
         <label class="btn btn-light file-btn" style="text-align:center;margin:10px 0 16px">${letterPic() ? 'Change the picture' : 'Upload your letterhead (JPG or PNG)'}<input type="file" accept="image/*" data-act="letterFile"></label>
-        ${letterPic() ? '' : [['address', 'Business address', 'street-address'], ['phone', 'Phone number', 'tel'], ['email', 'Business email', 'email'], ['reg', 'Company registration number, if you have one', 'off'], ['vat', 'VAT number, if you have one', 'off']].map(([k, n, ac]) => `<div class="field"><label for="l-${k}">${n}</label><div class="input-wrap"><input id="l-${k}" data-letter="${k}" autocomplete="${ac}" value="${esc(letterInfo()[k] || '')}"></div></div>`).join('')}
+        ${letterPic() ? '' : [['address', 'Business address', 'street-address'], ['phone', 'Phone number', 'tel'], ['email', 'Business email', 'email'], ['reg', 'Company registration number, if you have one', 'off']].map(([k, n, ac]) => `<div class="field"><label for="l-${k}">${n}</label><div class="input-wrap"><input id="l-${k}" data-letter="${k}" autocomplete="${ac}" value="${esc(letterInfo()[k] || '')}"></div></div>`).join('')}
         <p class="muted">Saved on this phone only.</p>
       </div>` });
 
@@ -1095,44 +1110,60 @@
   // Prices are never guessed. A price is the last one on the contractor's own invoices, or the last one the store confirmed.
   // No price known = null: the order shows "To be confirmed", the store must fill it in, and the painter must accept it.
   const thing = n => 'thing:' + n.trim().toLowerCase().replace(/\s+/g, ' ');
-  const lineName = l => l.item + (l.size ? ` ${l.size} L` : '');
-  const tintKeyOf = x => { const c = colourOf(x.colour); return `${c.product}|${c.base}|${x.size}`; };   // tinted paint is priced by product, base and size
-  const priceKey = x => x.colour ? tintKeyOf(x) : thing(x.item ? lineName(x) : itemName(x));
-  const matchKey = x => x.colour ? `${x.colour}|${x.size}` : thing(x.item ? lineName(x) : itemName(x));      // same thing on an order and an invoice
+  const lineKey = l => l.code || thing(l.name);                                       // item number first; names differ between documents
+  const itemKey = it => it.colour ? `${it.colour}|${it.size}` : thing(itemName(it));  // the same thing in the painter's own order
+  const codeSeen = name => { for (const o of myOrders()) { const l = (o.lines || []).find(x => x.code && thing(x.name) === thing(name)); if (l) return l.code; } return ''; };   // item number the store gave us before
+  // What the order looks like on paper, one row per item number and colour
+  const linesOf = items => items.flatMap(it => {
+    if (!it.colour) { const x = it.extra && extraOf(it.extra), name = itemName(it); return [{ code: x ? x.code : codeSeen(name), name, ctext: x ? 'PC' : '', qty: it.qty }]; }
+    const c = colourOf(it.colour), name = `${c.product} ${c.base} base ${it.size} L`;
+    return [{ code: tintCode(c.product, c.base, it.size) || codeSeen(name), name, ctext: c.name, colour: it.colour, size: it.size, qty: it.qty }, { code: chargeCode(it.size), name: chargeName(it.size), ctext: c.name, qty: it.qty }];
+  });
   function priceBook() {
-    const list = [];
-    myOrders().filter(o => o.priced).forEach(o => o.items.forEach(it => list.push([o.placed, it, it.price, `${o.no}, confirmed by the store`])));
-    [...INVOICES].reverse().forEach(i => { const bad = i.po && !i.ok ? checkInv(i).bad : []; i.lines.forEach(l => { if (!bad.includes(l)) list.push([i.date, l, l.price, i.no]); }); });
-    const book = {};
-    list.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).forEach(([date, x, price, from]) => {
-      const c = x.colour && colourOf(x.colour);
-      book[priceKey(x)] = { price, date, from, name: c ? `${c.product} ${c.base} ${x.size} L` : x.item ? lineName(x) : itemName(x) };
+    const list = [], book = {}, area = s => (s || '').replace(/ Decor(ating)? Centre$/, '');
+    REAL_INVOICES.forEach(i => i.lines.forEach(l => list.push([i.date, l, i.no, i.store, true])));
+    myOrders().filter(o => o.priced).forEach(o => o.lines.forEach(l => list.push([o.placed, l, o.no, o.storeName])));
+    [...INVOICES].reverse().forEach(i => { const bad = i.po && !i.ok ? checkInv(i).bad : []; i.lines.forEach(l => { if (!bad.includes(l)) list.push([i.date, l, i.no, i.store]); }); });
+    list.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).forEach(([date, l, from, store, real]) => {
+      const k = lineKey(l), was = book[k];
+      book[k] = { code: l.code, name: l.name, price: l.price, retail: l.retail || (was && was.retail), date, from, store: area(store), real, was: was && was.price !== l.price ? was : was && was.was };
     });
     return book;
   }
-  const bookOf = it => priceBook()[priceKey(it)];
-  const itemPrice = it => it.price !== undefined ? it.price : (bookOf(it) || { price: null }).price;   // a sent order keeps its own price
-  const itemsTotal = items => cents(items.reduce((t, it) => t + it.qty * (itemPrice(it) || 0), 0));
-  const noPrice = items => items.filter(it => itemPrice(it) === null).length;
-  const toCome = items => { const n = noPrice(items); return n ? `${n} price${n === 1 ? '' : 's'} still to come` : ''; };
-  const priceNote = it => { const b = bookOf(it); return b ? `${rand(b.price)} each · ${esc(b.from)}, ${niceShort(b.date)}` : 'No price yet. The store fills it in.'; };
+  const priceLines = lines => { const b = priceBook(); return lines.map(l => { const x = b[lineKey(l)]; return { ...l, price: x ? x.price : null }; }); };
+  const L = x => x.lines || priceLines(linesOf(x.items));                              // a sent order keeps its own prices
+  const totalOf = x => withVat(netOf(L(x)));
+  const rowsOf = x => { const m = new Map(); L(x).forEach(l => { const k = lineKey(l), e = m.get(k); if (e) { e.qty += l.qty; if (l.ctext && !e.colours.includes(l.ctext)) e.colours.push(l.ctext); } else m.set(k, { key: k, line: l, price: l.price, qty: l.qty, colours: l.ctext && l.ctext !== 'PC' ? [l.ctext] : [] }); }); return [...m.values()]; };   // one row per item number
+  const noPrice = x => rowsOf(x).filter(e => e.price === null).length;
+  const toCome = x => { const n = noPrice(x); return n ? `${n} price${n === 1 ? '' : 's'} still to come` : ''; };
+  const itemTotal = it => L({ items: [it] }).some(l => l.price === null) ? null : totalOf({ items: [it] });
+  const priceNote = it => {
+    const ls = L({ items: [{ ...it, qty: 1 }] }), miss = ls.filter(l => l.price === null);
+    if (miss.length) return miss.length === ls.length ? 'No price yet. The store fills it in.' : `No price yet for the ${miss[0].colour ? 'paint' : 'colour charge'}. The store fills it in.`;
+    const b = priceBook()[lineKey(ls[0])];
+    return `${ls.length > 1 ? `Paint ${rand(ls[0].price)} + colour ${rand(ls[1].price)} a tin` : `${rand(ls[0].price)} each`}, excl. VAT · ${esc(b.from)}, ${niceShort(b.date)}`;
+  };
+  const priceRow = x => { const d = x.was ? round2(x.price - x.was.price) : 0;
+    return `<div class="row"><div class="main"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.code || '')}${x.retail ? ` · retail ${rand(x.retail)}, you save ${Math.round((1 - x.price / x.retail) * 100)}%` : ''}</div><div class="s">${esc(x.from)}, ${nice(x.date)}${x.store ? `, ${esc(x.store)}` : ''}</div>${d ? `<div class="s ${d > 0 ? 'bad' : ''}">${moreLess(d)} than the ${rand(x.was.price)} on ${esc(x.was.from)}, ${niceShort(x.was.date)}${x.was.store && x.was.store !== x.store ? `, ${esc(x.was.store)}` : ''}</div>` : ''}</div><div class="r">${rand(x.price)}</div></div>`; };
 
   // ---------- Tax invoices linked to purchase orders ----------
   const invoicesOf = o => INVOICES.filter(i => i.po === o.no);
-  const billedQty = (invs, key) => invs.reduce((t, i) => t + i.lines.filter(l => matchKey(l) === key).reduce((a, l) => a + l.qty, 0), 0);
-  const leftToBill = o => { const invs = invoicesOf(o); return o.items.map(it => [it, Math.max(0, it.qty - billedQty(invs, matchKey(it)))]).filter(x => x[1]); };
+  const billedQty = (invs, key) => invs.reduce((t, i) => t + i.lines.filter(l => lineKey(l) === key).reduce((a, l) => a + l.qty, 0), 0);
+  const leftToBill = o => { const invs = invoicesOf(o); return rowsOf(o).map(e => [e, Math.max(0, e.qty - billedQty(invs, e.key))]).filter(x => x[1]); };
   // Compares one invoice with its order. bad = the lines that differ
   function checkInv(i) {
     const o = myOrders().find(x => x.no === i.po), upTo = INVOICES.slice(INVOICES.indexOf(i)).filter(x => x.po === i.po), diffs = [], bad = [], seen = {};
+    const rows = rowsOf(o);
     i.lines.forEach(l => {
-      const key = matchKey(l), it = o.items.find(x => matchKey(x) === key), name = l.colour ? `${colourOf(l.colour).name} ${l.size} L` : lineName(l);
-      if (!it) { diffs.push([`${name}: not on your order`, cents(l.qty * l.price)]); bad.push(l); return; }
-      if (it.price === null || Math.abs(l.price - it.price) > 0.011) { diffs.push([it.price === null ? `${name}: no price was agreed, the invoice says ${rand(l.price)} each` : `${name}: your order says ${rand(it.price)} each, the invoice says ${rand(l.price)}`, cents(l.qty * (l.price - (it.price || 0)))]); bad.push(l); }
-      const over = billedQty(upTo, key) - it.qty;
-      if (over > 0 && !seen[key]) { seen[key] = 1; diffs.push([`${name}: you ordered ${it.qty}, but ${billedQty(upTo, key)} were invoiced`, cents(over * l.price)]); if (!bad.includes(l)) bad.push(l); }
+      const key = lineKey(l), e = rows.find(x => x.key === key), name = `${l.name}${l.code ? ` (${l.code})` : ''}`;
+      if (!e) { diffs.push([`${name}: not on your order`, round2(l.qty * l.price)]); bad.push(l); return; }
+      if (e.price === null || Math.abs(l.price - e.price) > 0.0051) { diffs.push([e.price === null ? `${name}: no price was agreed, the invoice says ${rand(l.price)} each` : `${name}: your order says ${rand(e.price)} each, the invoice says ${rand(l.price)}`, round2(l.qty * (l.price - (e.price || 0)))]); bad.push(l); }
+      const over = billedQty(upTo, key) - e.qty;
+      if (over > 0 && !seen[key]) { seen[key] = 1; diffs.push([`${name}: you ordered ${e.qty}, but ${billedQty(upTo, key)} were invoiced`, round2(over * l.price)]); if (!bad.includes(l)) bad.push(l); }
     });
-    const sum = cents(i.lines.reduce((t, l) => t + l.qty * l.price, 0));
-    if (Math.abs(sum - i.amount) > 0.05) diffs.push([`The lines add up to ${rand(sum)}, but the invoice total is ${rand(i.amount)}`, cents(i.amount - sum)]);
+    // Prominent rounds each line itself, so a cent or so per line is normal
+    const sum = withVat(netOf(i.lines)), slack = 0.05 + 0.012 * i.lines.reduce((s, l) => s + l.qty, 0);
+    if (Math.abs(sum - i.amount) > slack) diffs.push([`The lines add up to ${rand(sum)} with VAT, but the invoice total is ${rand(i.amount)}`, round2((i.amount - sum) / (1 + VAT))]);
     return { o, diffs, bad, extra: cents(diffs.reduce((t, d) => t + d[1], 0)) };
   }
   const moreLess = n => n > 0 ? `${rand(n)} more` : n < 0 ? `${rand(-n)} less` : '';
@@ -1145,21 +1176,22 @@
     if (i.po) {
       const c = checkInv(i), see = `<button class="btn btn-light" data-go="po" data-no="${esc(i.po)}">See ${esc(i.po)}</button>`;
       if (!c.diffs.length) return `<div class="okbox">Matches your order ${esc(i.po)} ✓<br>The prices and quantities are the same.</div><div style="margin-bottom:14px">${see}</div>`;
-      if (i.ok) return `<div class="okbox">Linked to ${esc(i.po)}. You accepted this invoice as it is${c.extra ? ` (${moreLess(c.extra)} than your order)` : ''}.</div><div style="margin-bottom:14px">${see}</div>`;
-      return `<div class="probbox"><b>This invoice is different from ${esc(i.po)}</b><ul class="diffs">${c.diffs.map(([x, n]) => `<li>${esc(x)}${n ? `<br><b>${moreLess(n)}</b>` : ''}</li>`).join('')}</ul>
+      if (i.ok) return `<div class="okbox">Linked to ${esc(i.po)}. You accepted this invoice as it is${c.extra ? ` (${moreLess(c.extra)} than your order, excl. VAT)` : ''}.</div><div style="margin-bottom:14px">${see}</div>`;
+      return `<div class="probbox"><b>This invoice is different from ${esc(i.po)}</b><ul class="diffs">${c.diffs.map(([x, n]) => `<li>${esc(x)}${n ? `<br><b>${moreLess(n)}, excl. VAT</b>` : ''}</li>`).join('')}</ul>
         ${i.asked ? `<span style="margin-top:8px">You asked the store at ${i.asked}. Their answer comes in the messages of ${esc(i.po)}.</span>` : ''}
         <div class="btn2">${i.asked ? `<button class="btn btn-light" data-go="sent" data-id="${esc(i.po)}">See messages</button>` : `<button class="btn btn-primary" data-act="askInv" data-id="${esc(i.no)}">Ask the store</button>`}<button class="btn btn-light" data-act="okInv" data-id="${esc(i.no)}">Invoice is right</button></div></div><div style="margin-bottom:14px">${see}</div>`;
     }
     if (!i.askLink) return '';
     const list = canLink(i);
-    return `<div class="probbox"><b>There is no order number on this invoice</b><span>${list.length ? 'Which order is it for?' : 'There is no open order it can belong to.'}</span>${list.map(o => `<button class="btn btn-light" style="margin-top:8px" data-act="linkInv" data-id="${esc(i.no)}" data-v="${o.no}">${o.no} · ${esc(o.siteName)}</button>`).join('')}
+    return `<div class="probbox"><b>Your order number is not on this invoice</b><span>${list.length ? 'Which order is it for?' : 'There is no open order it can belong to.'}</span>${list.map(o => `<button class="btn btn-light" style="margin-top:8px" data-act="linkInv" data-id="${esc(i.no)}" data-v="${o.no}">${o.no} · ${esc(o.siteName)}</button>`).join('')}
       <button class="btn btn-ghost" style="margin-top:8px" data-act="linkInv" data-id="${esc(i.no)}" data-v="">No order: bought in the store</button></div>`;
   }
+  const refIs = (ref, no) => { const a = plainRef(ref), b = plainRef(no); return a.startsWith(b) && !/\\d/.test(a[b.length] || ''); };   // PR001 fits "PR001 - Newmarket Mall", not PR0012
   // An invoice that Prominent emailed. The order number printed on it links it to the purchase order.
   function receiveInvoice(i) {
     if (INVOICES.some(x => x.no === i.no)) return toast(`${i.no} is already in the app.`);
     INVOICES.unshift(i);
-    const o = i.poRef && myOrders().find(x => plainRef(x.no) === plainRef(i.poRef));
+    const o = i.poRef && myOrders().find(x => refIs(i.poRef, x.no));
     if (o) return linkInvoice(i, o);
     if (i.poRef || canLink(i).length) { i.askLink = true; return notify(['painter'], { no: i.no, inv: true }, `${i.no} arrived`, i.poRef ? `Order number ${i.poRef} is not in your app. Tap to check.` : 'No order number on it. Tap to choose the order.'); }
     addToHistory(i); toast(`${i.no} arrived: ${rand(i.amount)} off your credit.`);
@@ -1167,15 +1199,15 @@
   function linkInvoice(i, o) {
     i.po = o.no; i.askLink = false; if (!o.times.Ready) addToHistory(i);
     const c = checkInv(i);
-    notify(['painter'], { no: i.no, inv: true }, c.diffs.length ? `Check ${i.no}` : `${i.no} matches ${o.no}`, c.diffs.length ? `It is different from ${o.no}${c.extra ? `: ${moreLess(c.extra)}` : ''}.` : 'The prices and quantities are the same.');
+    notify(['painter'], { no: i.no, inv: true }, c.diffs.length ? `Check ${i.no}` : `${i.no} matches ${o.no}`, c.diffs.length ? `It is different from ${o.no}${c.extra ? `: ${moreLess(c.extra)}, excl. VAT` : ''}.` : 'The prices and quantities are the same.');
   }
   const poState = o => { const invs = invoicesOf(o); return o.status === 'Cancelled' ? ['Cancelled', ''] : !invs.length ? ['No invoice yet', ''] : invs.some(i => !i.ok && checkInv(i).diffs.length) ? ['Invoice is different', 'bad'] : leftToBill(o).length ? ['Part of it is invoiced', ''] : ['Invoice linked ✓', 'ok']; };
-  const poRow = o => { const [s, k] = poState(o); return `<button class="row" data-go="po" data-no="${o.no}"><div class="main"><div class="t">${o.no}</div><div class="ref">${esc(o.siteName)}</div><div class="s">${nice(o.placed)}</div><div class="s ${k === 'bad' ? 'bad' : ''}"${k === 'ok' ? ' style="color:var(--green);font-weight:600"' : ''}>${s}</div></div><div class="r">${rand(o.total)}${noPrice(o.items) ? `<small style="color:#A30B18">${toCome(o.items)}</small>` : ''}</div>${I.chev}</button>`; };
+  const poRow = o => { const [s, k] = poState(o); return `<button class="row" data-go="po" data-no="${o.no}"><div class="main"><div class="t">${esc(poName(o))}</div><div class="s">${nice(o.placed)}</div><div class="s ${k === 'bad' ? 'bad' : ''}"${k === 'ok' ? ' style="color:var(--green);font-weight:600"' : ''}>${s}</div></div><div class="r">${rand(o.total)}${noPrice(o) ? `<small style="color:#A30B18">${toCome(o)}</small>` : ''}</div>${I.chev}</button>`; };
   function invLinksHtml(o) {
     const invs = invoicesOf(o), left = leftToBill(o);
     if (o.status === 'Cancelled') return '';
-    return `<div class="section-title">Tax invoice</div>${invs.length ? `<div class="list">${invs.map(i => invRow(i)).join('')}</div>${left.length ? `<p class="muted" style="margin:8px 2px 0">Not invoiced yet: ${esc(left.map(([it, n]) => itemText({ ...it, qty: n })).join(', '))}</p>` : ''}` : '<p class="muted" style="margin:0 2px">No invoice yet. When Prominent emails it, it is linked here.</p>'}
-      ${o.times.Ready && left.length ? `<div class="demobox"><b>For the demo: the tax invoice arrives by email</b><button class="btn btn-light" data-act="fakeInv" data-id="${o.no}" data-v="same">Same prices as the order</button><button class="btn btn-light" style="margin-top:8px" data-act="fakeInv" data-id="${o.no}" data-v="high">One price is higher</button><button class="btn btn-light" style="margin-top:8px" data-act="fakeInv" data-id="${o.no}" data-v="noref">No order number on it</button></div>` : ''}`;
+    return `<div class="section-title">Tax invoice</div>${invs.length ? `<div class="list">${invs.map(i => invRow(i)).join('')}</div>${left.length ? `<p class="muted" style="margin:8px 2px 0">Not invoiced yet: ${esc(left.map(([e, n]) => `${e.line.name} × ${n}`).join(', '))}</p>` : ''}` : '<p class="muted" style="margin:0 2px">No invoice yet. When Prominent emails it, it is linked here.</p>'}
+      ${o.times.Ready && left.length ? `<div class="demobox"><b>For the demo: the tax invoice arrives by email</b><button class="btn btn-light" data-act="fakeInv" data-id="${o.no}" data-v="same">Same prices as the order</button><button class="btn btn-light" style="margin-top:8px" data-act="fakeInv" data-id="${o.no}" data-v="high">One price is higher</button><button class="btn btn-light" style="margin-top:8px" data-act="fakeInv" data-id="${o.no}" data-v="noref">Only the site name as reference</button></div>` : ''}`;
   }
 
   const itemText = it => it.colour ? `${itemName(it)} ${it.qty} × ${it.size} L` : `${itemName(it)} × ${it.qty}`;
@@ -1187,7 +1219,7 @@
   const statusText = o => o.ask ? (role === 'painter' ? 'Accept the price' : 'Waiting for painter') : ({ Sent: 'Waiting for store', Busy: hasTint(o) ? 'Being mixed' : 'Being packed' })[o.status] || o.status;
   const pill = o => o.problem ? '<span class="status-pill prob">Problem</span>' : `<span class="status-pill ${['Ready', 'Collected', 'Delivered'].includes(o.status) ? 'ready' : ''}">${esc(statusText(o))}</span>`;
   // Money already promised to orders that are not invoiced yet
-  const promised = () => cents(myOrders().filter(o => o.status !== 'Cancelled').reduce((t, o) => t + leftToBill(o).reduce((a, [it, n]) => a + n * (it.price || 0), 0), 0));
+  const promised = () => cents(myOrders().filter(o => o.status !== 'Cancelled').reduce((t, o) => t + withVat(leftToBill(o).reduce((a, [e, n]) => a + n * (e.price || 0), 0)), 0));
   function cartFor(site) {
     if (!carts[site]) {
       const c = COLOURS.find(x => x.site === site), usual = c && STORES.find(s => s.name === c.store);
@@ -1197,12 +1229,12 @@
   }
   const openCarts = () => Object.values(carts).filter(c => c.items.length);
   const cartRow = c => `<button class="row" data-go="cart" data-id="${c.site}">${itemPic(c.items[0])}
-      <div class="main"><div class="t">${esc(siteOf(c.site).name)}</div><div class="s">${c.items.length} item${c.items.length === 1 ? '' : 's'} · not sent yet</div></div><div class="r">${rand(itemsTotal(c.items))}${noPrice(c.items) ? `<small style="color:#A30B18">${toCome(c.items)}</small>` : ''}</div>${I.chev}</button>`;
+      <div class="main"><div class="t">${esc(siteOf(c.site).name)}</div><div class="s">${c.items.length} item${c.items.length === 1 ? '' : 's'} · not sent yet</div></div><div class="r">${rand(totalOf(c))}${noPrice(c) ? `<small style="color:#A30B18">${toCome(c)}</small>` : ''}</div>${I.chev}</button>`;
 
   screens.order = (p) => {
     const c = colourOf(p.id), s = siteOf(c.site), lo = lastOrder(c);
     if (!pick || pick.colour !== p.id) pick = { colour: p.id, size: lo[1], qty: lo[2] };
-    return { nav: null, bar: `<div class="sum"><span>${esc(itemText(pick))}</span><b>${itemPrice(pick) === null ? 'No price yet' : rand(pick.qty * itemPrice(pick))}</b></div><button class="btn btn-primary" data-act="addItem">Add to my order</button>`, html: `
+    return { nav: null, bar: `<div class="sum"><span>${esc(itemText(pick))}</span><b>${itemTotal(pick) === null ? 'No price yet' : `${rand(itemTotal(pick))} incl. VAT`}</b></div><button class="btn btn-primary" data-act="addItem">Add to my order</button>`, html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Order paint<small>${esc(c.name)} · ${esc(s.name)}</small></h1></header>
       <div class="content with-bar">
         <div class="list"><div class="row" style="align-items:flex-start">
@@ -1221,26 +1253,26 @@
     const cart = cartFor(p.id), n = x => (cart.items.find(i => i.extra === x.id) || { qty: 0 }).qty;
     return { nav: null, bar: '<button class="btn btn-primary" data-act="back">Done</button>', html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Primer, rollers and more<small>${esc(siteOf(p.id).name)}</small></h1></header>
-      <div class="content with-bar"><div class="list">${EXTRAS.map(x => `<div class="row"><div class="main"><div class="t">${esc(x.name)}</div><div class="s${bookOf({ extra: x.id }) ? '' : ' miss'}">${priceNote({ extra: x.id })}</div></div>
-        <div class="stepper small"><button data-act="extra" data-id="${x.id}" data-v="-1" aria-label="One less ${esc(x.name)}">−</button><output>${n(x)}</output><button data-act="extra" data-id="${x.id}" data-v="1" aria-label="One more ${esc(x.name)}">+</button></div></div>`).join('')}</div>
+      <div class="content with-bar">${[['From your own invoices', EXTRAS.filter(x => x.real)], [REAL_INVOICES.length ? 'Demo items' : '', EXTRAS.filter(x => !x.real)]].map(([h, l]) => l.length ? `${h ? `<div class="section-title">${h}</div>` : ''}<div class="list">${l.map(x => `<div class="row"><div class="main"><div class="t">${esc(x.name)}</div><div class="s${itemTotal({ extra: x.id, qty: 1 }) !== null ? '' : ' miss'}">${priceNote({ extra: x.id })}</div></div>
+        <div class="stepper small"><button data-act="extra" data-id="${x.id}" data-v="-1" aria-label="One less ${esc(x.name)}">−</button><output>${n(x)}</output><button data-act="extra" data-id="${x.id}" data-v="1" aria-label="One more ${esc(x.name)}">+</button></div></div>`).join('')}</div>` : '').join('')}
         <div class="section-title">Not on the list?</div>
         <div class="field" style="margin-bottom:8px"><label for="customName">Type what you need</label><div class="input-wrap"><input id="customName" maxlength="60" autocomplete="off" placeholder="Like: Paint brush 75 mm" value="${esc(p.custom || '')}"></div></div>
         <button class="btn btn-light" data-act="addCustom">Add it to my order</button></div>` };
   };
 
   screens.cart = (p) => {
-    const cart = cartFor(p.id), s = siteOf(p.id), total = itemsTotal(cart.items), left = cents(account().left - promised()), after = cents(left - total);
-    return { nav: null, bar: cart.items.length ? `<div class="sum"><span>${cart.items.length} item${cart.items.length === 1 ? '' : 's'}${noPrice(cart.items) ? `, ${toCome(cart.items)}` : ''}</span><b>${rand(total)}</b></div><button class="btn btn-primary" data-act="toReview">Next: check your order</button>` : '', html: `
+    const cart = cartFor(p.id), s = siteOf(p.id), total = totalOf(cart), left = cents(account().left - promised()), after = cents(left - total);
+    return { nav: null, bar: cart.items.length ? `<div class="sum"><span>${cart.items.length} item${cart.items.length === 1 ? '' : 's'}${noPrice(cart) ? `, ${toCome(cart)}` : ''}</span><b>${rand(total)}</b></div><button class="btn btn-primary" data-act="toReview">Next: check your order</button>` : '', html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>My order<small>${esc(s.name)}</small></h1></header>
       <div class="content with-bar">
-        ${cart.items.length ? `<div class="list">${cart.items.map((it, i) => `<div class="row">${itemPic(it)}<div class="main"><div class="t">${esc(itemName(it))}</div><div class="s">${it.colour ? `${esc(colourOf(it.colour).product)} · ${it.size} L<br>` : ''}${itemPrice(it) === null ? '' : `<b>${rand(it.qty * itemPrice(it))}</b><br>`}<span${itemPrice(it) === null ? ' style="color:#A30B18;font-weight:600"' : ''}>${priceNote(it)}</span></div></div>
+        ${cart.items.length ? `<div class="list">${cart.items.map((it, i) => `<div class="row">${itemPic(it)}<div class="main"><div class="t">${esc(itemName(it))}</div><div class="s">${it.colour ? `${esc(colourOf(it.colour).product)} · ${it.size} L<br>` : ''}${itemTotal(it) === null ? '' : `<b>${rand(itemTotal(it))}</b> incl. VAT<br>`}<span${itemTotal(it) === null ? ' style="color:#A30B18;font-weight:600"' : ''}>${priceNote(it)}</span></div></div>
           <div class="stepper small"><button data-act="cartQty" data-i="${i}" data-v="-1" aria-label="One less ${esc(itemName(it))}">−</button><output>${it.qty}</output><button data-act="cartQty" data-i="${i}" data-v="1" aria-label="One more ${esc(itemName(it))}">+</button></div></div>`).join('')}</div>` : '<div class="banner">This order is empty. Add a colour or other items below.</div>'}
         <button class="btn btn-light" style="margin-top:12px" data-go="site" data-id="${s.id}">+ Add another colour</button>
         <button class="btn btn-light" style="margin-top:8px" data-go="extras" data-id="${s.id}">+ Primer, rollers and more</button>
         ${cart.items.length ? `
         <div class="section-title">Your credit</div>
-        <div class="facts sums"><div class="fact"><span>Credit left now</span><span>${rand(left)}</span></div><div class="fact"><span>This order${noPrice(cart.items) ? ', so far' : ''}</span><span>${rand(total)}</span></div><div class="fact"><span>Credit left after</span><span${after < 0 ? ' style="color:#C40D1C"' : ''}>${rand(after)}</span></div></div>
-        ${noPrice(cart.items) ? `<p class="muted" style="margin:8px 2px 0">${toCome(cart.items)}, so this order will cost more than ${rand(total)}. You must accept the price before the store starts.</p>` : ''}
+        <div class="facts sums"><div class="fact"><span>Credit left now</span><span>${rand(left)}</span></div><div class="fact"><span>This order${noPrice(cart) ? ', so far' : ''}</span><span>${rand(total)}</span></div><div class="fact"><span>Credit left after</span><span${after < 0 ? ' style="color:#C40D1C"' : ''}>${rand(after)}</span></div></div>
+        ${noPrice(cart) ? `<p class="muted" style="margin:8px 2px 0">${toCome(cart)}, so this order will cost more than ${rand(total)}. You must accept the price before the store starts.</p>` : ''}
         ${after < 0 ? `<div class="warnbox">This order is ${rand(-after)} more than your credit left. You can still send it, but the store may ask you to pay first.</div>` : ''}
         ${promised() ? `<p class="muted" style="margin:8px 2px 0">${rand(promised())} for orders you already sent is taken off too.</p>` : ''}` : ''}
         <div class="section-title">Store</div>
@@ -1250,12 +1282,12 @@
         <div class="chip-row"><button class="chip ${cart.method === 'collect' ? 'on' : ''}" data-act="method" data-v="collect">I'll collect</button><button class="chip ${cart.method === 'deliver' ? 'on' : ''}" data-act="method" data-v="deliver">Deliver to site</button></div>
         <div class="section-title">When</div>
         <div class="select-wrap"><input id="orderDate" type="date" aria-label="Date you need it" value="${esc(cart.date)}" min="${todayIso()}"></div>
-        <p class="muted" style="margin-top:14px">Demo prices, VAT included. They come from your last invoices, and the store checks them before it starts.</p>
+        <p class="muted" style="margin-top:14px">Totals include VAT. The prices come from your last invoices, and the store checks them before it starts.</p>
       </div>` };
   };
 
   screens.review = (p) => {
-    const cart = cartFor(p.id), s = siteOf(p.id), st = STORES.find(x => x.id === cart.store), total = itemsTotal(cart.items);
+    const cart = cartFor(p.id), s = siteOf(p.id), st = STORES.find(x => x.id === cart.store), total = totalOf(cart);
     const tints = cart.items.filter(i => i.colour), extras = cart.items.filter(i => i.extra), ok = tints.every(i => i.sure);
     return { nav: null, bar: `<button class="btn btn-green" data-act="send" ${ok ? '' : 'disabled'}>Send purchase order</button>`, html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Check your order<small>${tints.length ? 'Tick each colour before you send' : 'Check it before you send'}</small></h1></header>
@@ -1268,7 +1300,7 @@
           <div class="fact"><span>Site</span><span>${esc(s.name)}</span></div>
           <div class="fact"><span>Store</span><span>${esc(st.name)}</span></div>
           <div class="fact"><span>${cart.method === 'collect' ? 'Collect on' : 'Deliver on'}</span><span>${nice(cart.date)}</span></div>
-          <div class="fact"><span>Total${noPrice(cart.items) ? ` so far, ${toCome(cart.items)}` : ''}</span><span>${rand(total)}</span></div>
+          <div class="fact"><span>Total${noPrice(cart) ? ` so far, ${toCome(cart)}` : ''}</span><span>${rand(total)}</span></div>
         </div>
         <button class="btn btn-light" style="margin-top:12px" data-go="po" data-site="${cart.site}">See the purchase order</button>
         <p class="muted" style="margin-top:12px">${tints.length ? 'Your ticks and the tinter\'s formula check are saved with the order, so everyone is protected if there is a question later. ' : ''}This order earns about ${rand(total * tierFor(APP_SPEND_MONTH).pct / 100)} back.</p>
@@ -1278,7 +1310,7 @@
   function orderRow(o) {
     const n = NOTES.some(x => x.role === 'painter' && x.no === o.no && !x.read);
     return `<button class="row" data-go="sent" data-id="${o.no}">${itemPic(o.items[0])}
-      <div class="main"><div class="t">${n ? '<span class="dot-new" aria-label="New"></span>' : ''}${esc(o.siteName)}</div><div class="s">${esc(o.items.map(itemText).join(', '))}<br>${esc(o.no)} · ${esc(o.storeName)}</div></div>${pill(o)}</button>`;
+      <div class="main"><div class="t">${n ? '<span class="dot-new" aria-label="New"></span>' : ''}${esc(poName(o))}</div><div class="s">${esc(o.items.map(itemText).join(', '))}<br> ${esc(o.storeName)}</div></div>${pill(o)}</button>`;
   }
 
   // The five steps, the same for the painter and the store
@@ -1307,19 +1339,22 @@
       <p class="muted" style="margin:8px 2px 0">A colour, product or quantity can't be changed by message. The painter must confirm it in a new order.</p>`}`;
   }
 
-  const askTotal = o => cents(o.items.reduce((t, it, i) => t + it.qty * o.ask.prices[i], 0));
+  // The prices (and missing item numbers) the store filled in, put onto the order's lines
+  const askedLines = o => { const rows = rowsOf(o); return o.lines.map(l => { const n = rows.findIndex(e => e.key === lineKey(l)); return { ...l, code: l.code || o.ask.codes[n] || '', price: o.ask.prices[n] }; }); };
+  const askTotal = o => withVat(netOf(askedLines(o)));
+  const rowText = e => `${e.line.name}${e.colours.length ? ` (${e.colours.join(', ')})` : ''} × ${e.qty}`;
   const canCancel = o => ['Sent', 'Accepted'].includes(o.status);
   screens.sent = (p) => {
     const o = orderOf(p.id), photos = o.items.map((it, i) => [it, o.cards[i]]).filter(x => x[1]);
     return { nav: 'orders', html: `
-      <header class="topbar"><button class="back" data-act="home" aria-label="Back to home">${I.back}</button><h1>Order ${esc(o.no)}<small>${esc(o.siteName)} · ${esc(o.storeName)}</small></h1></header>
+      <header class="topbar"><button class="back" data-act="home" aria-label="Back to home">${I.back}</button><h1>${esc(poName(o))}<small>${esc(o.storeName)}</small></h1></header>
       <div class="content">
         ${o.problem ? `<div class="probbox"><b>The store has a problem: ${esc(o.problem.reason)}</b>${o.problem.note ? `<span>${esc(o.problem.note)}</span>` : ''}
           <div class="btn2"><button class="btn btn-light" data-act="willWait" data-id="${o.no}">I'll wait</button>${canCancel(o) ? `<button class="btn btn-red" data-act="askCancel" data-id="${o.no}">Cancel order</button>` : ''}</div></div>` : ''}
         ${o.status === 'Ready' && o.method === 'collect' ? `<div class="banner" style="background:var(--green-soft);color:var(--green)"><b>Your order is ready.</b> Show your card at ${esc(o.storeName)}.</div><button class="btn btn-green" style="margin-bottom:12px" data-act="openCard">Show my card</button>` : ''}
         ${p.ask ? `<div class="probbox"><b>Cancel this order?</b><span>The store will be told. You can put the same items in a new order.</span><div class="btn2"><button class="btn btn-light" data-act="keepOrder">No, keep it</button><button class="btn btn-red" data-act="cancelOrder" data-id="${o.no}">Yes, cancel</button></div></div>` : ''}
-        ${o.ask && !o.problem && !p.ask ? `<div class="probbox"><b>${esc(o.ask.by)} sent you the price. Please accept it.</b><ul class="diffs">${o.items.map((it, i) => o.ask.prices[i] === it.price ? '' : `<li>${esc(itemText(it))}<br><b>${rand(o.ask.prices[i])} each</b> (${it.price === null ? 'there was no price on your order' : `your order said ${rand(it.price)}`})</li>`).join('')}</ul>
-          <span style="margin-top:6px">New total: <b>${rand(askTotal(o))}</b>${o.total ? ` (it was ${rand(o.total)})` : ''}</span>${cents(account().left - promised() + o.total - askTotal(o)) < 0 ? '<span style="margin-top:6px">This is more than your credit left. The store may ask you to pay first.</span>' : ''}
+        ${o.ask && !o.problem && !p.ask ? `<div class="probbox"><b>${esc(o.ask.by)} sent you the price. Please accept it.</b><ul class="diffs">${rowsOf(o).map((e, i) => o.ask.prices[i] === e.price ? '' : `<li>${esc(rowText(e))}<br><b>${rand(o.ask.prices[i])} each, excl. VAT</b> (${e.price === null ? 'there was no price on your order' : `your order said ${rand(e.price)}`})</li>`).join('')}</ul>
+          <span style="margin-top:6px">New total with VAT: <b>${rand(askTotal(o))}</b>${o.total ? ` (it was ${rand(o.total)})` : ''}</span>${cents(account().left - promised() + o.total - askTotal(o)) < 0 ? '<span style="margin-top:6px">This is more than your credit left. The store may ask you to pay first.</span>' : ''}
           <span style="margin-top:6px">The store only starts after you accept.</span>
           <div class="btn2"><button class="btn btn-green" data-act="okPrice" data-id="${o.no}">Accept price</button><button class="btn btn-light" data-act="askCancel" data-id="${o.no}">Cancel order</button></div></div>` : ''}
         ${stepsHtml(o)}
@@ -1327,7 +1362,7 @@
         ${chatHtml(o)}
         <div class="section-title">What you ordered</div>
         <div class="list">${o.items.map(it => `<div class="row">${itemPic(it)}<div class="main"><div class="t">${esc(itemName(it))}</div><div class="s">${it.colour ? esc(colourOf(it.colour).product) : ''}</div></div><div class="r">${it.qty}${it.colour ? ` × ${it.size} L` : ''}</div></div>`).join('')}
-          <div class="row sumrow"><div class="main"><div class="t">Total</div></div><div class="r">${rand(o.total)}${noPrice(o.items) ? `<small style="color:#A30B18">${toCome(o.items)}</small>` : ''}</div></div></div>
+          <div class="row sumrow"><div class="main"><div class="t">Total with VAT</div></div><div class="r">${rand(o.total)}${noPrice(o) ? `<small style="color:#A30B18">${toCome(o)}</small>` : ''}</div></div></div>
         <div class="facts" style="margin-top:12px"><div class="fact"><span>${o.method === 'collect' ? 'Collect on' : 'Deliver on'}</span><span>${nice(o.date)}</span></div></div>
         <button class="btn btn-light" style="margin-top:12px" data-go="po" data-no="${o.no}">See the purchase order</button>
         ${isOpen(o) && !o.times.Ready ? '' : invLinksHtml(o)}
@@ -1405,8 +1440,8 @@
   function shopCard(o) {
     const unread = NOTES.some(n => n.role === role && n.no === o.no && !n.read);
     return `<button class="ocard ${o.status === 'Sent' ? 'new' : ''} ${o.problem || isLate(o) ? 'prob' : ''}" data-go="shopOrder" data-id="${o.no}">
-      <span class="oc-top"><b>${unread ? '<span class="dot-new" aria-label="New"></span>' : ''}${esc(o.no)}</b><span>${o.status === 'Sent' ? agoText(minsAgo(o)) : o.problem ? 'Problem' : esc(statusText(o))}</span></span>
-      <span class="oc-biz">${esc(o.business)}</span><span class="oc-s">${esc(o.siteName)}</span>
+      <span class="oc-top"><b>${unread ? '<span class="dot-new" aria-label="New"></span>' : ''}${esc(poName(o))}</b><span>${o.status === 'Sent' ? agoText(minsAgo(o)) : o.problem ? 'Problem' : esc(statusText(o))}</span></span>
+      <span class="oc-biz">${esc(o.business)}</span>
       ${o.items.map(it => `<span class="oc-item">${itemPic(it)}${esc(itemText(it))}</span>`).join('')}
       <span class="oc-s">${o.method === 'collect' ? 'Collect' : 'Deliver'} ${o.date === todayIso() ? 'today' : nice(o.date)}${o.readyBy && isOpen(o) ? ` · Ready: ${esc(o.readyBy)}` : ''}</span>
       ${o.over ? '<span class="oc-flag">More than the painter\'s credit</span>' : ''}</button>`;
@@ -1435,7 +1470,7 @@
   screens.shopOrder = (p) => {
     const o = orderOf(p.id), tint = hasTint(o), busy = o.status === 'Busy';
     if (!p.ready) p.ready = readyChoices(o)[0];
-    if (!p.prices) p.prices = o.items.map(it => itemPrice(it) === null ? '' : fmtAmt(itemPrice(it)).replace('.', ','));
+    if (!p.prices) { p.prices = rowsOf(o).map(e => e.price === null ? '' : fmtAmt(e.price).replace('.', ',')); p.codes = rowsOf(o).map(e => e.line.code); }
     const allDone = o.items.every((_, i) => itemDone(o, i));
     const bar = o.problem && isOpen(o) ? `<button class="btn btn-green" data-act="solved" data-id="${o.no}">Problem solved: carry on</button>`
       : { Sent: `<button class="btn btn-green" data-act="accept" data-id="${o.no}">Accept order</button>`,
@@ -1444,13 +1479,13 @@
           Ready: o.method === 'collect' ? `<button class="btn btn-green" data-act="handOver" data-id="${o.no}">Scan painter's card and hand over</button>` : `<button class="btn btn-primary" data-act="onWay" data-id="${o.no}">Out for delivery</button>`,
           'On the way': `<button class="btn btn-green" data-act="handOver" data-id="${o.no}">Delivered</button>` }[o.status] || '';
     return { nav: null, bar, html: `
-      <header class="topbar"><button class="back" data-act="back" aria-label="Back to all orders">${I.back}</button><h1>${esc(o.no)}<small>${esc(o.storeName)}</small></h1>${pill(o)}</header>
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back to all orders">${I.back}</button><h1>${esc(o.no)}<small>${esc(o.siteName)}</small></h1>${pill(o)}</header>
       <div class="content with-bar two"><div>
-        <div class="tinter-head"><b>${esc(o.business)}</b>${esc(o.siteName)}<br>${o.method === 'collect' ? 'Collect' : 'Deliver'} on ${nice(o.date)}${tint ? '<br>Painter confirmed every colour ✓' : ''}</div>
+        <div class="tinter-head"><b>${esc(o.business)}</b>${esc(o.siteName)}<br>${o.method === 'collect' ? 'Collect' : 'Deliver'} on ${nice(o.date)}${tint ? '<br>Painter confirmed every colour ✓' : ''}</div>${refBox(o)}
         ${o.over ? '<div class="warn"><b>More than the painter\'s credit left.</b> Check with the manager before you start.</div>' : ''}
         ${o.problem ? `<div class="warn"><b>Problem: ${esc(o.problem.reason)}</b>${o.problem.note ? `<br>${esc(o.problem.note)}` : ''}<br>The painter was told.</div>` : ''}
-        ${o.status === 'Sent' && !o.problem ? `<div class="section-title">Check the prices</div><p class="muted" style="margin:-4px 0 8px">Price for one, VAT included. The invoice must have the same prices.</p>
-        <div class="facts">${o.items.map((it, i) => `<div class="pricerow"><label for="price${i}">${esc(itemText(it))}${it.price === null ? '<small class="miss">No price on the order. Please fill it in.</small>' : `<small>On the order: ${rand(it.price)}</small>`}</label><div class="input-wrap"><span class="prefix">R</span><input id="price${i}" data-price="${i}" inputmode="decimal" autocomplete="off" value="${esc(p.prices[i])}"></div></div>`).join('')}</div>` : ''}
+        ${o.status === 'Sent' && !o.problem ? `<div class="section-title">Check the prices</div><p class="muted" style="margin:-4px 0 8px">Net price for one, VAT not included. The invoice must have the same item numbers and prices.</p>
+        <div class="facts">${rowsOf(o).map((e, i) => `<div class="pricerow"><label for="price${i}">${esc(rowText(e))}<small>${e.line.code ? esc(e.line.code) : 'No item number yet'}</small>${e.price === null ? '<small class="miss">No price on the order. Please fill it in.</small>' : `<small>On the order: ${rand(e.price)}</small>`}</label><div class="two-in">${e.line.code ? '' : `<div class="input-wrap"><input class="codein" id="code${i}" data-code="${i}" aria-label="Item number for ${esc(e.line.name)}" placeholder="Item number" maxlength="12" autocapitalize="characters" autocomplete="off" value="${esc(p.codes[i])}"></div>`}<div class="input-wrap"><span class="prefix">R</span><input id="price${i}" data-price="${i}" inputmode="decimal" autocomplete="off" value="${esc(p.prices[i])}"></div></div></div>`).join('')}</div>` : ''}
         ${o.ask ? `<div class="banner"><b>Waiting for the painter to accept the price.</b> Don't start yet.<button class="btn btn-light" style="margin-top:10px" data-act="reprice" data-id="${o.no}">Change the prices</button></div>` : ''}
         ${o.status === 'Sent' && !o.problem ? `<div class="section-title">When will it be ready?</div><div class="chip-row">${readyChoices(o).map(r => `<button class="chip ${p.ready === r ? 'on' : ''}" data-act="readyBy" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
         <div class="section-title">Items</div>
@@ -1520,7 +1555,7 @@
       }
       case 'addCustom': {
         const name = (p.custom || '').trim().replace(/\s+/g, ' '), cart = cartFor(p.id); if (!name) return show('Type what you need first.');
-        const known = EXTRAS.find(x => thing(x.name) === thing(name)), add = known ? { extra: known.id, qty: 1 } : { custom: name, qty: 1 }, same = cart.items.find(i => matchKey(i) === matchKey(add));
+        const known = EXTRAS.find(x => thing(x.name) === thing(name)), add = known ? { extra: known.id, qty: 1 } : { custom: name, qty: 1 }, same = cart.items.find(i => itemKey(i) === itemKey(add));
         if (same) same.qty = Math.min(99, same.qty + 1); else cart.items.push(add);
         p.custom = ''; return show(`${itemName(add)} is on your order.`);
       }
@@ -1535,19 +1570,19 @@
       case 'send': {
         const cart = cartFor(p.id), st = STORES.find(x => x.id === cart.store); if (!cart.items.length || cart.items.some(i => i.colour && !i.sure)) return true;
         if (!acctNo() || !letterOk()) { go('account'); toast(!acctNo() ? 'First add your Prominent account number. Your order is kept.' : 'First add your letterhead for the purchase order. Your order is kept.'); return true; }
-        const total = itemsTotal(cart.items), over = total > cents(account().left - promised());
+        const total = totalOf(cart), over = total > cents(account().left - promised());
         const n = { no: nextPo(), mine: true, business: USER.business, site: cart.site, siteName: siteOf(cart.site).name, store: st.id, storeName: st.name, method: cart.method, date: cart.date,
-          items: cart.items.map(it => ({ ...it, price: itemPrice(it) })), total, over, placed: todayIso(), account: acctNo(), letterPic: letterPic(), letter: letterInfo(), times: {}, msgs: [], cards: {}, packed: {}, sentMs: Date.now() };
+          items: cart.items, lines: L(cart), company: company(), vatNo: vatNo(), total, over, placed: todayIso(), account: acctNo(), letterPic: letterPic(), letter: letterInfo(), times: {}, msgs: [], cards: {}, packed: {}, sentMs: Date.now() };
         setStatus(n, 'Sent'); ORDERS.push(n); delete carts[cart.site];
-        notify(STORE_ROLES, n, `New order ${n.no}`, `${n.business}: ${n.items.map(itemText).join(', ')}`);
-        stack = [{ name: 'home', p: {} }, { name: 'sent', p: { id: n.no } }]; return top(`${n.no} sent, and saved under Purchase orders.`);
+        notify(STORE_ROLES, n, `New order ${poName(n)}`, `${n.business}: ${n.items.map(itemText).join(', ')}`);
+        stack = [{ name: 'home', p: {} }, { name: 'sent', p: { id: n.no } }]; return top(`${poName(n)} sent, and saved under Purchase orders.`);
       }
       case 'askCancel': p.ask = true; return top();
       case 'keepOrder': p.ask = false; return show();
       case 'cancelOrder':
         p.ask = false; if (!canCancel(o)) return show('The store has already started. Please send them a message.');
         setStatus(o, 'Cancelled'); o.problem = null; o.ask = null; STORE_ROLES.forEach(r => readNotes(r, o.no)); notify(STORE_ROLES, o, `${o.no} is cancelled`, `${o.business} cancelled the order. Don't tint it.`); return top('Order cancelled. The store is told.');
-      case 'again': { const cart = cartFor(o.site); o.items.forEach(it => { const same = cart.items.find(i => matchKey(i) === matchKey(it)); if (same) same.qty = Math.min(99, same.qty + it.qty); else { const { price, ...rest } = it; cart.items.push({ ...rest, sure: false }); } }); go('cart', { id: o.site }); return true; }
+      case 'again': { const cart = cartFor(o.site); o.items.forEach(it => { const same = cart.items.find(i => itemKey(i) === itemKey(it)); if (same) same.qty = Math.min(99, same.qty + it.qty); else cart.items.push({ ...it, sure: false }); }); go('cart', { id: o.site }); return true; }
       case 'willWait': o.problem.waiting = true; say(o, 'I will wait.'); notify(STORE_ROLES, o, `${o.business} will wait`, `${o.no}: ${o.problem.reason}`); o.problem = null; return top('The store is told you will wait.');
       case 'quick': msgDraft[role + o.no] = v; render(); $('msgText').focus(); return true;
       case 'sendMsg': {
@@ -1562,14 +1597,15 @@
       case 'readyBy': p.ready = v; return show();
       case 'okPrice':
         if (!o.ask) return show();
-        o.items.forEach((it, i) => { it.price = o.ask.prices[i]; }); o.total = itemsTotal(o.items); o.priced = { by: o.ask.by, at: o.ask.at }; o.agreed = { by: whoAmI(), at: clock() }; o.ask = null; o.over = account().left - promised() < 0;
+        o.lines = askedLines(o); o.total = totalOf(o); o.priced = { by: o.ask.by, at: o.ask.at }; o.agreed = { by: whoAmI(), at: clock() }; o.ask = null; o.over = account().left - promised() < 0;
         notify(STORE_ROLES, o, `${o.business} accepted the price`, `${o.no}: ${rand(o.total)}. You can start.`); return top('Price accepted. Your purchase order is updated.');
       case 'reprice': if (!o.ask) return show(); o.ask = null; o.status = 'Sent'; delete o.times.Accepted; p.prices = null; return top();
       case 'fakeInv': {
-        const lines = leftToBill(o).map(([it, qty]) => it.colour ? { colour: it.colour, size: it.size, qty, price: it.price } : { item: itemName(it), qty, price: it.price });
-        if (v === 'high') lines[0].price = cents(lines[0].price * 1.05);
+        const room = Object.fromEntries(leftToBill(o).map(([e, n]) => [e.key, n])), book = priceBook();
+        const lines = o.lines.map(l => { const k = lineKey(l), qty = Math.min(l.qty, room[k] || 0); room[k] -= qty; return { ...l, qty, ctext: l.ctext.toUpperCase().slice(0, l.colour ? 8 : 5), retail: (book[k] || {}).retail }; }).filter(l => l.qty);
+        if (v === 'high') { const l = lines.find(x => /colour charge/i.test(x.name)) || lines[0], was = l.price; lines.forEach(x => { if (lineKey(x) === lineKey(l)) x.price = round2(was * 1.337); }); }
         const d = todayIso(), y = +d.slice(0, 4), m = +d.slice(5, 7), end = new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10);   // end of next month
-        const i = { no: 'INV ' + (104501 + INVOICES.filter(x => x.fake).length), fake: true, store: o.storeName, site: o.site, date: d, due: end, amount: cents(lines.reduce((t, l) => t + l.qty * l.price, 0)), lines, poRef: v === 'noref' ? '' : o.no };
+        const i = { no: 'IN' + (90104501 + INVOICES.filter(x => x.fake).length), fake: true, store: o.storeName, site: o.site, date: d, due: end, amount: withVat(netOf(lines)), lines, poRef: v === 'noref' ? '' : poName(o) };
         receiveInvoice(i); return top();
       }
       case 'linkInv': case 'askInv': case 'okInv': {
@@ -1584,10 +1620,13 @@
         if (v !== 'yes') { p.clear = v === 'ask'; return show(); }
         noSave = true; store.del('pp_saved'); location.reload(); return true;
       case 'accept': {
-        const prices = p.prices.map(readMoney), blank = prices.findIndex(x => !x);
-        if (blank >= 0) { const f = $('price' + blank); f.scrollIntoView({ block: 'center' }); f.focus(); toast(`Type the price of ${itemName(o.items[blank])} first, like 1450 or 1450,50.`); return true; }
-        if (prices.some((x, i) => x !== o.items[i].price)) {
-          setStatus(o, 'Accepted'); o.readyBy = p.ready; o.ask = { prices, by: whoAmI(), at: clock() }; STORE_ROLES.forEach(r => readNotes(r, o.no));
+        const rows = rowsOf(o), prices = p.prices.map(readMoney), codes = p.codes.map(x => String(x).toUpperCase().replace(/[^A-Z0-9]/g, '')), noCode = codes.findIndex(x => !/^[A-Z]{2,4}\d{4,8}$/.test(x)), blank = prices.findIndex(x => !x);
+        if (noCode >= 0) { const f = $('code' + noCode); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); } toast(`Type the item number of ${rows[noCode].line.name} first, like FZA000123.`); return true; }
+        const twice = codes.findIndex((x, i) => !rows[i].line.code && codes.indexOf(x) !== i || !rows[i].line.code && codes.lastIndexOf(x) !== i);
+        if (twice >= 0) { toast(`${codes[twice]} is already used for another item on this order. Please check it.`); return true; }
+        if (blank >= 0) { const f = $('price' + blank); f.scrollIntoView({ block: 'center' }); f.focus(); toast(`Type the price of ${rows[blank].line.name} first, like 1150 or 1150,50.`); return true; }
+        if (prices.some((x, i) => x !== rows[i].price)) {
+          setStatus(o, 'Accepted'); o.readyBy = p.ready; o.ask = { prices, codes, by: whoAmI(), at: clock() }; STORE_ROLES.forEach(r => readNotes(r, o.no));
           tell(`Please accept the price for ${o.no}`, `New total: ${rand(askTotal(o))}. The store starts after you accept.`); return top('The painter must accept the price first.');
         }
         o.priced = { by: whoAmI(), at: clock() };
@@ -1624,11 +1663,17 @@
   // Either a picture of the real letterhead, or one built from the typed details. Kept on this device.
   const letterPic = () => store.get('pp_letterhead') || PRIV.letterhead || '';
   const letterInfo = () => { try { return JSON.parse(store.get('pp_letter')) || {}; } catch (e) { return {}; } };
+  const company = () => letterInfo().company || PRIV.company || USER.business;   // the name on the Prominent account
+  const vatNo = () => letterInfo().vat || PRIV.vat || '';
   const letterOk = () => !!letterPic() || !!(letterInfo().address && letterInfo().phone);
-  const nextPo = () => 'PO-' + (1041 + myOrders().length);
+  // PR001, PR002 ... in order, with the contractor's own initials. The site name is always shown behind it.
+  const nextPo = () => { const at = new RegExp(`^${USER.initials}(\\d+)$`); return USER.initials + String(1 + Math.max(0, ...myOrders().map(o => +(o.no.match(at) || [0, 0])[1]))).padStart(3, '0'); };
+  const poName = o => `${o.no} - ${o.siteName}`;
+  const REF_RULE = 'Invoicing: this number must be the reference (Your Ref) on the tax invoice.';
+  const refBox = o => `<div class="refbox"><span>Purchase order number</span><b>${esc(poName(o))}</b><small>${REF_RULE}</small></div>`;
   function letterHtml(pic, l) {
     if (pic) return `<img class="po-letter" src="${esc(pic)}" alt="${esc(USER.business)} letterhead">`;
-    return `<div class="po-head">${USER.logo ? `<img src="${esc(USER.logo)}" alt="">` : ''}<div><b>${esc(USER.business)}</b>${[l.address, [l.phone, l.email].filter(Boolean).join(' · '), [l.reg && 'Reg no: ' + l.reg, l.vat && 'VAT no: ' + l.vat].filter(Boolean).join(' · ')].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('') || '<span>Letterhead details not added yet</span>'}</div></div>`;
+    return `<div class="po-head">${USER.logo ? `<img src="${esc(USER.logo)}" alt="">` : ''}<div><b>${esc(l.company || PRIV.company || USER.business)}</b>${[l.address, [l.phone, l.email].filter(Boolean).join(' · '), [l.reg && 'Reg no: ' + l.reg, l.vat && 'VAT no: ' + l.vat].filter(Boolean).join(' · ')].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('') || '<span>Letterhead details not added yet</span>'}</div></div>`;
   }
   const poConfirmed = o => [o.priced && `Prices confirmed by ${o.priced.by} at ${o.priced.at}`, o.agreed && `New price accepted by ${o.agreed.by} at ${o.agreed.at}`].filter(Boolean);
 
@@ -1656,43 +1701,44 @@
     return { w: cv.width, h: cv.height, bin: atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]) };
   }
   async function poPdf(o) {
-    const L = 40, R = 555, pages = []; let ops, y;
+    const X = 40, R = 555, pages = []; let ops, y;
     const f = n => (Math.round(n * 100) / 100).toString();
     const text = (s, x, yy, size = 10, bold = false, al = 'l', col = '0 0 0') => { const w = textWidth(s, size, bold), px = al === 'r' ? x - w : al === 'c' ? x - w / 2 : x; ops.push(`BT ${col} rg /F${bold ? 2 : 1} ${size} Tf ${f(px)} ${f(842 - yy)} Td (${pdfCodes(s).map(n => (n === 40 || n === 41 || n === 92 ? '\\' : '') + String.fromCharCode(n)).join('')}) Tj ET`); };
     const line = (x1, y1, x2, y2, w = 0.7) => ops.push(`${w} w 0 0 0 RG ${f(x1)} ${f(842 - y1)} m ${f(x2)} ${f(842 - y2)} l S`);
     const page = () => { ops = []; pages.push(ops); y = 40; };
     page();
     const src = o.letterPic || (o.mine && USER.logo) || '', pic = src ? await jpegOf(src) : null;
-    if (o.letterPic) { const k = Math.min((R - L) / pic.w, 190 / pic.h), w = pic.w * k, h = pic.h * k; ops.push(`q ${f(w)} 0 0 ${f(h)} ${f(L + (R - L - w) / 2)} ${f(842 - y - h)} cm /Im1 Do Q`); y += h + 8; }
+    if (o.letterPic) { const k = Math.min((R - X) / pic.w, 135 / pic.h), w = pic.w * k, h = pic.h * k; ops.push(`q ${f(w)} 0 0 ${f(h)} ${f(X + (R - X - w) / 2)} ${f(842 - y - h)} cm /Im1 Do Q`); y += h + 8; }
     else {
-      const l = o.letter || {}; let x = L, h = 0;
-      if (pic) { const k = Math.min(110 / pic.w, 60 / pic.h); h = pic.h * k; ops.push(`q ${f(pic.w * k)} 0 0 ${f(h)} ${L} ${f(842 - y - h)} cm /Im1 Do Q`); x = L + pic.w * k + 14; }
-      let ly = y + 14; text(o.business, x, ly, 15, true);
+      const l = o.letter || {}; let x = X, h = 0;
+      if (pic) { const k = Math.min(110 / pic.w, 60 / pic.h); h = pic.h * k; ops.push(`q ${f(pic.w * k)} 0 0 ${f(h)} ${X} ${f(842 - y - h)} cm /Im1 Do Q`); x = X + pic.w * k + 14; }
+      let ly = y + 14; text(o.company || o.business, x, ly, 15, true);
       [l.address, [l.phone, l.email].filter(Boolean).join(' · '), [l.reg && 'Reg no: ' + l.reg, l.vat && 'VAT no: ' + l.vat].filter(Boolean).join(' · '), !o.mine && 'Demo contractor'].filter(Boolean).forEach(s => wrapText(s, 9, false, R - x).forEach(q => { ly += 13; text(q, x, ly, 9); }));
-      y = Math.max(y + h, ly) + 10; line(L, y, R, y, 1.4);
+      y = Math.max(y + h, ly) + 10; line(X, y, R, y, 1.4);
     }
     y += 26; text('PURCHASE ORDER', 297.5, y, 17, true, 'c'); y += 16;
-    const info = [[['Order number', o.no], ['Order date', nice(o.placed)]], [['To', `Prominent Paints, ${o.storeName}`], ['Our account number', o.account || '']], [['Site reference', o.siteName], [o.method === 'collect' ? 'We collect on' : 'Deliver to site on', nice(o.date)]]], mid = 297.5, top = y;
-    info.forEach((cells, n) => { const w = cells.map(c => wrapText(c[1], 11, true, mid - L - 16)), h = 22 + Math.max(...w.map(q => q.length)) * 14; if (n) line(L, y, R, y); cells.forEach((c, k) => { const x = (k ? mid : L) + 8; text(c[0], x, y + 13, 8.5, false, 'l', '.35 .35 .35'); w[k].forEach((q, m) => text(q, x, y + 27 + m * 14, 11, true)); }); y += h; });
-    [[L, top, R, top], [L, y, R, y], [L, top, L, y], [R, top, R, y], [mid, top, mid, y]].forEach(q => line(...q));
+    const big = wrapText(poName(o), 23, true, R - X - 24), bh = 42 + big.length * 27; ops.push(`2.2 w 0 0 0 RG ${X} ${f(842 - y - bh)} ${R - X} ${bh} re S`); text('Purchase order number', 297.5, y + 16, 9, false, 'c'); big.forEach((q, n) => text(q, 297.5, y + 40 + n * 27, 23, true, 'c')); text(REF_RULE, 297.5, y + bh - 8, 10, true, 'c'); y += bh + 12;
+    const info = [[['Order date', nice(o.placed)], [o.method === 'collect' ? 'We collect on' : 'Deliver to site on', nice(o.date)]], ...(o.company ? [[['From', o.company], ['Our VAT number', o.vatNo || 'Not added']]] : []), [['To', `Prominent Paints, ${o.storeName}`], ['Our account number', o.account || '']]], mid = 297.5, top = y;
+    info.forEach((cells, n) => { const w = cells.map(c => wrapText(c[1], 11, true, mid - X - 16)), h = 22 + Math.max(...w.map(q => q.length)) * 14; if (n) line(X, y, R, y); cells.forEach((c, k) => { const x = (k ? mid : X) + 8; text(c[0], x, y + 13, 8.5, false, 'l', '.35 .35 .35'); w[k].forEach((q, m) => text(q, x, y + 27 + m * 14, 11, true)); }); y += h; });
+    [[X, top, R, top], [X, y, R, y], [X, top, X, y], [R, top, R, y], [mid, top, mid, y]].forEach(q => line(...q));
     y += 16;
-    const head = () => { ops.push(`.87 .88 .9 rg ${L} ${f(842 - y - 20)} ${R - L} 20 re f`); [['Description', L + 6, 'l'], ['Qty', 372, 'r'], ['Price', 460, 'r'], ['Total', R - 6, 'r']].forEach(c => text(c[0], c[1], y + 14, 9, true, c[2])); y += 20; };
+    const head = () => { ops.push(`.87 .88 .9 rg ${X} ${f(842 - y - 20)} ${R - X} 20 re f`); [['Item no', X + 6, 'l'], ['Description', X + 72, 'l'], ['Colour', X + 268, 'l'], ['Qty', 385, 'r'], ['Net price', 465, 'r'], ['Total', R - 6, 'r']].forEach(c => text(c[0], c[1], y + 14, 9, true, c[2])); y += 20; };
     head();
-    const room = h => { if (y + h > 790) { page(); text(`${o.no}, continued`, L, y + 6, 9); y += 16; return true; } };
-    o.items.forEach(it => {
-      const c = it.colour && colourOf(it.colour), rows = c ? [...wrapText(`${c.product} ${it.size} L`, 10, false, 280).map(q => [q, 0]), ...wrapText(c.name, 10, true, 280).map(q => [q, 1]), [`${c.base} base`, 0]] : wrapText(itemName(it), 10, false, 280).map(q => [q, 0]), h = rows.length * 13 + 10;
+    const room = h => { if (y + h > 790) { page(); text(`${poName(o)}, continued`, X, y + 6, 9); y += 16; return true; } };
+    L(o).forEach(l => {
+      const cells = [[l.code || 'To come', X + 6, 62, false], [l.name, X + 72, 190, false], [l.ctext === 'PC' ? '' : l.ctext, X + 268, 62, true]].map(([s, x, w, b]) => [wrapText(s, 9, b, w), x, b]), h = Math.max(...cells.map(c => c[0].length)) * 12 + 10;
       if (room(h)) head();
-      rows.forEach(([q, b], n) => text(q, L + 6, y + 15 + n * 13, 10, !!b)); text(String(it.qty), 372, y + 15, 10, false, 'r');
-      if (it.price === null) text('To be confirmed by the store', R - 6, y + 15, 9, true, 'r', '.64 .04 .09'); else { text(num(it.price), 460, y + 15, 10, false, 'r'); text(num(it.qty * it.price), R - 6, y + 15, 10, false, 'r'); }
-      y += h; line(L, y, R, y, 0.3);
+      cells.forEach(([rows, x, b]) => rows.forEach((q, n) => text(q, x, y + 15 + n * 12, 9, b))); text(String(l.qty), 385, y + 15, 9, false, 'r');
+      if (l.price === null) text('To be confirmed by the store', R - 6, y + 15, 9, true, 'r', '.64 .04 .09'); else { text(num(l.price), 465, y + 15, 9, false, 'r'); text(num(round2(l.qty * l.price)), R - 6, y + 15, 9, false, 'r'); }
+      y += h; line(X, y, R, y, 0.3);
     });
-    room(190); y += 20;
-    [['Subtotal', o.total / 1.15], ['VAT (15%)', o.total - o.total / 1.15]].forEach(([n, v]) => { text(n, 370, y, 10); text(rand(v), R - 6, y, 10, false, 'r'); y += 16; });
-    line(370, y - 9, R, y - 9, 1.4); y += 8; text(noPrice(o.items) ? 'Total so far' : 'Total', 370, y, 13, true); text(rand(o.total), R - 6, y, 13, true, 'r');
-    if (noPrice(o.items)) { y += 15; text(toCome(o.items), R - 6, y, 9, true, 'r', '.64 .04 .09'); }
-    y += 34; line(L, y, R, y); y += 4;
-    [`Ordered by ${o.times.Sent.by} for ${o.business}`, `${nice(o.placed)} at ${o.times.Sent.at}, in the PocketPainter app`, ...poConfirmed(o)].forEach(s => { y += 14; text(s, L, y, 10); });
-    y += 10; wrapText(`Please show ${o.no} and the site reference on your tax invoice and delivery note. The invoice must have the same prices as this order. Prices include VAT. Demo prices.`, 8.5, false, R - L).forEach(s => { y += 12; text(s, L, y, 8.5, false, 'l', '.35 .35 .35'); });
+    room(170); y += 20;
+    [['Subtotal', netOf(L(o))], ['VAT (15%)', totalOf(o) - netOf(L(o))]].forEach(([n, v]) => { text(n, 370, y, 10); text(rand(v), R - 6, y, 10, false, 'r'); y += 16; });
+    line(370, y - 9, R, y - 9, 1.4); y += 8; text(noPrice(o) ? 'Total so far' : 'Total', 370, y, 13, true); text(rand(o.total), R - 6, y, 13, true, 'r');
+    if (noPrice(o)) { y += 15; text(toCome(o), R - 6, y, 9, true, 'r', '.64 .04 .09'); }
+    y += 34; line(X, y, R, y); y += 4;
+    [`Ordered by ${o.times.Sent.by} for ${o.company || o.business}`, `${nice(o.placed)} at ${o.times.Sent.at}, in the PocketPainter app`, ...poConfirmed(o)].forEach(s => { y += 14; text(s, X, y, 10); });
+    y += 10; wrapText(`Your tax invoice must show ${poName(o)} as Your Ref, and our VAT number. The invoice must have the same item numbers and prices as this order. Line prices exclude VAT. Demo order.`, 8.5, false, R - X).forEach(s => { y += 12; text(s, X, y, 8.5, false, 'l', '.35 .35 .35'); });
     pages.forEach((p, n) => { ops = p; if (o.status === 'Cancelled') text('CANCELLED', 297.5, 770, 64, true, 'c', '.95 .75 .77'); if (pages.length > 1) text(`Page ${n + 1} of ${pages.length}`, R, 818, 8.5, false, 'r'); });
     if (o.status === 'Cancelled') pages.forEach(p => p.unshift(p.splice(p.findIndex(q => q.includes('(CANCELLED)')), 1)[0]));   // behind the text
     // put the file together
@@ -1706,7 +1752,7 @@
     return new Blob([Uint8Array.from(out, ch => ch.charCodeAt(0))], { type: 'application/pdf' });
   }
   async function savePo(o) {
-    const filename = `${o.no} ${o.siteName}.pdf`.replace(/[\\/:*?"<>|]/g, '-');
+    const filename = `${poName(o)}.pdf`.replace(/[\\/:*?"<>|]/g, '-');
     try {
       const data = await poPdf(o);
       if (window.claude && window.claude.use) {   // inside the private preview
@@ -1722,23 +1768,23 @@
 
   // Works for a sent order and for one that is still being checked (preview)
   screens.po = (p) => {
-    const cart = p.site && carts[p.site], o = p.no ? orderOf(p.no) : { no: nextPo(), mine: true, business: USER.business, siteName: siteOf(cart.site).name, storeName: STORES.find(s => s.id === cart.store).name, method: cart.method, date: cart.date, items: cart.items, total: itemsTotal(cart.items), times: {}, account: acctNo(), letterPic: letterPic(), letter: letterInfo(), placed: todayIso() };
+    const cart = p.site && carts[p.site], o = p.no ? orderOf(p.no) : { no: nextPo(), mine: true, business: USER.business, siteName: siteOf(cart.site).name, storeName: STORES.find(s => s.id === cart.store).name, method: cart.method, date: cart.date, items: cart.items, total: totalOf(cart), times: {}, company: company(), vatNo: vatNo(), account: acctNo(), letterPic: letterPic(), letter: letterInfo(), placed: todayIso() };
     return { nav: null, html: `
-      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Purchase order<small>${esc(o.no)}${p.no ? '' : ' · not sent yet'}</small></h1></header>
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Purchase order<small>${esc(poName(o))}${p.no ? '' : ' · not sent yet'}</small></h1></header>
       <div class="content" style="padding-bottom:40px"><div class="paper po">
         ${o.mine ? letterHtml(o.letterPic, o.letter) : `<div class="po-head"><div><b>${esc(o.business)}</b><span>Demo contractor</span></div></div>`}
         <div class="po-title">PURCHASE ORDER</div>
+        ${refBox(o)}
         <div class="p-info">
-          <div><span>Order number</span><b>${esc(o.no)}</b></div><div><span>Order date</span><b>${nice(o.placed)}</b></div>
+          <div><span>Order date</span><b>${nice(o.placed)}</b></div><div><span>${o.method === 'collect' ? 'We collect on' : 'Deliver to site on'}</span><b>${nice(o.date)}</b></div>
+          ${o.company ? `<div><span>From</span><b>${esc(o.company)}</b></div><div><span>Our VAT number</span><b>${esc(o.vatNo || 'Not added')}</b></div>` : ''}
           <div><span>To</span><b>Prominent Paints</b><br>${esc(o.storeName)}</div><div><span>Our account number</span><b>${esc(o.account || 'Not added yet')}</b></div>
-          <div><span>Site reference</span><b>${esc(o.siteName)}</b></div><div><span>${o.method === 'collect' ? 'We collect on' : 'Deliver to site on'}</span><b>${nice(o.date)}</b></div>
         </div>
-        <table><thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${o.items.map(it => { const c = it.colour && colourOf(it.colour);
-          return `<tr><td>${c ? `${esc(c.product)} ${it.size} L<br><b>${esc(c.name)}</b><br>${esc(c.base)} base` : esc(itemName(it))}</td><td>${it.qty}</td>${itemPrice(it) === null ? '<td class="tbc" colspan="2">To be confirmed by the store</td>' : `<td>${num(itemPrice(it))}</td><td>${num(it.qty * itemPrice(it))}</td>`}</tr>`; }).join('')}</tbody></table>
-        <div class="p-tot"><div><span>Subtotal</span><span>${rand(o.total / 1.15)}</span></div><div><span>VAT (15%)</span><span>${rand(o.total - o.total / 1.15)}</span></div><div class="big"><span>Total${noPrice(o.items) ? ' so far' : ''}</span><span>${rand(o.total)}</span></div></div>
-        ${noPrice(o.items) ? `<p style="margin:8px 0 0;text-align:right;color:#A30B18"><b>${toCome(o.items)}</b></p>` : ''}
-        <div class="po-sign">${p.no ? `Ordered by <b>${esc(o.times.Sent.by)}</b> for ${esc(o.business)}<br>${nice(o.placed)} at ${o.times.Sent.at}, in the PocketPainter app` : 'Your name, the date and the time are added when you send it.'}${poConfirmed(o).map(x => '<br>' + esc(x)).join('')}</div>
-        <div class="p-foot">Please show ${esc(o.no)} and the site reference on your tax invoice and delivery note. The invoice must have the same prices as this order. Prices include VAT. Demo prices.</div>
+        <table><thead><tr><th>Item</th><th>Qty</th><th>Net price</th><th>Total</th></tr></thead><tbody>${L(o).map(l => `<tr><td><span class="code">${esc(l.code || 'Item number to come')}</span>${esc(l.name)}${l.ctext && l.ctext !== 'PC' ? `<br><b>${esc(l.ctext)}</b>` : ''}</td><td>${l.qty}</td>${l.price === null ? '<td class="tbc" colspan="2">To be confirmed by the store</td>' : `<td>${num(l.price)}</td><td>${num(round2(l.qty * l.price))}</td>`}</tr>`).join('')}</tbody></table>
+        <div class="p-tot"><div><span>Subtotal</span><span>${rand(netOf(L(o)))}</span></div><div><span>VAT (15%)</span><span>${rand(totalOf(o) - netOf(L(o)))}</span></div><div class="big"><span>Total${noPrice(o) ? ' so far' : ''}</span><span>${rand(totalOf(o))}</span></div></div>
+        ${noPrice(o) ? `<p style="margin:8px 0 0;text-align:right;color:#A30B18"><b>${toCome(o)}</b></p>` : ''}
+        <div class="po-sign">${p.no ? `Ordered by <b>${esc(o.times.Sent.by)}</b> for ${esc(o.company || o.business)}<br>${nice(o.placed)} at ${o.times.Sent.at}, in the PocketPainter app` : 'Your name, the date and the time are added when you send it.'}${poConfirmed(o).map(x => '<br>' + esc(x)).join('')}</div>
+        <div class="p-foot">Your tax invoice must show ${esc(poName(o))} as Your Ref, and our VAT number. The invoice must have the same item numbers and prices as this order. Line prices exclude VAT. Demo order.</div>
         ${o.status === 'Cancelled' ? '<div class="p-stamp" style="color:rgba(196,13,28,.22);font-size:44px">CANCELLED</div>' : ''}
       </div>
       ${p.no ? `<div style="margin-top:12px"><button class="btn btn-light" data-act="poPdf" data-id="${o.no}">Save as PDF</button></div>${o.mine && role === 'painter' ? invLinksHtml(o) : ''}` : ''}</div>` };
@@ -1750,7 +1796,7 @@
     const letters = [], ref = s => { if (!s) return -1; const n = letters.indexOf(s); return n >= 0 ? n : letters.push(s) - 1; };
     const orders = myOrders().map(o => ({ ...o, letterPic: ref(o.letterPic) }));
     const colours = COLOURS.filter(c => c.id.startsWith('snap')).map(c => ({ ...c, photo: /^blob:/.test(c.photo || '') ? '' : c.photo, orders: c.orders.slice(0, 1) }));
-    const text = JSON.stringify({ v: 1, letters, orders, invoices: INVOICES.filter(i => !STARTING.includes(i)), colours });
+    const text = JSON.stringify({ v: 2, letters, orders, invoices: INVOICES.filter(i => !STARTING.includes(i)), colours });
     if (text === savedText) return;
     savedText = text; store.mem.pp_saved = text;
     try { localStorage.setItem('pp_saved', text); } catch (e) { console.warn('Not saved', e); if (!fullTold && myOrders().length) { fullTold = true; toast('This phone could not save your orders. They stay only until you close the app.'); } }
@@ -1758,10 +1804,17 @@
   const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); };
   addEventListener('pagehide', saveNow);
   const STARTING = [...INVOICES];
+  // Orders saved by v0.11 had one price per tin with VAT and no item numbers
+  function fromV1(d) {
+    const net = n => n === null || n === undefined ? null : round2(n / (1 + VAT));
+    d.orders.forEach(o => { o.lines = o.items.flatMap(it => linesOf([it]).filter(l => !/^Colour charge/.test(l.name)).map(l => ({ ...l, price: net(it.price) }))); o.items.forEach(it => { delete it.price; }); if (o.ask) { o.ask = null; o.status = 'Sent'; delete o.times.Accepted; } });
+    d.invoices.forEach(i => { i.lines = i.lines.map(l => { const c = l.colour && colourOf(l.colour), name = c ? `${c.product} ${c.base} base ${l.size} L` : l.item, x = EXTRAS.find(e => thing(e.name) === thing(name)); return { code: c ? tintCode(c.product, c.base, l.size) : x ? x.code : '', name, ctext: c ? c.name.toUpperCase() : 'PC', colour: l.colour, size: l.size, qty: l.qty, price: net(l.price) }; }); });
+  }
   (function loadSaved() {
     try {
-      const d = JSON.parse(store.get('pp_saved') || 'null'); if (!d || d.v !== 1) return;
+      const d = JSON.parse(store.get('pp_saved') || 'null'); if (!d || ![1, 2].includes(d.v)) return;
       COLOURS.push(...d.colours);
+      if (d.v === 1) fromV1(d);
       d.orders.forEach(o => { o.letterPic = d.letters[o.letterPic] || ''; ORDERS.push(o); if (o.times.Ready) o.items.forEach(it => { if (it.colour) colourOf(it.colour).orders.push([o.placed, it.size, it.qty]); }); });
       INVOICES.unshift(...d.invoices);
       [...d.invoices].reverse().forEach(i => { const o = i.po && orderOf(i.po); if (!i.askLink && !(o && o.times.Ready)) addToHistory(i); });
@@ -1889,7 +1942,7 @@
       // Bank proofs go to this address, so a different ending needs a second tap
       if (!/@prominentpaints\.co\.za$/i.test(m) && $('finMail').dataset.sure !== m) { $('finMail').dataset.sure = m; return toast('This address does not end in @prominentpaints.co.za. If it is right, tap Save again.'); }
       store.set('pp_prominent_account', v); store.set('pp_finance_email', m);
-      const li = [...document.querySelectorAll('[data-letter]')]; if (li.length) store.set('pp_letter', JSON.stringify(Object.fromEntries(li.map(i => [i.dataset.letter, i.value.trim()]))));
+      const li = [...document.querySelectorAll('[data-letter]')]; if (li.length) store.set('pp_letter', JSON.stringify({ ...letterInfo(), ...Object.fromEntries(li.map(i => [i.dataset.letter, i.value.trim()])) }));
       if (!acctNo()) return toast('This phone could not save the number.');
       back(); return toast(letterOk() ? 'Saved.' : 'Saved. Your letterhead still needs an address and phone number.');
     }
@@ -1948,6 +2001,7 @@
       if (tc.checked) { tc.checked = false; const at = t.selectionStart; render(); const n = document.querySelector(`[data-tint="${t.dataset.tint}"]`); n.focus(); try { n.setSelectionRange(at, at); } catch (err) {} }
     }
     if (t.id === 'msgText') msgDraft[role + t.dataset.no] = t.value;
+    if (t.dataset.code) stack[stack.length - 1].p.codes[+t.dataset.code] = t.value;
     if (t.dataset.price) stack[stack.length - 1].p.prices[+t.dataset.price] = t.value;
     if (t.id === 'customName') stack[stack.length - 1].p.custom = t.value;
     if (t.id === 'probNote') stack[stack.length - 1].p.note = t.value;
