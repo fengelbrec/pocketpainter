@@ -120,6 +120,20 @@
   .wallet-actions button { flex: 1; border: 0; border-radius: 12px; padding: 11px; min-height: 44px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,0.18); color: #fff; }
   .wallet-actions button.solid { background: #fff; color: var(--blue); }
 
+  .credit { width: 100%; margin-top: 12px; background: var(--card); border: 0; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 8px; text-align: left; }
+  .credit:active { transform: scale(0.98); }
+  .credit .main { flex: 1; }
+  .credit .k { display: block; font-size: 12px; color: var(--grey); }
+  .credit .v { display: block; font-size: 20px; font-weight: 700; white-space: nowrap; }
+  .credit .see { font-size: 13px; font-weight: 600; color: var(--blue); }
+  .credit .v.bad, .row .s.bad { color: #C40D1C; }
+  .row .s.bad { font-weight: 600; }
+  .row .r.paid { color: var(--green); }
+  .owe { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; }
+  .owe span:last-child { text-align: right; }
+  .owe b { display: block; font-size: 16px; white-space: nowrap; }
+  .warnbox { background: var(--red-soft); color: #A30B18; border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 600; margin-top: 12px; }
+
   .stats { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
   .stat { background: var(--card); border-radius: 16px; padding: 14px 16px; }
   .stat .k { font-size: 12px; color: var(--grey); }
@@ -409,10 +423,15 @@
       orders: [['2025-11-04', 20, 14]] },
   ];
 
-  const INVOICES = [
-    { no: 'INV 104392', store: 'Prominent Pretoria East', date: '18 Dec', amount: 6240.00 },
-    { no: 'INV 104211', store: 'Alrode Decorating Centre', date: '11 Dec', amount: 4875.50 },
-    { no: 'INV 103980', store: 'Prominent Centurion',      date: '4 Dec',  amount: 4384.50 },
+  // Made-up account. The real one comes from Prominent once the daily feed and secure logins exist.
+  const ACCOUNT = { limit: 60000, asOf: '2026-12-22', asOfTime: '18:00', lastPayment: { date: '2026-11-30', amount: 18250 } };
+  const INVOICES = [   // unpaid invoices, newest first
+    { no: 'INV 104392', store: 'Prominent Pretoria East',  site: 'menlyn',    date: '2026-12-18', due: '2027-01-31', amount: 6240.00 },
+    { no: 'INV 104211', store: 'Alrode Decorating Centre', site: 'newmarket', date: '2026-12-11', due: '2027-01-31', amount: 4875.50 },
+    { no: 'INV 103980', store: 'Prominent Centurion',      site: 'village',   date: '2026-12-04', due: '2027-01-31', amount: 4384.50 },
+    { no: 'INV 103655', store: 'Prominent Centurion',      site: 'village',   date: '2026-11-26', due: '2026-12-31', amount: 9180.00 },
+    { no: 'INV 103402', store: 'Prominent Pretoria East',  site: 'menlyn',    date: '2026-11-19', due: '2026-12-31', amount: 6315.50 },
+    { no: 'INV 103118', store: 'Alrode Decorating Centre', site: 'newmarket', date: '2026-11-12', due: '2026-12-31', amount: 8420.00 },
   ];
 
   const ORDERS = [];   // orders placed in this demo
@@ -424,6 +443,8 @@
   const randWhole = n => 'R\u00A0' + Math.round(n).toLocaleString('en-ZA');
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const nice = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
+  const niceShort = iso => { const [, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]}`; };
+  const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
   const todayIso = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
   const fmtAmt = n => (Math.round(n * 100) / 100).toFixed(2);
   const store = {
@@ -440,6 +461,16 @@
   const colourOf = id => COLOURS.find(c => c.id === id);
   const tierFor = spend => [...TIERS].reverse().find(t => spend >= t.from);
   const nextTier = spend => TIERS.find(t => t.from > spend);
+  function account() {
+    const owe = INVOICES.reduce((t, i) => t + i.amount, 0);
+    const left = ACCOUNT.limit - owe;
+    const groups = [...new Set(INVOICES.map(i => i.due))].sort().map(due => {
+      const list = INVOICES.filter(i => i.due === due);
+      return { due, list, total: list.reduce((t, i) => t + i.amount, 0), days: daysBetween(ACCOUNT.asOf, due) };
+    });
+    return { owe, left, groups, overdue: groups.filter(g => g.days < 0).reduce((t, g) => t + g.total, 0), low: left < ACCOUNT.limit * 0.1 };
+  }
+  const dueWords = d => d < -1 ? `${-d} days late` : d === -1 ? '1 day late' : d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : `In ${d} days`;
   const litres = c => c.orders.reduce((a, o) => a + o[1] * o[2], 0);
   const lastOrder = c => c.orders[c.orders.length - 1];
 
@@ -492,6 +523,7 @@
     const part = h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
     const tier = tierFor(APP_SPEND_MONTH), next = nextTier(APP_SPEND_MONTH);
     const pct = next ? Math.min(100, (APP_SPEND_MONTH - tier.from) / (next.from - tier.from) * 100) : 100;
+    const acc = account();
     const open = ORDERS.filter(o => o.status !== 'Collected');
     return { nav: 'home', html: `
       <header class="topbar"><div class="logo">${logoHtml(34)}</div>${USER.logo ? `<button class="bizlogo" data-act="soon" data-what="Your profile" aria-label="My profile"><img src="${USER.logo}" alt="${esc(USER.business)} logo"></button>` : `<button class="avatar" data-act="soon" data-what="Your profile" aria-label="My profile">${USER.initials}</button>`}</header>
@@ -511,6 +543,11 @@
           </div>
         </div>
 
+        <button class="credit" data-go="statement">
+          <span class="main"><span class="k">Account credit left</span><span class="v${acc.low ? ' bad' : ''}">${rand(acc.left)}</span></span>
+          <span class="see">Statement</span>${I.chev}
+        </button>
+
         <div class="section-title">This month</div>
         <div class="stats">
           <div class="stat"><div class="k">Bought through the app</div><div class="v">${randWhole(APP_SPEND_MONTH)}</div></div>
@@ -524,13 +561,13 @@
         <div class="tiles">
           <button class="tile" data-go="sites"><span class="pro-tag">PRO</span><div class="ic" style="background:#FFE9EB"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F20D1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.3-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></div>Sites &amp; colours</button>
           <button class="tile" data-act="soon" data-what="Invoices"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h8M9 17h6"/></svg></div>Invoices</button>
-          <button class="tile" data-act="soon" data-what="Statements"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h8"/></svg></div>Statements</button>
+          <button class="tile" data-go="statement"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h8"/></svg></div>Statement</button>
         </div>
 
-        <div class="section-title">Latest invoices <button data-act="soon" data-what="All invoices">See all</button></div>
-        <div class="list">${INVOICES.map(inv => `
+        <div class="section-title">Latest invoices <button data-go="statement">See all</button></div>
+        <div class="list">${INVOICES.slice(0, 3).map(inv => `
           <div class="row"><div class="ic">${I.doc}</div>
-            <div class="main"><div class="t">${inv.no}</div><div class="s">${inv.store} · ${inv.date}</div></div>
+            <div class="main"><div class="t">${inv.no}</div><div class="s">${inv.store} · ${niceShort(inv.date)}</div></div>
             <div class="r">${rand(inv.amount)}<small>+${rand(inv.amount * tier.pct / 100)}</small></div></div>`).join('')}
         </div>
 
@@ -538,7 +575,44 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.2 · demo data</div>
+        <div class="version">PocketPainter · framework v0.3 · demo data</div>
+      </div>` };
+  };
+
+  screens.statement = () => {
+    const a = account();
+    const used = Math.max(0, Math.min(100, a.owe / ACCOUNT.limit * 100));
+    const warn = a.overdue ? `${rand(a.overdue)} is overdue. Please pay it as soon as you can.`
+      : a.left < 0 ? 'You are over your credit limit. Make a payment before your next order.'
+      : a.low ? 'Your credit is almost finished. Make a payment before your next big order.' : '';
+    return { nav: 'home', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>My statement<small>Updated ${niceShort(ACCOUNT.asOf)} at ${ACCOUNT.asOfTime}</small></h1></header>
+      <div class="content">
+        <div class="wallet">
+          <div class="label">Credit left</div><div class="amount">${rand(a.left)}</div>
+          <div class="progress" role="img" aria-label="${Math.round(used)}% of your credit is used"><div style="width:${used}%"></div></div>
+          <div class="owe"><span>You owe<b>${rand(a.owe)}</b></span><span>Your limit<b>${rand(ACCOUNT.limit)}</b></span></div>
+        </div>
+        ${warn ? `<div class="warnbox">${warn}</div>` : ''}
+
+        <div class="section-title">What to pay, and when</div>
+        <div class="list">${a.groups.map(g => `
+          <div class="row"><div class="main"><div class="t">${nice(g.due)}</div><div class="s${g.days < 0 ? ' bad' : ''}">${dueWords(g.days)} · ${g.list.length} invoice${g.list.length === 1 ? '' : 's'}</div></div>
+            <div class="r">${rand(g.total)}</div></div>`).join('')}
+        </div>
+
+        <div class="section-title">Unpaid invoices</div>
+        <div class="list">${INVOICES.map(i => `
+          <div class="row"><div class="ic">${I.doc}</div>
+            <div class="main"><div class="t">${esc(siteOf(i.site).name)}</div><div class="s">${i.no} · ${niceShort(i.date)}<br>${esc(i.store)}</div></div>
+            <div class="r">${rand(i.amount)}</div></div>`).join('')}
+        </div>
+
+        <div class="section-title">Last payment</div>
+        <div class="list"><div class="row"><div class="main"><div class="t">Payment received</div><div class="s">${nice(ACCOUNT.lastPayment.date)}</div></div>
+          <div class="r paid">${rand(ACCOUNT.lastPayment.amount)}</div></div></div>
+
+        <p class="demo-note">Demo account. These are not real figures.</p>
       </div>` };
   };
 
