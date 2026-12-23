@@ -385,6 +385,8 @@
   .grid { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid #B9C3CF; border-radius: 14px; overflow: hidden; font-size: 12px; font-variant-numeric: tabular-nums; }
   .grid th, .grid td { border-right: 1px solid #B9C3CF; border-bottom: 1px solid #B9C3CF; padding: 10px 6px; text-align: right; white-space: nowrap; } .grid tr > :last-child { border-right: 0; } .grid tr:last-child > * { border-bottom: 0; }
   .grid thead th { background: var(--blue-soft); color: var(--blue-dark); font-size: 11px; font-weight: 600; white-space: normal; vertical-align: bottom; } .grid tr > :first-child { text-align: left; } .grid tbody th { font-weight: 600; } .grid .c { text-align: center; }
+  .grid .l { text-align: left; } .grid td.l button { padding: 0; min-height: 36px; text-decoration: underline; text-underline-offset: 3px; } .grid tr.sum td.l { font-weight: 700; }
+  .wallet.dark { background: #16202B; }
   .grid span { display: block; font-size: 11px; font-weight: 500; color: var(--grey); white-space: normal; } .grid td.c { padding: 0; } .grid button { border: 0; background: none; color: var(--blue); font-size: inherit; font-weight: 700; min-height: 44px; } .grid td.c button { width: 100%; } .grid td.c i { display: block; font-style: normal; font-size: 11px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .grid tr.inv td { background: #F8FAFC; vertical-align: top; padding-top: 12px; } .grid tr.inv td:first-child { padding-top: 0; } .grid tr.inv button { padding: 0; min-height: 40px; text-decoration: underline; text-underline-offset: 3px; }
   .grid small { display: block; font-size: 11px; font-weight: 600; color: #A30B18; } .grid td.good { color: var(--green); font-weight: 700; } .grid td.none { color: var(--grey); } .grid tr.sum > * { background: #F4F6F9; font-weight: 700; }
@@ -439,7 +441,7 @@
       <button class="btn btn-ghost" id="joinBtn">Join free and get money back</button>
       <div class="demo-hint">Demo for testing: number <b>82 123 4567</b>, PIN <b>1234</b><br>Owner login: number <b>82 000 0001</b>, PIN <b>1234</b></div>
     </div>
-    <p class="prominent-note">In partnership with Prominent Paints</p>
+    <p class="prominent-note">Works with your own paint suppliers</p>
   </section>
 
   <div class="strip" id="strip" hidden></div>
@@ -619,6 +621,20 @@
   ];
   ACCOUNT.statement.owed = round2(INVOICES.filter(i => i.date <= ACCOUNT.statement.date).reduce((s, i) => s + i.amount, 0));
 
+  // Plascon is a second supplier with its own account. It is kept completely apart: nothing here touches Prominent's credit, the money back,
+  // the orders or the owner's sales. There is no agreement with Plascon, so there is no cashback. Everything here is made up;
+  // the contractor's own papers can come from the optional private.js. Amounts on a statement include VAT; a payment is negative.
+  const plInv = (no, store, site, date, lines) => { const sub = round2(lines.reduce((s, l) => s + round2(l[2] * l[5]), 0)); return { no, store, site, date, ref: '', lines, sub, vat: round2(sub * VAT), amount: round2(sub + round2(sub * VAT)) }; };
+  const PLASCON = (window.PP_PRIVATE || {}).plascon || (() => {
+    const wall = n => ['PLX000001-0020', 'Wall paint white 20 L', n, 1500, 300, 1200], a = plInv('90300101', 'Demo paint shop', 'newmarket', '2026-11-05', [wall(4)]), b = plInv('90300188', 'Demo paint shop', 'village', '2026-11-18', [wall(6)]),
+      c = plInv('90300240', 'Demo paint shop', 'newmarket', '2026-12-08', [wall(3), ['PLX000002-0005', 'Primer 5 L', 2, 560, 110, 450]]);
+    return { account: '900000', company: 'Power Rock Painting', vat: '', payRef: '900000PowerRock', terms: 'Cash', invoices: [c, b, a],
+      statement: { date: '2026-11-30', opening: -250, closing: -450, rows: [['2026-11-04', 'pay', '1400000001', '', -5000], ['2026-11-05', 'inv', a.no, a.site, a.amount], ['2026-11-17', 'pay', '1400000002', '', -9000], ['2026-11-18', 'inv', b.no, b.site, b.amount]] } };
+  })();
+  // Invoices that are only a line on the statement also count for the site. Their details are not in the app yet.
+  PLASCON.statement.rows.filter(x => x[1] === 'inv' && !PLASCON.invoices.some(i => i.no === x[2])).forEach(([date, , no, site, amount]) => PLASCON.invoices.push({ no, date, site, amount, sub: round2(amount / (1 + VAT)) }));
+  PLASCON.invoices.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+
   // Every tinted line on an invoice also shows in that colour's order history
   const addToHistory = i => i.lines.forEach(l => { if (l.colour) COLOURS.find(c => c.id === l.colour).orders.push([i.date, l.size, l.qty]); });
   [...INVOICES].reverse().forEach(addToHistory);
@@ -783,9 +799,19 @@
     </div>`;
   }
 
-  const invRow = (i, extra = '') => `<button class="row" data-go="invoice" data-id="${esc(i.no)}">
-      <div class="main"><div class="t">${esc(i.no)}</div><div class="ref">${esc(siteOf(i.site).name)}</div><div class="s">${nice(i.date)}</div>${invState(i)}</div>
+  const invRow = (i, extra = '', sup = '') => `<button class="row" data-go="invoice" data-id="${esc(i.no)}">
+      <div class="main"><div class="t">${esc(i.no)}</div><div class="ref">${esc(siteOf(i.site).name)}</div><div class="s">${sup}${nice(i.date)}</div>${invState(i)}</div>
       <div class="r">${rand(i.amount)}${extra}</div>${I.chev}</button>`;
+
+  const plRow = (i, sup = 'Plascon · ') => `<button class="row" data-go="plInvoice" data-id="${esc(i.no)}">
+      <div class="main"><div class="t">${esc(i.no)}</div><div class="ref">${esc(siteOf(i.site).name)}</div><div class="s">${sup}${nice(i.date)}</div></div>
+      <div class="r">${rand(i.amount)}</div>${I.chev}</button>`;
+  // Invoices of all suppliers, newest first
+  const allInvoices = () => [...INVOICES.map(i => ({ i, date: i.date, row: extra => invRow(i, extra ? `<small>+${rand(cashOf(i))}</small>` : '', 'Prominent · ') })), ...PLASCON.invoices.map(i => ({ i, date: i.date, row: () => plRow(i) }))].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  // What is open at Plascon: the last statement plus every invoice after it
+  const plSince = () => PLASCON.invoices.filter(i => i.date > PLASCON.statement.date);
+  const plLast = () => [PLASCON.statement.date, ...PLASCON.invoices.map(i => i.date)].sort().pop();   // the newest paper in the app
+  const plDue = () => cents(PLASCON.statement.closing + plSince().reduce((s, i) => s + i.amount, 0));
 
   // The contractor's Prominent account number (CZA...). Typed in once and kept on this device; never put a real one in this file.
   const PRIV = window.PP_PRIVATE || {};   // optional private.js, never on GitHub
@@ -900,6 +926,12 @@
           <span class="see">Statement</span>${I.chev}
         </button>
 
+        <div class="section-title">My other suppliers</div>
+        <div class="list">
+          <button class="row" data-go="plascon"><div class="main"><div class="t">Plascon</div><div class="s">${plDue() < 0 ? 'In your favour' : 'To pay'} on ${nice(plLast())}</div></div><div class="r">${rand(Math.abs(plDue()))}</div>${I.chev}</button>
+          <button class="row" data-go="dulux"><div class="main"><div class="t">Dulux</div><div class="s">${duluxNo() ? `Account ${esc(duluxNo())} · no invoices yet` : 'Add your account'}</div></div>${I.chev}</button>
+        </div>
+
         <div class="section-title">Money back</div>
         <div class="stats">
           <div class="stat"><div class="k">Bought since ${niceShort(lastCut)}</div><div class="v">${randWhole(appSpend())}</div></div>
@@ -909,22 +941,22 @@
         ${open.length || openCarts().length ? `<div class="section-title">Your orders <button data-go="orders">See all</button></div>
         <div class="list">${openCarts().map(cartRow).join('')}${open.slice(0, 2).map(orderRow).join('')}</div>` : ''}
 
-        <div class="section-title">My Prominent account</div>
+        <div class="section-title">My records</div>
         <div class="tiles">
           <button class="tile" data-go="sites"><span class="pro-tag">PRO</span><div class="ic" style="background:#FFE9EB"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F20D1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.3-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></div>Sites &amp; colours</button>
           <button class="tile" data-go="invoices"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h8M9 17h6"/></svg></div>Documents</button>
-          <button class="tile" data-go="statement"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h8"/></svg></div>Statement</button>
+          <button class="tile" data-go="statement"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h8"/></svg></div>Prominent statement</button>
         </div>
 
         <div class="section-title">Latest invoices <button data-go="invoices">See all</button></div>
-        <div class="list">${INVOICES.slice(0, 3).map(i => invRow(i, `<small>+${rand(cashOf(i))}</small>`)).join('')}
+        <div class="list">${allInvoices().slice(0, 3).map(x => x.row(true)).join('')}
         </div>
 
         <div class="pro">
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.21 · demo data</div>
+        <div class="version">PocketPainter · framework v0.22 · demo data</div>
       </div>` };
   };
 
@@ -1010,19 +1042,85 @@
   };
 
   const DOC_TABS = [['invoices', 'Invoices'], ['pos', 'Purchase orders'], ['pops', 'Payments'], ['prices', 'My prices']];
+  // Last price paid per Plascon item. These are only to look at: orders in the app go to Prominent.
+  function plPrices() {
+    const last = {}; [...PLASCON.invoices].reverse().forEach(i => (i.lines || []).forEach(l => last[l[0]] = { l, i }));
+    const list = Object.values(last); return list.length ? `<div class="section-title">Plascon</div><div class="list">${list.map(({ l, i }) => `<button class="row" data-go="plInvoice" data-id="${esc(i.no)}"><div class="main"><div class="t">${esc(l[1])}</div><div class="s">${esc(l[0])}<br>Invoice ${esc(i.no)} · ${nice(i.date)}</div></div><div class="r">${rand(l[5])}</div>${I.chev}</button>`).join('')}</div>` : '';
+  }
+
+  screens.plascon = () => {
+    const st = PLASCON.statement, since = plSince(), due = plDue(), sum = k => cents(st.rows.filter(x => x[1] === k).reduce((s, x) => s + x[4], 0)), sign = n => `${n < 0 ? '−\u00A0' : ''}${rand(Math.abs(n))}`, plain = n => `${n < 0 ? '−' : ''}${num(Math.abs(n))}`;
+    const paid = -sum('pay'), got = sum('inv'), ok = Math.abs(cents(st.opening + got - paid) - st.closing) < 0.01;
+    let bal = st.opening;
+    return { nav: 'home', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Plascon statement<small>${esc(PLASCON.company)}</small><small>Until ${nice(st.date)}</small></h1></header>
+      <div class="content">
+        <div class="wallet dark"><div class="label">${due < 0 ? 'In your favour' : 'To pay'} on ${nice(plLast())}</div><div class="amount">${rand(Math.abs(due))}</div>
+          <div class="owe"><span>Statement ${niceShort(st.date)}<b>${rand(Math.abs(st.closing))}</b>${st.closing < 0 ? 'in your favour' : 'to pay'}</span><span>Invoices since then<b>${rand(cents(since.reduce((s, i) => s + i.amount, 0)))}</b>${since.length} invoice${since.length === 1 ? '' : 's'}</span></div></div>
+        <p class="muted" style="margin:8px 2px 0">Payments after ${nice(st.date)} are not in the app yet. They come off when the next statement arrives.</p>
+
+        ${since.length ? `<div class="section-title">After ${nice(st.date)}</div><div class="list">${since.map(i => plRow(i, '')).join('')}</div>` : ''}
+
+        <div class="section-title">Statement <span class="muted">${MONTHS[+st.date.slice(5, 7) - 1]} ${st.date.slice(0, 4)}</span></div>
+        <div class="${ok ? 'earnbox' : 'warnbox'}">${ok ? 'We checked the sums. This statement adds up.' : `The lines add up to ${sign(cents(st.opening + got - paid))}, but the statement says ${sign(st.closing)}. Please ask Plascon.`}</div>
+        <div class="facts sums" style="margin-top:12px"><div class="fact"><span>Opening balance</span><span>${sign(st.opening)}</span></div><div class="fact"><span>${st.rows.filter(x => x[1] === 'inv').length} invoices</span><span>+\u00A0${rand(got)}</span></div><div class="fact"><span>${st.rows.filter(x => x[1] === 'pay').length} payments</span><span>−\u00A0${rand(paid)}</span></div><div class="fact total"><span>Closing balance</span><span>${sign(st.closing)}</span></div></div>
+        <div style="height:12px"></div>
+        <table class="grid"><thead><tr><th scope="col">Date</th><th scope="col" class="l">Details</th><th scope="col">Amount (R)</th><th scope="col">Balance (R)</th></tr></thead><tbody>
+          <tr><th scope="row"></th><td class="l">Opening balance</td><td></td><td>${plain(st.opening)}</td></tr>
+          ${[...st.rows].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(([d, k, no, site, n]) => { bal = cents(bal + n); return `<tr><th scope="row">${niceShort(d)}</th><td class="l">${k === 'inv' ? `<button data-go="plInvoice" data-id="${esc(no)}">${esc(no)}</button><span>${esc(siteOf(site).name)}</span>` : `Payment<span>${esc(no)}</span>`}</td><td${k === 'pay' ? ' class="good"' : ''}>${plain(n)}</td><td>${plain(bal)}</td></tr>`; }).join('')}
+          <tr class="sum"><th scope="row"></th><td class="l">Closing balance</td><td></td><td>${plain(st.closing)}</td></tr></tbody></table>
+        <div class="section-title">My Plascon account</div>
+        <div class="facts">${[['Customer number', PLASCON.account], ['Account name', PLASCON.company], ['VAT number', PLASCON.vat], ['Terms', PLASCON.terms], ['Reference when you pay', PLASCON.payRef]].filter(x => x[1]).map(x => `<div class="fact"><span>${x[0]}</span><span style="overflow-wrap:anywhere;min-width:0">${esc(x[1])}</span></div>`).join('')}</div>
+        <div class="banner" style="margin-top:12px">These are your own records. You don't earn money back at Plascon, and you can't order from them in the app.</div>
+      </div>` };
+  };
+
+  // Dulux: only the account for now. How their invoices and statements look is not known yet, so nothing is made up here.
+  const duluxNo = () => store.get('pp_dulux_no') || '';
+  screens.dulux = () => ({ nav: 'home', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Dulux<small>${esc(USER.business)}</small></h1></header>
+      <div class="content">
+        <div class="field"><label for="duluxNo">Your Dulux account number</label><div class="input-wrap"><input id="duluxNo" autocomplete="off" autocapitalize="characters" maxlength="20" value="${esc(duluxNo())}"></div>
+          <p class="muted" style="margin:6px 2px 0">It is on your Dulux invoice or statement.</p></div>
+        <button class="btn btn-primary" data-act="saveDulux">Save</button>
+        <div class="section-title">Invoices and statement</div>
+        <div class="banner">Nothing here yet. Your Dulux invoices, statement and site costs will show here, kept apart from your other suppliers.</div>
+        <p class="demo-note">You don't earn money back at Dulux, and you can't order from them in the app.</p>
+      </div>` });
+
+  screens.plInvoice = (p) => {
+    const i = PLASCON.invoices.find(x => x.no === p.id), site = siteOf(i.site).name;
+    return { nav: 'home', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(i.no)}<small>${esc(site)}</small></h1></header>
+      <div class="content">
+        ${i.lines ? `<div class="paper">
+          <div class="p-top"><div><b class="p-brand">Plascon</b><br>${esc(i.store)}</div><div class="p-title"><b>TAX INVOICE</b><br>${esc(i.no)}</div></div>
+          <div class="p-info">
+            <div><span>To</span><b>${esc(PLASCON.account)} ${esc(PLASCON.company)}</b></div><div><span>Date</span><b>${nice(i.date)}</b></div>
+            <div><span>Your ref</span><b>${esc(i.ref || site)}</b></div><div><span>Terms</span><b>${esc(PLASCON.terms)}</b></div>
+            <div><span>Your Vat no</span><b>${esc(PLASCON.vat)}</b></div><div>${i.order ? `<span>Order no</span><b>${esc(i.order)}</b>` : ''}</div>
+          </div>
+          <table><thead><tr><th>Item</th><th>Qty</th><th>Net price</th><th>Total</th></tr></thead><tbody>${i.lines.map(([code, name, qty, list, disc, price]) => `<tr><td><span class="code">${esc(code)}</span>${esc(name)}<small>Price ${num(list)} less ${num(disc)} discount</small></td><td>${qty}</td><td>${num(price)}</td><td>${num(round2(qty * price))}</td></tr>`).join('')}</tbody></table>
+          <div class="p-tot"><div><span>Subtotal</span><span>${rand(i.sub)}</span></div><div><span>VAT (15%)</span><span>${rand(i.vat)}</span></div><div class="big"><span>Total</span><span>${rand(i.amount)}</span></div></div>
+          <div class="p-foot">Line prices exclude VAT. This is a copy typed into the app, not the original invoice.</div>
+        </div>` : `<div class="facts sums"><div class="fact"><span>Supplier</span><span>Plascon</span></div><div class="fact"><span>Date</span><span>${nice(i.date)}</span></div><div class="fact"><span>Site</span><span>${esc(site)}</span></div><div class="fact"><span>Before VAT</span><span>${rand(i.sub)}</span></div><div class="fact"><span>VAT (15%)</span><span>${rand(cents(i.amount - i.sub))}</span></div><div class="fact total"><span>Total</span><span>${rand(i.amount)}</span></div></div>
+        <div class="banner" style="margin-top:12px">This invoice is on your Plascon statement. The products show here once the invoice itself is in the app.</div>`}
+      </div>` };
+  };
+
   screens.invoices = (p) => {
-    const at = p.tab || 'invoices', months = [...new Set(INVOICES.map(i => i.date.slice(0, 7)))];
+    const at = p.tab || 'invoices', all = allInvoices(), months = [...new Set(all.map(x => x.date.slice(0, 7)))];
     const body = {
       invoices: () => months.map(m => {
-        const list = INVOICES.filter(i => i.date.startsWith(m));
-        return `<div class="section-title">${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)} <span class="muted">${rand(list.reduce((t, i) => t + i.amount, 0))}</span></div>
-        <div class="list">${list.map(i => invRow(i)).join('')}</div>`; }).join(''),
+        const list = all.filter(x => x.date.startsWith(m));
+        return `<div class="section-title">${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)} <span class="muted">${rand(cents(list.reduce((t, x) => t + x.i.amount, 0)))}</span></div>
+        <div class="list">${list.map(x => x.row()).join('')}</div>`; }).join(''),
       pos: () => myOrders().length ? `<div class="list" style="margin-top:16px">${myOrders().reverse().map(poRow).join('')}</div>`
         : '<div class="banner" style="margin-top:16px">No purchase orders yet. Every order you send is saved here by itself.</div>',
       pops: () => PAYMENTS.length ? `<div class="list" style="margin-top:16px">${[...PAYMENTS].reverse().map(payRow).join('')}</div>`
         : '<div class="banner" style="margin-top:16px">No proofs of payment yet. When your bank emails one to the app, it is saved here.</div>',
       prices: () => `<div class="banner" style="margin:16px 0 14px">Your latest price for each item, VAT not included. New orders use these prices. If a product is not here, the store fills in the price.</div>
-        ${(all => [['From your own invoices', all.filter(x => x.real)], [REAL_INVOICES.length ? 'Demo prices (made up)' : '', all.filter(x => !x.real)]].map(([h, l]) => l.length ? `${h ? `<div class="section-title">${h}</div>` : ''}<div class="list">${l.map(priceRow).join('')}</div>` : '').join(''))(Object.values(priceBook()).sort((a, b) => a.name < b.name ? -1 : 1))}`,
+        ${(all => [['From your own invoices', all.filter(x => x.real)], [REAL_INVOICES.length ? 'Demo prices (made up)' : '', all.filter(x => !x.real)]].map(([h, l]) => l.length ? `${h ? `<div class="section-title">${h}</div>` : ''}<div class="list">${l.map(priceRow).join('')}</div>` : '').join(''))(Object.values(priceBook()).sort((a, b) => a.name < b.name ? -1 : 1))}${plPrices()}`,
     };
     return { nav: 'home', html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Documents<small>Invoices, purchase orders and payments</small></h1></header>
@@ -1202,6 +1300,19 @@
       </div>` };
   };
 
+  // Paint bought for one site, per supplier. A tap on the number of invoices shows them.
+  function siteCosts(s, p) {
+    const open = p.open || [], sum = (l, k) => cents(l.reduce((t, x) => t + x[k], 0));
+    const sup = [['Prominent', 'invoice', INVOICES.filter(i => i.site === s.id).map(i => ({ no: i.no, date: i.date, net: netOf(i.lines), amount: i.amount }))], ['Plascon', 'plInvoice', PLASCON.invoices.filter(i => i.site === s.id).map(i => ({ no: i.no, date: i.date, net: i.sub, amount: i.amount }))]].filter(x => x[2].length), all = sup.flatMap(x => x[2]);
+    if (!all.length) return '';
+    return `<div class="section-title">Paint bought for this site</div>
+        <table class="grid"><thead><tr><th scope="col">Supplier</th><th scope="col" class="c">Invoices</th><th scope="col">Before VAT</th><th scope="col">With VAT</th></tr></thead><tbody>
+          ${sup.map(([n, go, l]) => { const on = open.includes(n); return `<tr><th scope="row">${n}</th><td class="c"><button data-act="siteInv" data-v="${n}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} ${l.length} ${n} invoice${l.length === 1 ? '' : 's'}">${l.length}<i>${on ? 'Hide' : 'Show'}</i></button></td><td>${rand(sum(l, 'net'))}</td><td>${rand(sum(l, 'amount'))}</td></tr>
+          ${on ? l.map(x => `<tr class="inv"><td colspan="2"><button data-go="${go}" data-id="${esc(x.no)}">${esc(x.no)}</button><span>${nice(x.date)}</span></td><td>${rand(x.net)}</td><td>${rand(x.amount)}</td></tr>`).join('') : ''}`; }).join('')}
+          <tr class="sum"><th scope="row">Total</th><td class="c">${all.length}</td><td>${rand(sum(all, 'net'))}</td><td>${rand(sum(all, 'amount'))}</td></tr></tbody></table>
+        <p class="muted" style="margin:8px 2px 0">Only invoices that are in the app.</p>`;
+  }
+
   screens.site = (p) => {
     const s = siteOf(p.id), cs = COLOURS.filter(c => c.site === s.id);
     return { nav: 'sites', html: `
@@ -1213,6 +1324,7 @@
           return `<button class="ccard" data-go="colour" data-id="${c.id}">${cardPic(c)}
             <div class="t">${esc(c.name)}</div><div class="s">${esc(c.product)} · ${litres(c)} L ordered<br>Last: ${nice(lo[0])}</div></button>`; }).join('')}
         </div>
+        ${siteCosts(s, p)}
       </div>` };
   };
 
@@ -2312,6 +2424,8 @@
       p.check = p.date <= ACCOUNT.statement.date ? 'old' : '';
       render(); window.scrollTo(0, 0); return toast(p.check ? 'This one is from before your last statement.' : 'Now send it to Prominent.');
     }
+    if (a === 'saveDulux') { const v = $('duluxNo').value.trim(); v ? store.set('pp_dulux_no', v) : store.del('pp_dulux_no'); render(); return toast(v ? 'Dulux account number saved.' : 'Dulux account number removed.'); }
+    if (a === 'siteInv') { const p = stack[stack.length - 1].p, v = el.dataset.v, had = p.open || []; p.open = had.includes(v) ? had.filter(x => x !== v) : [...had, v]; return render(); }
     if (a === 'owing') {   // show or hide the invoices of one due date, or of all of them
       const p = stack[stack.length - 1].p, v = el.dataset.v, dues = v === 'all' ? rebates(lastCut).owing.map(g => g.due) : [v], had = p.open || [];
       p.open = dues.every(d => had.includes(d)) ? had.filter(d => !dues.includes(d)) : [...new Set([...had, ...dues])]; return render();
