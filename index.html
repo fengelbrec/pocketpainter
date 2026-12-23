@@ -120,12 +120,12 @@
   .wallet-actions button { flex: 1; border: 0; border-radius: 12px; padding: 11px; min-height: 44px; font-size: 14px; font-weight: 600; background: rgba(255,255,255,0.18); color: #fff; }
   .wallet-actions button.solid { background: #fff; color: var(--blue); }
 
-  .credit { width: 100%; margin-top: 12px; background: var(--card); border: 0; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 8px; text-align: left; }
+  .credit { width: 100%; margin-top: 12px; background: var(--card); border: 2px solid var(--blue); border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 8px; text-align: left; }
   .credit:active { transform: scale(0.98); }
   .credit .main { flex: 1; }
   .credit .k { display: block; font-size: 12px; color: var(--grey); }
-  .credit .v { display: block; font-size: 20px; font-weight: 700; white-space: nowrap; }
-  .credit .see { font-size: 13px; font-weight: 600; color: var(--blue); }
+  .credit .v { display: block; font-size: 26px; line-height: 1.3; color: var(--blue); font-weight: 700; white-space: nowrap; }
+  .credit .see { font-size: 13px; font-weight: 600; color: var(--blue); } @media (max-width: 350px) { .credit .see { display: none; } }
   .credit .v.bad, .row .s.bad { color: #C40D1C; }
   .row .s.bad { font-weight: 600; }
   .row .ref { font-size: 13px; font-weight: 500; }
@@ -216,7 +216,10 @@
   .fact { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .fact:last-child { border-bottom: 0; }
   .fact span:first-child { color: var(--grey); }
-  .fact span:last-child { font-weight: 600; text-align: right; }
+  .sums .fact span:last-child { flex: 0 0 auto; white-space: nowrap; }
+  .facts .fact.total { font-size: 16px; }
+  .facts .fact.total span { color: var(--ink); font-weight: 700; }
+  .fact span:last-child { white-space: normal; font-weight: 600; text-align: right; }
   .formula { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 6px 10px; align-items: center; font-size: 14px; }
   .formula .sw { width: 16px; height: 16px; border-radius: 4px; }
   .formula .amt { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
@@ -446,7 +449,12 @@
   ];
 
   // Made-up account. The real one comes from Prominent once the daily feed and secure logins exist.
-  const ACCOUNT = { limit: 60000, asOf: '2026-12-22', asOfTime: '18:00', lastPayment: { date: '2026-11-30', amount: 18250 } };
+  // Credit left = limit - owed on the last emailed statement - invoices emailed since then + confirmed payments.
+  const ACCOUNT = { limit: 60000, asOf: '2026-12-22', asOfTime: '18:00', statement: { date: '2026-11-30', owed: 23915.50 }, lastPayment: { date: '2026-11-30', amount: 18250 } };
+  const PAYMENTS = [];   // "I've paid" entries: { date, amount, proof, confirmed }
+  // Demo only: the invoice that "arrives by email" when the demo button is tapped
+  const NEXT_INVOICE = { no: 'INV 104467', store: 'Alrode Decorating Centre', site: 'newmarket', date: '2026-12-22', due: '2027-01-31', amount: 3520.00,
+    lines: [{ colour: 'canterberry', size: 20, qty: 2, price: 1450 }, { colour: 'ironbark', size: 5, qty: 1, price: 620 }] };
   const INVOICES = [   // unpaid invoices, newest first (made-up prices, VAT included)
     { no: 'INV 104392', store: 'Prominent Pretoria East',  site: 'menlyn',    date: '2026-12-18', due: '2027-01-31', amount: 6240.00,
       lines: [{ colour: 'sandveld', size: 20, qty: 3, price: 1450 }, { colour: 'harbourblue', size: 5, qty: 2, price: 620 }, { item: 'Roller set', qty: 5, price: 130 }] },
@@ -463,7 +471,8 @@
   ];
 
   // Every tinted line on an invoice also shows in that colour's order history
-  [...INVOICES].reverse().forEach(i => i.lines.forEach(l => { if (l.colour) COLOURS.find(c => c.id === l.colour).orders.push([i.date, l.size, l.qty]); }));
+  const addToHistory = i => i.lines.forEach(l => { if (l.colour) COLOURS.find(c => c.id === l.colour).orders.push([i.date, l.size, l.qty]); });
+  [...INVOICES].reverse().forEach(addToHistory);
 
   const ORDERS = [];   // orders placed in this demo
 
@@ -493,14 +502,30 @@
   const colourOf = id => COLOURS.find(c => c.id === id);
   const tierFor = spend => [...TIERS].reverse().find(t => spend >= t.from);
   const nextTier = spend => TIERS.find(t => t.from > spend);
+  const cents = n => Math.round(n * 100) / 100;
+  // Understands 5000, 5 000, 5,000.50 and 5000,50
+  function readMoney(t) {
+    let v = String(t).replace(/[R\s\u00A0]/gi, '');
+    if (/,\d{1,2}$/.test(v)) v = v.replace(/\./g, '').replace(',', '.');
+    v = v.replace(/,/g, '');
+    return /^\d+(\.\d{1,2})?$/.test(v) ? +v : 0;
+  }
   function account() {
-    const owe = INVOICES.reduce((t, i) => t + i.amount, 0);
-    const left = ACCOUNT.limit - owe;
-    const groups = [...new Set(INVOICES.map(i => i.due))].sort().map(due => {
-      const list = INVOICES.filter(i => i.due === due);
-      return { due, list, total: list.reduce((t, i) => t + i.amount, 0), days: daysBetween(ACCOUNT.asOf, due) };
+    const sum = l => cents(l.reduce((t, x) => t + x.amount, 0));
+    const newer = INVOICES.filter(i => i.date > ACCOUNT.statement.date);
+    const billed = sum(newer), paid = sum(PAYMENTS.filter(p => p.confirmed)), waiting = sum(PAYMENTS.filter(p => !p.confirmed));
+    const owe = cents(ACCOUNT.statement.owed + billed - paid), left = cents(ACCOUNT.limit - owe);
+    // Confirmed payments settle the oldest invoices first
+    let pot = paid;
+    const open = [...INVOICES].sort((x, y) => x.date < y.date ? -1 : 1).map(i => {
+      const used = Math.min(pot, i.amount); pot = cents(pot - used);
+      return { inv: i, due: i.due, amount: cents(i.amount - used) };
+    }).filter(o => o.amount > 0);
+    const groups = [...new Set(open.map(o => o.due))].sort().map(due => {
+      const list = open.filter(o => o.due === due);
+      return { due, list, total: sum(list), days: daysBetween(ACCOUNT.asOf, due) };
     });
-    return { owe, left, groups, overdue: groups.filter(g => g.days < 0).reduce((t, g) => t + g.total, 0), low: left < ACCOUNT.limit * 0.1 };
+    return { owe, left, billed, newer, paid, waiting, open: open.reverse(), groups, overdue: cents(groups.filter(g => g.days < 0).reduce((t, g) => t + g.total, 0)), low: left < ACCOUNT.limit * 0.1 };
   }
   const dueWords = d => d < -1 ? `${-d} days late` : d === -1 ? '1 day late' : d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : `In ${d} days`;
   const litres = c => c.orders.reduce((a, o) => a + o[1] * o[2], 0);
@@ -580,7 +605,7 @@
         </div>
 
         <button class="credit" data-go="statement">
-          <span class="main"><span class="k">Account credit left</span><span class="v${acc.low ? ' bad' : ''}">${rand(acc.left)}</span></span>
+          <span class="main"><span class="k">Credit available at Prominent</span><span class="v${acc.low ? ' bad' : ''}">${rand(acc.left)}</span><span class="k">${acc.waiting ? `${rand(acc.waiting)} in payments waiting` : `of your ${randWhole(ACCOUNT.limit)} limit`}</span></span>
           <span class="see">Statement</span>${I.chev}
         </button>
 
@@ -608,7 +633,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.3.1 · demo data</div>
+        <div class="version">PocketPainter · framework v0.4 · demo data</div>
       </div>` };
   };
 
@@ -626,23 +651,58 @@
           <div class="progress" role="img" aria-label="${Math.round(used)}% of your credit is used"><div style="width:${used}%"></div></div>
           <div class="owe"><span>You owe<b>${rand(a.owe)}</b></span><span>Your limit<b>${rand(ACCOUNT.limit)}</b></span></div>
         </div>
+        ${a.waiting ? `<div class="banner" style="margin:12px 0 0">${rand(a.waiting)} more once Prominent confirms your payment${PAYMENTS.filter(p => !p.confirmed).length === 1 ? '' : 's'}.</div>` : ''}
         ${warn ? `<div class="warnbox">${warn}</div>` : ''}
+        <div style="margin-top:12px"><button class="btn btn-green" data-go="pay">I've paid</button></div>
+
+        <div class="section-title">How we worked it out</div>
+        <div class="facts sums">
+          <div class="fact"><span>Your credit limit</span><span>${rand(ACCOUNT.limit)}</span></div>
+          <div class="fact"><span>Owed on ${niceShort(ACCOUNT.statement.date)} statement</span><span>−\u00A0${rand(ACCOUNT.statement.owed)}</span></div>
+          <div class="fact"><span>${a.newer.length} invoice${a.newer.length === 1 ? '' : 's'} since then</span><span>−\u00A0${rand(a.billed)}</span></div>
+          <div class="fact"><span>Payments confirmed</span><span>${a.paid ? '+\u00A0' : ''}${rand(a.paid)}</span></div>
+          <div class="fact total"><span>Credit left</span><span>${rand(a.left)}</span></div>
+        </div>
+        <p class="muted" style="margin:8px 4px 0">Invoices are added when Prominent emails them. The next statement checks this figure. Prominent has the final say on your credit.</p>
 
         <div class="section-title">What to pay, and when</div>
         <div class="list">${a.groups.map(g => `
           <div class="row"><div class="main"><div class="t">${nice(g.due)}</div><div class="s${g.days < 0 ? ' bad' : ''}">${dueWords(g.days)} · ${g.list.length} invoice${g.list.length === 1 ? '' : 's'}</div></div>
-            <div class="r">${rand(g.total)}</div></div>`).join('')}
+            <div class="r">${rand(g.total)}</div></div>`).join('') || '<div class="row"><div class="main muted">Nothing to pay. Your account is settled.</div></div>'}
         </div>
 
-        <div class="section-title">Unpaid invoices</div>
-        <div class="list">${INVOICES.map(i => invRow(i)).join('')}
-        </div>
+        ${a.open.length ? `<div class="section-title">Unpaid invoices</div>
+        <div class="list">${a.open.map(o => invRow(o.inv, o.amount < o.inv.amount ? `<small style="color:var(--grey)">${rand(o.amount)} to pay</small>` : '')).join('')}
+        </div>` : ''}
 
-        <div class="section-title">Last payment</div>
-        <div class="list"><div class="row"><div class="main"><div class="t">Payment received</div><div class="s">${nice(ACCOUNT.lastPayment.date)}</div></div>
+        <div class="section-title">Payments ${PAYMENTS.length ? `<span class="muted">${rand(cents(a.paid + a.waiting))} since ${niceShort(ACCOUNT.statement.date)}</span>` : ''}</div>
+        <div class="list">${[...PAYMENTS].reverse().map(p => `
+          <div class="row"><div class="main"><div class="t">${p.confirmed ? 'Payment confirmed' : 'Waiting for Prominent'}</div><div class="s">${nice(p.date)} · ${p.proof ? 'proof added' : 'no proof added'}</div></div>
+            <div class="r${p.confirmed ? ' paid' : ''}">${rand(p.amount)}</div></div>`).join('')}
+          <div class="row"><div class="main"><div class="t">Payment confirmed</div><div class="s">${nice(ACCOUNT.lastPayment.date)} · on your last statement</div></div>
           <div class="r paid">${rand(ACCOUNT.lastPayment.amount)}</div></div></div>
 
+        ${a.waiting || !INVOICES.includes(NEXT_INVOICE) ? '<div class="section-title">For the demo</div>' : ''}
+        ${INVOICES.includes(NEXT_INVOICE) ? '' : '<button class="btn btn-light" data-act="demoInvoice">A new invoice arrives by email</button>'}
+        ${a.waiting ? '<button class="btn btn-light" style="margin-top:10px" data-act="demoConfirm">Prominent confirms one payment</button>' : ''}
         <p class="demo-note">Demo account. These are not real figures.</p>
+      </div>` };
+  };
+
+  let payDraft = null;
+  screens.pay = () => {
+    const a = account();
+    if (!payDraft) payDraft = { amount: '', date: todayIso(), proof: '' };
+    return { nav: null, bar: '<button class="btn btn-green" data-act="savePay">Save payment</button>', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>I've paid<small>Tell the app about a payment to Prominent</small></h1></header>
+      <div class="content with-bar">
+        <div class="field"><label for="payAmount">Amount you paid</label><div class="input-wrap"><span class="prefix">R</span><input id="payAmount" inputmode="decimal" autocomplete="off" placeholder="Type the amount" value="${esc(payDraft.amount)}"></div>
+          ${a.groups.length ? `<p class="muted" style="margin:6px 2px 0">${rand(a.groups[0].total)} is due on ${nice(a.groups[0].due)}. You can pay in parts: save each payment on its own.</p>` : ''}</div>
+        <div class="field"><label for="payDate">Date you paid</label><div class="input-wrap"><input id="payDate" type="date" value="${esc(payDraft.date)}"></div></div>
+        <div class="field"><label>Proof of payment</label>
+          ${payDraft.proof ? `<div class="banner" style="margin-bottom:10px;overflow-wrap:anywhere">Added: ${esc(payDraft.proof)}</div>` : ''}
+          <label class="btn btn-light file-btn" style="text-align:center">${payDraft.proof ? 'Choose another' : 'Add photo or PDF'}<input type="file" accept="image/*,application/pdf" data-act="payProof"></label></div>
+        <p class="muted">Your credit goes up once Prominent confirms the payment. This does not move any money.</p>
       </div>` };
   };
 
@@ -966,6 +1026,7 @@
       if (el.dataset.site) p.site = el.dataset.site;
       if (el.dataset.ordering) p.ordering = true;
       if (el.dataset.go === 'snap') p.fresh = true;
+      if (el.dataset.go === 'pay') payDraft = null;
       return go(el.dataset.go, p);
     }
     const a = el.dataset.act;
@@ -1005,6 +1066,15 @@
       render(); window.scrollTo(0, 0);
       return toast('Marked ready. The painter has been told.');
     }
+    if (a === 'savePay') {
+      const amount = readMoney(payDraft.amount);
+      if (!amount) return toast('Please enter the amount you paid, like 5000 or 5000,50.');
+      if (!payDraft.date) return toast('Please choose the date you paid.');
+      PAYMENTS.push({ date: payDraft.date, amount, proof: payDraft.proof, confirmed: false }); payDraft = null;
+      back(); return toast('Payment saved. Waiting for Prominent to confirm.');
+    }
+    if (a === 'demoInvoice') { INVOICES.unshift(NEXT_INVOICE); addToHistory(NEXT_INVOICE); render(); window.scrollTo(0, 0); return toast(`${NEXT_INVOICE.no} arrived: ${rand(NEXT_INVOICE.amount)} off your credit.`); }
+    if (a === 'demoConfirm') { PAYMENTS.find(p => !p.confirmed).confirmed = true; render(); window.scrollTo(0, 0); return toast('Payment confirmed. Your credit went up.'); }
     if (a === 'snapDemo') { snap.photos = ['img/card-canterberry.jpg']; return readCards(); }
     if (a === 'snapSave') {
       const missing = snap.found.filter(f => !f.site || !f.tinted);
@@ -1021,12 +1091,15 @@
       const cur = stack[stack.length - 1]; cur.p.q = t.value;
       const pos = t.selectionStart; render(); const n = $('siteSearch'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (err) {}
     }
+    if (t.id === 'payAmount') payDraft.amount = t.value;
     if (t.dataset.tint) { const tc = tintCheck[t.dataset.order]; tc.vals[t.dataset.tint] = t.value; }
   });
 
   $('view').addEventListener('change', e => {
     const t = e.target;
     if (t.id === 'sure') { draft.sure = t.checked; return render(); }
+    if (t.id === 'payDate') payDraft.date = t.value;
+    if (t.dataset.act === 'payProof' && t.files.length) { payDraft.proof = t.files[0].name; render(); }
     if (t.id === 'orderDate' && t.value) draft.date = t.value;
     if (t.dataset.found !== undefined) { snap.found[+t.dataset.found][t.dataset.field] = t.value; if (t.value && snap.found[+t.dataset.found].site && snap.found[+t.dataset.found].tinted) { snap.found[+t.dataset.found].flag = ''; render(); } }
     if (t.dataset.act === 'snapFiles' && t.files.length) { snap.photos = [...t.files].map(f => URL.createObjectURL(f)); readCards(); }
