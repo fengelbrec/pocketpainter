@@ -157,6 +157,8 @@
   .n-main b, .n-main span { display: block; }
   .n-main span { font-size: 13px; color: var(--grey); }
   .notice .n-ok { flex: 0 0 auto; background: var(--green); color: #fff; font-weight: 600; border-radius: 10px; padding: 0 14px; }
+  .setup { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; background: #FFF6DB; border: 2px solid #E0A800; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; }
+  .setup .main { flex: 1; } .setup b, .setup .main span { display: block; } .setup .main span { font-size: 13px; color: #5A4A12; }
   .attach { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-weight: 700; }
   .attach span { overflow-wrap: anywhere; min-width: 0; }
   .ages { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-top: 12px; }
@@ -695,6 +697,7 @@
       <div class="content">
         <div class="hello"><h2>${part}, ${esc(USER.first)}</h2><p>${esc(USER.business)}</p></div>
 
+        ${acctNo() && finMail() ? '' : `<button class="setup" data-go="account"><span class="main"><b>Finish setting up</b><span>Add your Prominent account number and their finance email address.</span></span>${I.chev}</button>`}
         ${NOTICES.map(n => { const p = PAYMENTS.find(x => x.id === n.pay); return `<div class="notice" role="status">
           <button class="n-main" data-go="payment" data-id="${p.id}"><b>Proof of payment received: ${rand(p.amount)}</b><span>${p.check ? 'Please check it.' : p.confirmed ? 'Prominent confirmed it.' : p.sentAt ? 'Sent to Prominent finance.' : 'Not sent to Prominent yet.'} Tap to see it.</span></button>
           <button class="n-ok" data-act="dismiss" data-id="${p.id}">OK</button></div>`; }).join('')}
@@ -740,7 +743,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.9.2 · demo data</div>
+        <div class="version">PocketPainter · framework v0.9.3 · demo data</div>
       </div>` };
   };
 
@@ -843,7 +846,7 @@
     const p = PAYMENTS.find(x => x.id === sp.id);
     const steps = [
       [p.via === 'bank' ? 'Proof received from your bank' : p.proof ? 'Proof added by you' : 'Payment typed in by you', p.via === 'bank' ? `Emailed to the app at ${p.addedAt} and saved` : p.proof ? 'Saved in the app' : 'Saved in the app'],
-      p.sentAt ? ['Sent to Prominent finance', `Emailed by the app at ${p.sentAt}, with the PDF`] : ['Send it to Prominent finance', p.proof ? 'Tap the green button below' : 'First add the proof of payment (PDF) below'],
+      p.sentAt ? ['Sent to Prominent finance', `Test at ${p.sentAt}: no real email was sent`] : ['Send it to Prominent finance', p.proof ? 'Tap the green button below' : 'First add the proof of payment (PDF) below'],
       ['Confirmed by Prominent', p.confirmed ? 'Added to your credit' : 'Your credit goes up when they confirm, or on your next statement'],
     ];
     const at = p.confirmed ? 3 : p.sentAt ? 2 : 1;
@@ -875,13 +878,13 @@
         : p.photo ? `<img src="${esc(p.photo)}" alt="Proof of payment" style="width:100%;border-radius:12px;display:block">`
         : p.proof ? `<div class="banner" style="overflow-wrap:anywhere">Saved: ${esc(p.proof)}</div>`
         : `<label class="btn btn-primary file-btn" style="text-align:center">Add the PDF<input type="file" accept="application/pdf,.pdf" data-act="lateProof" data-id="${p.id}"></label>`}
-        ${!p.check && p.proof ? `<div class="section-title">${p.sentAt ? 'What was sent to Prominent' : 'What Prominent will receive'}</div>
+        ${!p.check && p.proof ? `<div class="section-title">${p.sentAt ? 'What Prominent would receive' : 'What Prominent would receive'}</div>
         <div class="paper"><span style="overflow-wrap:anywhere">To: ${esc(finMail() || 'finance email not added yet')}</span><br><b>Payment from ${esc(USER.business)}${acctNo() ? ', ' + esc(acctNo()) : ''}</b>
           <p style="margin:8px 0">Amount: ${rand(p.amount)}<br>Date paid: ${nice(p.date)}<br>Reference: ${esc(acctNo() || 'account number not added yet')}</p>
           <p style="margin:8px 0 10px">The proof of payment is attached.</p>
           <div class="attach">${I.doc}<span>${esc(p.proof)}</span></div></div>` : ''}
         ${p.sentAt && !p.confirmed ? `<div class="section-title">For the demo</div><button class="btn btn-light" data-act="demoConfirm" data-id="${p.id}">Prominent confirms this payment</button>` : ''}
-        <p class="demo-note">Demo only. No email is really sent.</p>
+        <p class="demo-note">Test phase. No email is really sent.</p>
       </div>` };
   };
 
@@ -922,9 +925,9 @@
         <div class="field"><label for="acctNo">Your Prominent account number</label><div class="input-wrap"><input id="acctNo" autocomplete="off" autocapitalize="characters" placeholder="Like CZA00000" value="${esc(acctNo())}"></div>
           <p class="muted" style="margin:6px 2px 0">It is on your Prominent statement, next to your business name.</p></div>
         <div class="banner">Use this number as the reference each time you pay Prominent. The app only picks up payments that have it, and ignores the rest.</div>
-        <div class="field" style="margin-top:18px"><label for="finMail">Prominent finance email address</label><div class="input-wrap"><input id="finMail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" placeholder="finance@..." value="${esc(finMail())}"></div>
-          <p class="muted" style="margin:6px 2px 0">Your proofs of payment go to this address when you tap Send.</p></div>
-        <p class="muted">Changes you save here stay on this phone.</p>
+        <div class="field" style="margin-top:18px"><label for="finMail">Prominent finance email address</label><div class="input-wrap"><input id="finMail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" placeholder="name@prominentpaints.co.za" value="${esc(finMail())}"></div>
+          <p class="muted" style="margin:6px 2px 0">The person at Prominent who gets your proofs of payment. Ask your store or sales rep if you are not sure.</p></div>
+        <p class="muted">Saved on this phone only.</p>
       </div>` });
 
   screens.sites = (p) => {
@@ -1249,7 +1252,10 @@
       const v = $('acctNo').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (v.length < 5 || !/\d{3}/.test(v)) return toast('Please type the full number from your statement.');
       const m = $('finMail').value.trim();
-      if (m && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return toast('That email address does not look right. Please check it.');
+      if (!m) return toast('Please type the Prominent finance email address.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return toast('That email address does not look right. Please check it.');
+      // Bank proofs go to this address, so a different ending needs a second tap
+      if (!/@prominentpaints\.co\.za$/i.test(m) && $('finMail').dataset.sure !== m) { $('finMail').dataset.sure = m; return toast('This address does not end in @prominentpaints.co.za. If it is right, tap Save again.'); }
       store.set('pp_prominent_account', v); store.set('pp_finance_email', m);
       if (!acctNo()) return toast('This phone could not save the number.');
       back(); return toast('Saved.');
@@ -1275,7 +1281,7 @@
       const p = PAYMENTS.find(x => x.id === el.dataset.id);
       if (!p.proof) return toast('First add the proof of payment (PDF).');
       p.sentAt = clock();
-      render(); window.scrollTo(0, 0); return toast('POP sent to Prominent finance (demo).');
+      render(); window.scrollTo(0, 0); return toast('Test only: no real email was sent.');
     }
     if (a === 'dismiss') { NOTICES.splice(NOTICES.findIndex(n => n.pay === el.dataset.id), 1); return render(); }
     if (a === 'payNo') { PAYMENTS.find(x => x.id === el.dataset.id).check = 'other'; const n = NOTICES.findIndex(x => x.pay === el.dataset.id); if (n >= 0) NOTICES.splice(n, 1); render(); window.scrollTo(0, 0); return toast('Set aside. It does not count as a payment to Prominent.'); }
