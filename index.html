@@ -128,6 +128,28 @@
   .credit .see { font-size: 13px; font-weight: 600; color: var(--blue); }
   .credit .v.bad, .row .s.bad { color: #C40D1C; }
   .row .s.bad { font-weight: 600; }
+  .row .ref { font-size: 13px; font-weight: 500; }
+  .row .swatch { width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.1); flex: 0 0 auto; }
+  .paper { background: #fff; border: 1px solid #C9D0D8; border-radius: 4px; padding: 16px 14px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.4; position: relative; overflow: hidden; box-shadow: 0 4px 14px rgba(15,26,36,.10); }
+  .p-top { display: flex; justify-content: space-between; gap: 10px; }
+  .p-brand { font-size: 15px; }
+  .p-title { text-align: right; flex: 0 0 auto; }
+  .p-title b { font-size: 15px; }
+  .p-info { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #222; margin: 14px 0; }
+  .p-info div { padding: 6px 8px; }
+  .p-info div:nth-child(even) { border-left: 1px solid #222; }
+  .p-info div:nth-child(n+3) { border-top: 1px solid #222; }
+  .p-info span { display: block; font-size: 11px; color: var(--grey); }
+  .p-info b { font-size: 13px; }
+  .paper table { width: 100%; border-collapse: collapse; }
+  .paper th { background: #DDE1E6; font-size: 11px; padding: 6px 4px; text-align: right; }
+  .paper td { padding: 8px 4px; text-align: right; vertical-align: top; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .paper th:first-child, .paper td:first-child { text-align: left; white-space: normal; }
+  .p-tot { margin: 12px 0 0 auto; width: 200px; max-width: 100%; }
+  .p-tot div { display: flex; justify-content: space-between; padding: 4px; }
+  .p-tot .big { border-top: 2px solid #222; font-size: 15px; font-weight: 700; padding-top: 7px; }
+  .p-foot { font-size: 11px; color: var(--grey); margin-top: 14px; }
+  .p-stamp { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%) rotate(-24deg); font-size: 64px; font-weight: 700; letter-spacing: 4px; color: rgba(242,13,30,.08); pointer-events: none; }
   .row .r.paid { color: var(--green); }
   .owe { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; }
   .owe span:last-child { text-align: right; }
@@ -425,14 +447,23 @@
 
   // Made-up account. The real one comes from Prominent once the daily feed and secure logins exist.
   const ACCOUNT = { limit: 60000, asOf: '2026-12-22', asOfTime: '18:00', lastPayment: { date: '2026-11-30', amount: 18250 } };
-  const INVOICES = [   // unpaid invoices, newest first
-    { no: 'INV 104392', store: 'Prominent Pretoria East',  site: 'menlyn',    date: '2026-12-18', due: '2027-01-31', amount: 6240.00 },
-    { no: 'INV 104211', store: 'Alrode Decorating Centre', site: 'newmarket', date: '2026-12-11', due: '2027-01-31', amount: 4875.50 },
-    { no: 'INV 103980', store: 'Prominent Centurion',      site: 'village',   date: '2026-12-04', due: '2027-01-31', amount: 4384.50 },
-    { no: 'INV 103655', store: 'Prominent Centurion',      site: 'village',   date: '2026-11-26', due: '2026-12-31', amount: 9180.00 },
-    { no: 'INV 103402', store: 'Prominent Pretoria East',  site: 'menlyn',    date: '2026-11-19', due: '2026-12-31', amount: 6315.50 },
-    { no: 'INV 103118', store: 'Alrode Decorating Centre', site: 'newmarket', date: '2026-11-12', due: '2026-12-31', amount: 8420.00 },
+  const INVOICES = [   // unpaid invoices, newest first (made-up prices, VAT included)
+    { no: 'INV 104392', store: 'Prominent Pretoria East',  site: 'menlyn',    date: '2026-12-18', due: '2027-01-31', amount: 6240.00,
+      lines: [{ colour: 'sandveld', size: 20, qty: 3, price: 1450 }, { colour: 'harbourblue', size: 5, qty: 2, price: 620 }, { item: 'Roller set', qty: 5, price: 130 }] },
+    { no: 'INV 104211', store: 'Alrode Decorating Centre', site: 'newmarket', date: '2026-12-11', due: '2027-01-31', amount: 4875.50,
+      lines: [{ colour: 'canterberry', size: 20, qty: 3, price: 1450 }, { item: 'Drop sheet', qty: 5, price: 70.60 }, { item: 'Masking tape', qty: 5, price: 34.50 }] },
+    { no: 'INV 103980', store: 'Prominent Centurion',      site: 'village',   date: '2026-12-04', due: '2027-01-31', amount: 4384.50,
+      lines: [{ colour: 'linen', size: 20, qty: 3, price: 1450 }, { item: 'Masking tape', qty: 1, price: 34.50 }] },
+    { no: 'INV 103655', store: 'Prominent Centurion',      site: 'village',   date: '2026-11-26', due: '2026-12-31', amount: 9180.00,
+      lines: [{ colour: 'olivegrove', size: 20, qty: 5, price: 1720 }, { item: 'Primer', size: 5, qty: 1, price: 580 }] },
+    { no: 'INV 103402', store: 'Prominent Pretoria East',  site: 'menlyn',    date: '2026-11-19', due: '2026-12-31', amount: 6315.50,
+      lines: [{ colour: 'sandveld', size: 20, qty: 2, price: 1450 }, { colour: 'harbourblue', size: 5, qty: 5, price: 620 }, { item: 'Crack filler', qty: 1, price: 281 }, { item: 'Masking tape', qty: 1, price: 34.50 }] },
+    { no: 'INV 103118', store: 'Alrode Decorating Centre', site: 'newmarket', date: '2026-11-12', due: '2026-12-31', amount: 8420.00,
+      lines: [{ colour: 'whitestone', size: 20, qty: 5, price: 1450 }, { colour: 'ironbark', size: 5, qty: 1, price: 620 }, { item: 'Extension pole', qty: 2, price: 275 }] },
   ];
+
+  // Every tinted line on an invoice also shows in that colour's order history
+  [...INVOICES].reverse().forEach(i => i.lines.forEach(l => { if (l.colour) COLOURS.find(c => c.id === l.colour).orders.push([i.date, l.size, l.qty]); }));
 
   const ORDERS = [];   // orders placed in this demo
 
@@ -440,6 +471,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rand = n => 'R\u00A0' + n.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const num = n => n.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const randWhole = n => 'R\u00A0' + Math.round(n).toLocaleString('en-ZA');
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const nice = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
@@ -514,6 +546,10 @@
     </div>`;
   }
 
+  const invRow = (i, extra = '') => `<button class="row" data-go="invoice" data-id="${esc(i.no)}">
+      <div class="main"><div class="t">${esc(i.no)}</div><div class="ref">${esc(siteOf(i.site).name)}</div><div class="s">${nice(i.date)}</div></div>
+      <div class="r">${rand(i.amount)}${extra}</div>${I.chev}</button>`;
+
   // ================= SCREENS =================
   // Each screen returns { html, nav, bar } ; nav = which tab is lit (or null to hide the menu)
   const screens = {};
@@ -560,22 +596,19 @@
         <div class="section-title">My Prominent account</div>
         <div class="tiles">
           <button class="tile" data-go="sites"><span class="pro-tag">PRO</span><div class="ic" style="background:#FFE9EB"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F20D1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.3-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></div>Sites &amp; colours</button>
-          <button class="tile" data-act="soon" data-what="Invoices"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h8M9 17h6"/></svg></div>Invoices</button>
+          <button class="tile" data-go="invoices"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h8M9 17h6"/></svg></div>Invoices</button>
           <button class="tile" data-go="statement"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h8"/></svg></div>Statement</button>
         </div>
 
-        <div class="section-title">Latest invoices <button data-go="statement">See all</button></div>
-        <div class="list">${INVOICES.slice(0, 3).map(inv => `
-          <div class="row"><div class="ic">${I.doc}</div>
-            <div class="main"><div class="t">${inv.no}</div><div class="s">${inv.store} · ${niceShort(inv.date)}</div></div>
-            <div class="r">${rand(inv.amount)}<small>+${rand(inv.amount * tier.pct / 100)}</small></div></div>`).join('')}
+        <div class="section-title">Latest invoices <button data-go="invoices">See all</button></div>
+        <div class="list">${INVOICES.slice(0, 3).map(i => invRow(i, `<small>+${rand(i.amount * tier.pct / 100)}</small>`)).join('')}
         </div>
 
         <div class="pro">
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.3 · demo data</div>
+        <div class="version">PocketPainter · framework v0.3.1 · demo data</div>
       </div>` };
   };
 
@@ -602,10 +635,7 @@
         </div>
 
         <div class="section-title">Unpaid invoices</div>
-        <div class="list">${INVOICES.map(i => `
-          <div class="row"><div class="ic">${I.doc}</div>
-            <div class="main"><div class="t">${esc(siteOf(i.site).name)}</div><div class="s">${i.no} · ${niceShort(i.date)}<br>${esc(i.store)}</div></div>
-            <div class="r">${rand(i.amount)}</div></div>`).join('')}
+        <div class="list">${INVOICES.map(i => invRow(i)).join('')}
         </div>
 
         <div class="section-title">Last payment</div>
@@ -613,6 +643,49 @@
           <div class="r paid">${rand(ACCOUNT.lastPayment.amount)}</div></div></div>
 
         <p class="demo-note">Demo account. These are not real figures.</p>
+      </div>` };
+  };
+
+  screens.invoices = () => {
+    const months = [...new Set(INVOICES.map(i => i.date.slice(0, 7)))];
+    return { nav: 'home', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Invoices<small>Tap one to open the invoice</small></h1></header>
+      <div class="content">${months.map(m => {
+        const list = INVOICES.filter(i => i.date.startsWith(m));
+        return `<div class="section-title">${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)} <span class="muted">${rand(list.reduce((t, i) => t + i.amount, 0))}</span></div>
+        <div class="list">${list.map(i => invRow(i)).join('')}</div>`; }).join('')}
+        <p class="demo-note">Demo invoices. These are not real figures.</p>
+      </div>` };
+  };
+
+  // Laid out like a Prominent tax invoice. Later the real PDF from Prominent opens here.
+  screens.invoice = (p) => {
+    const i = INVOICES.find(x => x.no === p.id), site = siteOf(i.site).name, days = daysBetween(ACCOUNT.asOf, i.due);
+    const tinted = i.lines.filter(l => l.colour);
+    return { nav: 'home', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(i.no)}<small>${esc(site)}</small></h1></header>
+      <div class="content">
+        <div class="paper">
+          <div class="p-top"><div><b class="p-brand">Prominent Paints</b><br>${esc(i.store)}</div><div class="p-title"><b>TAX INVOICE</b><br>${esc(i.no)}</div></div>
+          <div class="p-info">
+            <div><span>To</span><b>${esc(USER.business)}</b></div><div><span>Date</span><b>${nice(i.date)}</b></div>
+            <div><span>Site reference</span><b>${esc(site)}</b></div><div><span>Pay by</span><b${days < 0 ? ' style="color:#C40D1C"' : ''}>${nice(i.due)}</b></div>
+          </div>
+          <table><thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${i.lines.map(l => {
+            const c = l.colour && colourOf(l.colour);
+            return `<tr><td>${c ? `${esc(c.product)}<br><b>${esc(c.name)}</b>` : esc(l.item)}${l.size ? ` ${l.size} L` : ''}</td><td>${l.qty}</td><td>${num(l.price)}</td><td>${num(l.qty * l.price)}</td></tr>`; }).join('')}
+          </tbody></table>
+          <div class="p-tot"><div><span>Subtotal</span><span>${rand(i.amount / 1.15)}</span></div><div><span>VAT (15%)</span><span>${rand(i.amount - i.amount / 1.15)}</span></div><div class="big"><span>Total</span><span>${rand(i.amount)}</span></div></div>
+          <div class="p-foot">Line prices include VAT. Sample invoice, not a real document.</div>
+          <div class="p-stamp" aria-hidden="true">SAMPLE</div>
+        </div>
+        <div style="margin-top:12px"><button class="btn btn-light" data-act="soon" data-what="Saving or sharing the invoice">Save or share invoice</button></div>
+
+        ${tinted.length ? `<div class="section-title">Colours on this invoice</div>
+        <div class="list">${tinted.map(l => { const c = colourOf(l.colour);
+          return `<button class="row" data-go="colour" data-id="${c.id}"><span class="swatch" style="background:${esc(c.hex)}"></span>
+            <div class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.product)} · ${l.qty} × ${l.size} L<br>See the card and formula, or order again</div></div>${I.chev}</button>`; }).join('')}
+        </div>` : ''}
       </div>` };
   };
 
