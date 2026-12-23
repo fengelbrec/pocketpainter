@@ -510,9 +510,10 @@
   const todayIso = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
   const fmtAmt = n => (Math.round(n * 100) / 100).toFixed(2);
   const store = {
-    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+    mem: {},   // used when the phone does not allow saving
+    get(k) { try { return localStorage.getItem(k) ?? this.mem[k] ?? null; } catch (e) { return this.mem[k] ?? null; } },
+    set(k, v) { this.mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { delete this.mem[k]; try { localStorage.removeItem(k); } catch (e) {} },
   };
   let toastTimer;
   function toast(msg) {
@@ -601,6 +602,9 @@
       <div class="main"><div class="t">${esc(i.no)}</div><div class="ref">${esc(siteOf(i.site).name)}</div><div class="s">${nice(i.date)}</div></div>
       <div class="r">${rand(i.amount)}${extra}</div>${I.chev}</button>`;
 
+  // The contractor's Prominent account number (CZA...). Typed in once and kept on this device; never put a real one in this file.
+  const plainRef = t => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0');
+  const acctNo = () => store.get('pp_prominent_account') || '';
   // ---------- Reading a proof of payment PDF (on this device only, nothing is uploaded) ----------
   // Finds amount, date, payee and references in the text of a bank's payment notification (tested on FNB).
   function parsePop(text) {
@@ -613,7 +617,7 @@
     else if (d2) date = `${d2[1]}-${d2[2]}-${d2[3]}`;
     const payee = t.match(/Payee Details.*?\bName\s*:\s*(.+?)\s+Bank\s*:/i) || t.match(/(?:Recipient|Beneficiary) Name\s*:\s*(.+?)\s+(?:Bank|Account|Branch|Reference|Public)\b/i);
     const ref = t.match(/Reference\s*:\s*(.{1,40}?)\s+(?:END OF|_{5}|To authenticate|Channel)/i), trace = t.match(/Trace ID\s*:\s*(\w+)/i);
-    return { amount: amt ? readMoney(amt[1]) : 0, date, payee: payee ? payee[1].trim() : '', ref: ref ? ref[1].trim() : '', trace: trace ? trace[1] : '' };
+    return { amount: amt ? readMoney(amt[1]) : 0, date, payee: payee ? payee[1].trim() : '', ref: ref ? ref[1].trim() : '', trace: trace ? trace[1] : '', words: t };
   }
   async function readPop(file) {
     const pdfjs = await import('./lib/pdf.min.js');
@@ -629,23 +633,27 @@
   }
   // A proof that arrives by email. It only goes to Prominent by itself when it is clearly a new payment to them.
   async function receivePop(file) {
+    if (!acctNo()) { go('account'); return toast('First add your Prominent account number.'); }
     toast('Reading the proof of payment...');
     let x;
     try { x = file.type === 'application/pdf' || /\.pdf$/i.test(file.name) ? await readPop(file) : { photo: URL.createObjectURL(file) }; }
     catch (err) { console.warn('Proof could not be read', err); x = {}; }
+    // Only payments with this contractor's own account number count. Anything else is ignored and not kept.
+    const mine = plainRef(x.words).includes(plainRef(acctNo())), toProminent = /prominent/i.test(x.payee || '');
+    if ((x.words || '').trim().length > 20 && !mine && !toProminent) return toast(`Ignored: ${acctNo()} is not on this proof. Nothing was saved or sent.`);
     const twin = x.trace && PAYMENTS.find(p => p.trace === x.trace);
     if (twin) { go('payment', { id: twin.id }); return toast('You already have this proof of payment.'); }
     if (!x.amount || !x.date) {   // keep it, and let the person fill in the rest
       payDraft = { amount: x.amount ? x.amount.toFixed(2) : '', date: x.date || todayIso(), proof: file.name, photo: x.photo || '' };
       go('pay'); return toast('The proof is saved, but not everything could be read. Please fill in the rest.');
     }
-    const check = !/prominent/i.test(x.payee) ? 'payee' : x.date <= ACCOUNT.statement.date ? 'old' : '';
+    const check = !mine ? 'ref' : x.date <= ACCOUNT.statement.date ? 'old' : '';
     const pay = addPayment({ via: 'bank', date: x.date, amount: x.amount, proof: file.name, photo: x.photo, payee: x.payee, ref: x.ref, trace: x.trace, check });
     if (check) pay.sentAt = '';
     NOTICES.unshift({ pay: pay.id }); tab('home'); toast('Proof of payment read.');
   }
 
-  const payState = p => p.check === 'other' ? 'Not for Prominent' : p.check === 'old' ? 'Older payment, not counted' : p.check === 'payee' ? 'Please check this one' : p.confirmed ? 'Confirmed by Prominent' : p.sentAt ? 'Sent to Prominent' : 'Proof still needed';
+  const payState = p => p.check === 'other' ? 'Not for Prominent' : p.check === 'old' ? 'Older payment, not counted' : p.check === 'ref' ? 'Please check this one' : p.confirmed ? 'Confirmed by Prominent' : p.sentAt ? 'Sent to Prominent' : 'Proof still needed';
   const payRow = p => `<button class="row" data-go="payment" data-id="${p.id}"><div class="main"><div class="t">${payState(p)}</div><div class="s">${nice(p.date)}<br>${p.proof ? 'Proof of payment saved' : 'No proof yet'}</div></div>
       <div class="r${p.confirmed ? ' paid' : ''}">${rand(p.amount)}</div>${I.chev}</button>`;
   function addPayment(p) {
@@ -666,7 +674,7 @@
     const acc = account();
     const open = ORDERS.filter(o => o.status !== 'Collected');
     return { nav: 'home', html: `
-      <header class="topbar"><div class="logo">${logoHtml(34)}</div>${USER.logo ? `<button class="bizlogo" data-act="soon" data-what="Your profile" aria-label="My profile"><img src="${USER.logo}" alt="${esc(USER.business)} logo"></button>` : `<button class="avatar" data-act="soon" data-what="Your profile" aria-label="My profile">${USER.initials}</button>`}</header>
+      <header class="topbar"><div class="logo">${logoHtml(34)}</div>${USER.logo ? `<button class="bizlogo" data-go="account" aria-label="My profile"><img src="${USER.logo}" alt="${esc(USER.business)} logo"></button>` : `<button class="avatar" data-go="account" aria-label="My profile">${USER.initials}</button>`}</header>
       <div class="content">
         <div class="hello"><h2>${part}, ${esc(USER.first)}</h2><p>${esc(USER.business)}</p></div>
 
@@ -715,7 +723,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.6.1 · demo data</div>
+        <div class="version">PocketPainter · framework v0.7 · demo data</div>
       </div>` };
   };
 
@@ -828,8 +836,8 @@
         <div class="steps">${steps.map((x, i) => `<div class="step ${i < at ? 'done' : i === at ? 'now' : ''}"><span class="b">${i < at ? '✓' : i + 1}</span><div><div class="t">${x[0]}</div><div class="s">${x[1]}</div></div></div>`).join('')}</div>
         ${p.check === 'old' ? `<div class="banner" style="margin:12px 0 0">This payment is from before your ${niceShort(ACCOUNT.statement.date)} statement, so it does not change your credit.</div>
           <button class="btn btn-light" style="margin-top:10px" data-act="payToday" data-id="${p.id}">Demo: pretend it was paid today</button>` : ''}
-        ${p.check === 'other' ? `<div class="banner" style="margin:12px 0 0">This is not a payment to Prominent. It does not change your statement or credit.</div>` : ''}
-        ${p.check === 'payee' ? `<div class="warnbox">This was paid to ${esc(p.payee || 'someone the app could not read')}. Is it a payment to Prominent?</div>
+        ${p.check === 'other' ? `<div class="banner" style="margin:12px 0 0">This is not your payment to Prominent. It does not change your statement or credit.</div>` : ''}
+        ${p.check === 'ref' ? `<div class="warnbox">This was paid to Prominent, but the reference is ${p.ref ? `"${esc(p.ref)}"` : 'missing'}, not ${esc(acctNo())}. Is it your payment?</div>
           <button class="btn btn-green" style="margin-top:10px" data-act="payOk" data-id="${p.id}">Yes, send it to Prominent</button>
           <button class="btn btn-light" style="margin-top:10px" data-act="payNo" data-id="${p.id}">No, set it aside</button>` : ''}
         ${p.payee ? `<div class="section-title">What the app read</div>
@@ -840,7 +848,7 @@
           <div class="p-top"><div><b class="p-brand">Your bank</b><br>Payment notification</div><div class="p-title"><b>PROOF OF<br>PAYMENT</b></div></div>
           <div class="p-info">
             <div><span>Paid by</span><b>${esc(USER.business)}</b></div><div><span>Date</span><b>${nice(p.date)}</b></div>
-            <div><span>Paid to</span><b>Prominent Paints</b></div><div><span>Reference</span><b>Your account number</b></div>
+            <div><span>Paid to</span><b>Prominent Paints</b></div><div><span>Reference</span><b>${esc(acctNo() || 'Your account number')}</b></div>
           </div>
           <div class="p-tot"><div class="big"><span>Amount</span><span>${rand(p.amount)}</span></div></div>
           <div class="p-foot">Sample, not a real document.</div><div class="p-stamp" aria-hidden="true">SAMPLE</div></div>`
@@ -882,6 +890,15 @@
         </div>` : ''}
       </div>` };
   };
+
+  screens.account = () => ({ nav: null, bar: '<button class="btn btn-primary" data-act="saveAcct">Save</button>', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>My account<small>${esc(USER.business)}</small></h1></header>
+      <div class="content with-bar">
+        <div class="field"><label for="acctNo">Your Prominent account number</label><div class="input-wrap"><input id="acctNo" autocomplete="off" autocapitalize="characters" placeholder="Like CZA00000" value="${esc(acctNo())}"></div>
+          <p class="muted" style="margin:6px 2px 0">It is on your Prominent statement, next to your business name.</p></div>
+        <div class="banner">Use this number as the reference each time you pay Prominent. The app only picks up payments that have it, and ignores the rest.</div>
+        <p class="muted">The number is saved on this phone only.</p>
+      </div>` });
 
   screens.sites = (p) => {
     const q = (p.q || '').toLowerCase();
@@ -1201,6 +1218,13 @@
       return toast('Marked ready. The painter has been told.');
     }
     if (a === 'age') { const p = stack[stack.length - 1].p, v = el.dataset.v; if (v === 'all' || p.age === +v) delete p.age; else p.age = +v; return render(); }
+    if (a === 'saveAcct') {
+      const v = $('acctNo').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (v.length < 5 || !/\d{3}/.test(v)) return toast('Please type the full number from your statement.');
+      store.set('pp_prominent_account', v);
+      if (!acctNo()) return toast('This phone could not save the number.');
+      back(); return toast(`Saved. The app looks for ${v}.`);
+    }
     if (a === 'savePay') {
       const amount = readMoney(payDraft.amount);
       if (!amount) return toast('Please enter the amount you paid, like 5000 or 5000,50.');
@@ -1219,9 +1243,9 @@
     if (a === 'payOk' || a === 'payToday') {
       const p = PAYMENTS.find(x => x.id === el.dataset.id), now = new Date();
       if (a === 'payToday') p.date = todayIso();
-      p.check = p.date <= ACCOUNT.statement.date ? 'old' : a === 'payToday' && p.payee && !/prominent/i.test(p.payee) ? 'payee' : '';
+      p.check = p.date <= ACCOUNT.statement.date ? 'old' : '';
       if (!p.check) p.sentAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      render(); window.scrollTo(0, 0); return toast(p.check ? 'Please check who was paid.' : 'Sent to Prominent finance (demo).');
+      render(); window.scrollTo(0, 0); return toast(p.check ? 'This one is from before your last statement.' : 'Sent to Prominent finance (demo).');
     }
     if (a === 'docs') { stack[stack.length - 1].p.tab = el.dataset.v; return render(); }
     if (a === 'demoConfirm') { (PAYMENTS.find(p => p.id === el.dataset.id) || PAYMENTS.find(p => !p.confirmed && !p.check)).confirmed = true; render(); window.scrollTo(0, 0); return toast('Payment confirmed. Your credit went up.'); }
