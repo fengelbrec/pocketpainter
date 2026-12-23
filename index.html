@@ -334,7 +334,7 @@
   .strip { background: var(--ink); color: #fff; display: flex; align-items: center; gap: 4px; padding: 6px 8px; font-size: 12px; flex-wrap: wrap; }
   .strip[hidden] { display: none; }
   .strip span { opacity: .75; width: 100%; padding-left: 4px; font-size: 11px; }
-  .strip button { flex: 1 1 auto; border: 0; background: rgba(255,255,255,.14); color: #fff; border-radius: 9px; min-height: 44px; padding: 0 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .strip button { flex: 1 1 auto; border: 0; background: rgba(255,255,255,.14); color: #fff; border-radius: 9px; min-height: 44px; padding: 0 4px; font-size: 13px; font-weight: 600; white-space: nowrap; } @media (max-width: 350px) { .strip { gap: 3px; padding: 6px 4px; } .strip button { font-size: 11.5px; padding: 0 2px; } }
   .strip button.on { background: #fff; color: var(--ink); }
   .strip i { font-style: normal; background: var(--red); color: #fff; border-radius: 99px; padding: 1px 6px; font-size: 11px; margin-left: 5px; }
   .push { position: fixed; top: 84px; left: 50%; transform: translate(-50%, -260px); visibility: hidden; width: calc(100% - 20px); max-width: 460px; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 30px rgba(15,26,36,.25); padding: 12px 14px; text-align: left; z-index: 25; font-size: 13px; transition: transform .25s, visibility .25s; }
@@ -430,7 +430,7 @@
       <button class="btn btn-ghost" id="forgotBtn">Forgot your PIN?</button>
       <div class="divider">New to PocketPainter?</div>
       <button class="btn btn-ghost" id="joinBtn">Join free and get money back</button>
-      <div class="demo-hint">Demo for testing: number <b>82 123 4567</b>, PIN <b>1234</b></div>
+      <div class="demo-hint">Demo for testing: number <b>82 123 4567</b>, PIN <b>1234</b><br>Owner login: number <b>82 000 0001</b>, PIN <b>1234</b></div>
     </div>
     <p class="prominent-note">In partnership with Prominent Paints</p>
   </section>
@@ -878,7 +878,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.14 · demo data</div>
+        <div class="version">PocketPainter · framework v0.15 · demo data</div>
       </div>` };
   };
 
@@ -1467,7 +1467,7 @@
   // Same app, other login. In this demo the strip at the top switches between the people.
   let role = 'painter', shopId = 'alrode', pcWho = 'Front counter', soundOn = true;
   const stacks = {};
-  const ROLES = [['painter', 'Painter'], ['pc', 'Shop PC'], ['tinter', 'Tinter'], ['manager', 'Manager']];
+  const ROLES = [['painter', 'Painter'], ['pc', 'Shop PC'], ['tinter', 'Tinter'], ['manager', 'Manager'], ['owner', 'Owner']];
   const STAFF = { tinter: 'Sipho (tinter)', manager: 'Naledi (manager)' };   // made-up names
   const STORE_ROLES = ['pc', 'tinter', 'manager'];
   const LATE_MIN = 10;
@@ -1493,7 +1493,7 @@
       const o = cur.name === 'sent' ? orderOf(cur.p.id) : myOrders().filter(isOpen).pop();
       if (o && o.store !== shopId) { shopId = o.store; STORE_ROLES.forEach(x => delete stacks[x]); }
     }
-    role = r; stack = stacks[r] || [{ name: r === 'painter' ? 'home' : 'shop', p: {} }];
+    role = r; stack = stacks[r] || [{ name: r === 'painter' ? 'home' : r === 'owner' ? 'owner' : 'shop', p: {} }];
     const n = newest(); $('push').classList.remove('show'); $('toast').classList.remove('show'); render(); window.scrollTo(0, 0); showPush(n);
   }
   const setStatus = (o, status) => { o.status = status; o.times[status] = { by: whoAmI(), at: clock() }; };
@@ -1821,6 +1821,9 @@
     y += 10; wrapText(`Your tax invoice must show ${poName(o)} as Your Ref, and our VAT number. The invoice must have the same item numbers and prices as this order. Line prices exclude VAT. Demo order.`, 8.5, false, R - X).forEach(s => { y += 12; text(s, X, y, 8.5, false, 'l', '.35 .35 .35'); });
     pages.forEach((p, n) => { ops = p; if (o.status === 'Cancelled') text('CANCELLED', 297.5, 770, 64, true, 'c', '.95 .75 .77'); if (pages.length > 1) text(`Page ${n + 1} of ${pages.length}`, R, 818, 8.5, false, 'r'); });
     if (o.status === 'Cancelled') pages.forEach(p => p.unshift(p.splice(p.findIndex(q => q.includes('(CANCELLED)')), 1)[0]));   // behind the text
+    return pdfFile(pages, pic);
+  }
+  function pdfFile(pages, pic) {
     // put the file together
     const objs = [], add = s => objs.push(s), kids = pages.map((_, n) => `${6 + n * 2} 0 R`).join(' ');
     add('<</Type/Catalog/Pages 2 0 R>>'); add(`<</Type/Pages/Count ${pages.length}/Kids[${kids}]>>`);
@@ -1831,19 +1834,20 @@
     out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${at.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${objs.length + 1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
     return new Blob([Uint8Array.from(out, ch => ch.charCodeAt(0))], { type: 'application/pdf' });
   }
-  async function savePo(o) {
-    const filename = `${poName(o)}.pdf`.replace(/[\\/:*?"<>|]/g, '-');
+  const savePo = o => saveFile(`${poName(o)}.pdf`, () => poPdf(o));
+  async function saveFile(filename, make) {
+    filename = filename.replace(/[\\/:*?"<>|]/g, '-');
     try {
-      const data = await poPdf(o);
+      const data = await make();
       if (window.claude && window.claude.use) {   // inside the private preview
         const d = await Promise.race([window.claude.use('downloads'), new Promise(ok => setTimeout(ok, 8000, null))]);
         if (!d) return toast('This screen does not allow saving files. Open the preview in your browser and try again.');
-        try { await d.save({ filename, data }); } catch (err) { console.warn('Not saved', err); return toast('The PDF was not saved. Tap Save as PDF to try again.'); }
+        try { await d.save({ filename, data }); } catch (err) { console.warn('Not saved', err); return toast('The file was not saved. Please try again.'); }
         return toast(`${filename} saved.`);
       }
       const url = URL.createObjectURL(data), a = document.createElement('a'); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
       toast(`${filename} saved.`);
-    } catch (err) { console.warn('PDF failed', err); toast('The PDF could not be made. Please try again.'); }
+    } catch (err) { console.warn('File failed', err); toast('The file could not be made. Please try again.'); }
   }
 
   // Works for a sent order and for one that is still being checked (preview)
@@ -1969,6 +1973,189 @@
     }, 1800);
   }
 
+  // ---------- Owner side: the person who runs PocketPainter ----------
+  // Sees sales totals and invoice numbers of every contractor. Never sites, products, prices per item or profit.
+  // A sale counts once Prominent's tax invoice exists: the net amount before VAT, less credit notes. Orders alone never count.
+  const OWNER = { cell: '820000001', pin: '1234' };
+  const OWNER_CON = { DA: ['CZA00001', 'Demo Painters A'], DB: ['CZA00002', 'Demo Painters B'], DC: ['CZA00003', 'Demo Coatings C'], DD: ['CZA00004', 'Demo Roofing D'], DE: ['CZA00005', 'Demo Decorators E'] };
+  const OWNER_LIST = [   // contractor, invoice, date, branch, net amount, purchase order ('' = bought at the counter, card scanned)
+    ['PR', 'IN90101204', '2026-10-07', 'alrode', 31250, ''], ['PR', 'IN90101871', '2026-10-15', 'gezina', 24230, ''],
+    ['DA', 'IN90101377', '2026-10-09', 'alrode', 41820.50, 'DA288'], ['DB', 'IN90101640', '2026-10-13', 'midrand', 18465, 'DB061'], ['DC', 'IN90102210', '2026-10-20', 'gezina', 52310.75, ''], ['DD', 'IN90102655', '2026-10-27', 'midrand', 27940, 'DD012'],
+    ['PR', 'IN90103011', '2026-11-05', 'alrode', 24396, ''], ['PR', 'IN90103267', '2026-11-16', 'midrand', 17200, ''],
+    ['DA', 'IN90103055', '2026-11-06', 'alrode', 38615, 'DA296'], ['DA', 'IN90103544', '2026-11-24', 'alrode', 22480.40, 'DA305'], ['DB', 'IN90103190', '2026-11-13', 'midrand', 31275, 'DB070'], ['DB', 'IN90103349', '2026-11-18', 'midrand', -1875, 'DB070'],
+    ['DC', 'IN90103098', '2026-11-10', 'gezina', 47902.30, ''], ['DC', 'IN90103610', '2026-11-25', 'gezina', 16744, 'DC019'], ['DD', 'IN90103422', '2026-11-20', 'midrand', 35260, 'DD020'], ['DE', 'IN90103588', '2026-11-25', 'alrode', 9385.60, ''],
+    ['PR', 'IN90104150', '2026-12-09', 'gezina', 2032, ''],
+    ['DA', 'IN90104033', '2026-12-07', 'alrode', 29870, 'DA311'], ['DB', 'IN90104096', '2026-12-08', 'midrand', 14620, 'DB079'], ['DC', 'IN90104255', '2026-12-14', 'gezina', 33415.90, 'DC025'], ['DD', 'IN90104301', '2026-12-15', 'midrand', 21180, 'DD027'], ['DE', 'IN90104340', '2026-12-17', 'alrode', 12760, ''],
+  ];
+  const shopName = id => (BRANCHES.find(b => b.id === id) || { name: id }).name;
+  // Every sale that earns a fee, newest first. The painter's own invoices are taken live from the app.
+  function sales(month) {
+    const me = [acctNo() || 'No number yet', USER.business];
+    const list = OWNER_LIST.map(([c, no, date, shop, net, po]) => { const [acct, name] = OWNER_CON[c] || me; return { acct, name, no, date, shop: shopName(shop), net, po }; });
+    INVOICES.filter(i => !i.fake || i.po).forEach(i => list.push({ acct: me[0], name: me[1], no: i.no, date: i.date, shop: i.store, net: netOf(i.lines), po: i.po || '' }));
+    // An invoiced month keeps the list that was agreed with Prominent
+    const fixed = Object.keys(OWN_STATE).filter(m => (OWN_STATE[m].done || {}).list);
+    return [...list.filter(s => !fixed.includes(s.date.slice(0, 7))), ...fixed.flatMap(m => OWN_STATE[m].done.list)].filter(s => !month || s.date.slice(0, 7) === month).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : a.no < b.no ? 1 : -1);
+  }
+  const notLinked = () => INVOICES.filter(i => i.fake && !i.po);
+  const sumNet = l => round2(l.reduce((t, s) => t + s.net, 0));
+  const thisMonth = () => ACCOUNT.asOf.slice(0, 7);
+  const monthName = (m, short) => `${short ? MONTHS[+m.slice(5) - 1] : 'January February March April May June July August September October November December'.split(' ')[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
+  const ownMonths = () => [...new Set(sales().map(s => s.date.slice(0, 7)))].sort().reverse();
+  let ownMonth = thisMonth();
+  const terms = (() => { try { const t = JSON.parse(store.get('pp_owner_terms')); if (t && t.pct >= 0 && t.fixed >= 0) return { pct: +t.pct, fixed: +t.fixed }; } catch (e) {} return { pct: 0.5, fixed: 0 }; })();
+  // One entry per month: Prominent's list, how each difference was settled, and the terms and total as they were when invoiced
+  const OWN_STATE = { '2026-10': { done: { pct: 0.5, fixed: 0 } } };
+  const stateOf = m => OWN_STATE[m] || (OWN_STATE[m] = {});
+  const feeOf = (net, t = terms) => { const share = round2(Math.max(0, net) * t.pct / 100); return { share, fixed: t.fixed, total: round2(share + t.fixed) }; };
+  const pctText = n => String(n).replace('.', ',') + '%';
+
+  // Compares two lists on account number + invoice number. Every invoice lands in exactly one group.
+  function recon(mine, theirs) {
+    const left = [...theirs], key = s => plainRef(s.acct) + '|' + plainRef(s.no), same = [], diff = [];
+    mine.forEach(s => {
+      const n = left.findIndex(t => key(t) === key(s)), t = n < 0 ? null : left.splice(n, 1)[0];
+      if (t && Math.abs(t.net - s.net) < 0.005) same.push(s); else diff.push({ id: key(s), kind: t ? 'amount' : 'mine', s, mine: s.net, theirs: t ? t.net : 0 });
+    });
+    left.forEach(t => diff.push({ id: 'their|' + key(t), kind: 'theirs', s: t, mine: 0, theirs: t.net }));
+    return { same, diff };
+  }
+  // Agreed total: everything that matches, plus the differences that are settled
+  function agreed(m) {
+    const st = stateOf(m), r = recon(sales(m), st.theirs), fix = st.fix || (st.fix = {});
+    const list = [...r.same, ...r.diff.filter(d => fix[d.id] && !(fix[d.id] === 'theirs' ? d.kind === 'mine' : d.kind === 'theirs')).map(d => ({ ...d.s, net: d[fix[d.id]] }))];
+    return { ...r, list, open: r.diff.filter(d => !fix[d.id]).length, net: round2(sumNet(r.same) + r.diff.reduce((t, d) => t + (fix[d.id] ? d[fix[d.id]] : 0), 0)) };
+  }
+  // Demo only: Prominent's own list for the month, with three deliberate mistakes in November
+  function demoTheirs(m) {
+    const l = sales(m).map(s => ({ ...s }));
+    if (m !== '2026-11') return l;
+    l.find(s => s.no === 'IN90103544').net = 22048.40;
+    l.push({ acct: 'CZA00002', name: 'Demo Painters B', no: 'IN90103577', date: '2026-11-25', shop: shopName('midrand'), net: 6420, po: 'DB074' });
+    return l.filter(s => s.no !== 'IN90103588');
+  }
+  function monthInfo(m) {
+    const st = stateOf(m), net = st.done && st.done.net !== undefined ? st.done.net : st.theirs ? agreed(m).net : sumNet(sales(m)), fee = feeOf(net, st.done || terms);
+    const open = st.theirs && !st.done ? agreed(m).open : 0;
+    return { net, fee, open, label: st.done ? 'Invoiced' : m >= thisMonth() ? 'Month is busy' : !st.theirs ? 'Ready to check' : open ? `${open} to settle` : 'Agreed' };
+  }
+  const ownPill = i => `<span class="status-pill ${/Invoiced|Agreed/.test(i.label) ? 'ready' : /settle/.test(i.label) ? 'prob' : ''}">${i.label}</span>`;
+  const minus = n => (n < 0 ? '\u2212\u00A0' : '') + rand(Math.abs(n));
+  const saleRow = s => `<div class="row"><div class="main"><div class="t">${esc(s.no)}</div><div class="s">${nice(s.date)} · ${esc(s.shop)}<br>${s.net < 0 ? 'Credit note' : s.po ? `App order ${esc(s.po)}` : 'At the counter, card scanned'}</div></div><div class="r">${minus(s.net)}</div></div>`;
+  const ownTop = (h, small) => `<header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${h}<small>${small}</small></h1></header>`;
+  const groupBy = (l, k) => Object.values(l.reduce((g, s) => { (g[s[k]] = g[s[k]] || []).push(s); return g; }, {})).map(list => ({ list, first: list[0], net: sumNet(list) })).sort((a, b) => b.net - a.net);
+
+  screens.owner = () => {
+    if (!ownMonths().includes(ownMonth)) ownMonth = ownMonths()[0];
+    const l = sales(ownMonth), info = monthInfo(ownMonth), cons = groupBy(l, 'acct'), app = l.filter(s => s.po), counter = l.filter(s => !s.po), loose = notLinked();
+    return { nav: null, html: `
+      <header class="topbar"><h1>PocketPainter owner<small>All contractors, all branches</small></h1><button class="chip" data-act="ownOut">Log out</button></header>
+      <div class="content two"><div>
+        <div class="chip-row" style="margin-bottom:12px">${[...ownMonths()].reverse().slice(-3).map(m => `<button class="chip ${m === ownMonth ? 'on' : ''}" data-act="ownMonth" data-v="${m}">${monthName(m, 1)}</button>`).join('')}</div>
+        <div class="wallet"><div class="label">Sales through the app, before VAT</div><div class="amount">${rand(info.net)}</div>
+          <div class="owe"><span>Your income${ownMonth >= thisMonth() ? ' so far' : ''}<b>${rand(info.fee.total)}</b></span><span>Contractors buying<b>${cons.length}</b></span></div></div>
+        <div class="stats" style="margin-top:12px"><div class="stat"><div class="k">App orders</div><div class="v">${randWhole(sumNet(app))}</div></div><div class="stat"><div class="k">Counter, card scanned</div><div class="v">${randWhole(sumNet(counter))}</div></div></div>
+        ${loose.length ? `<div class="warnbox">${loose.length} invoice${loose.length === 1 ? ' is' : 's are'} not counted yet: ${rand(sumNet(loose.map(i => ({ net: netOf(i.lines) }))))} without a purchase order number.</div>` : ''}
+        <div class="section-title">Month-end statements</div>
+        <div class="list">${ownMonths().map(m => { const i = monthInfo(m); return `<button class="row" data-go="ownerMonth" data-id="${m}"><div class="main"><div class="t">${monthName(m)}</div><div class="s" style="margin-top:3px">${ownPill(i)}</div></div><div class="r">${rand(i.fee.total)}<small class="g">on ${randWhole(i.net)}</small></div>${I.chev}</button>`; }).join('')}</div>
+        <button class="btn btn-light" style="margin-top:10px" data-go="ownerTerms">My terms: ${pctText(terms.pct)}${terms.fixed ? ` + ${randWhole(terms.fixed)} a month` : ' of sales'}</button>
+      </div><div>
+        <div class="section-title">Contractors in ${monthName(ownMonth)}</div>
+        <div class="list">${cons.map(c => `<button class="row" data-go="ownerCon" data-id="${esc(c.first.acct)}"><div class="main"><div class="t">${esc(c.first.name)}</div><div class="s">${esc(c.first.acct)} · ${c.list.length} invoice${c.list.length === 1 ? '' : 's'}</div></div><div class="r">${rand(c.net)}</div>${I.chev}</button>`).join('')}</div>
+        <div class="section-title">Branches in ${monthName(ownMonth)}</div>
+        <div class="list">${groupBy(l, 'shop').map(b => `<div class="row"><div class="main"><div class="t">${esc(b.first.shop)}</div><div class="s">${b.list.length} invoice${b.list.length === 1 ? '' : 's'}</div></div><div class="r">${rand(b.net)}</div></div>`).join('')}</div>
+        <p class="demo-note">Demo figures. You see sales totals only, never a contractor's sites, clients or profit.</p>
+      </div></div>` };
+  };
+
+  screens.ownerCon = p => {
+    const all = sales().filter(s => s.acct === p.id), l = all.filter(s => s.date.slice(0, 7) === ownMonth), name = (all[0] || {}).name || '';
+    return { nav: null, html: `${ownTop(esc(name), esc(p.id))}
+      <div class="content"><div class="facts sums">${ownMonths().map(m => `<div class="fact"><span>${monthName(m)}</span><span>${rand(sumNet(all.filter(s => s.date.slice(0, 7) === m)))}</span></div>`).join('')}</div>
+        <div class="section-title">Invoices in ${monthName(ownMonth)}</div>${l.length ? `<div class="list">${l.map(saleRow).join('')}</div>` : '<p class="muted">Nothing bought this month.</p>'}
+        <p class="demo-note">Amounts are before VAT.</p></div>` };
+  };
+
+  screens.ownerMonth = p => {
+    const m = p.id, st = stateOf(m), l = sales(m), info = monthInfo(m), t = st.done || terms, a = st.theirs && !st.done ? agreed(m) : null, busy = m >= thisMonth(), credits = l.filter(s => s.net < 0);
+    const why = { mine: ['Not on Prominent\'s list', 'Take it off', 'Keep it'], theirs: ['Not on your list', 'Add it', 'Leave it off'], amount: ['Different amounts', 'Use theirs', 'Use mine'] };
+    return { nav: null, bar: a && !a.open ? `<button class="btn btn-green" data-act="ownDone" data-v="${m}">Mark as invoiced: ${rand(info.fee.total)}</button>` : '', html: `${ownTop(monthName(m), 'Statement to Prominent')}
+      <div class="content ${a && !a.open ? 'with-bar' : ''}">
+        <div style="margin-bottom:12px">${ownPill(info)}</div>
+        ${busy ? `<div class="banner">This month is still busy. The statement is ready to check on ${nice(monthEnd(m + '-01'))}.</div>` : ''}
+        <div class="facts sums"><div class="fact"><span>${a ? 'Agreed sales' : 'Sales'}, before VAT</span><span>${rand(info.net)}</span></div>
+          ${!a && !st.done && credits.length ? `<div class="fact"><span>Credit notes already taken off</span><span>${rand(-sumNet(credits))}</span></div>` : ''}
+          <div class="fact"><span>${pctText(t.pct)} of sales</span><span>${rand(info.fee.share)}</span></div>
+          ${t.fixed ? `<div class="fact"><span>Fixed monthly fee</span><span>${rand(info.fee.fixed)}</span></div>` : ''}
+          <div class="fact total"><span>${st.done ? 'Invoiced' : 'To invoice'}</span><span>${rand(info.fee.total)}</span></div></div>
+        <p class="muted" style="margin:8px 2px 0">Before VAT. Add VAT on your invoice if your company is registered for it.</p>
+        ${a ? `<div class="section-title">Compared with Prominent's list</div>
+          <div class="okbox">${a.same.length} of ${l.length} invoices agree ✓</div>
+          ${a.diff.map(d => { const f = st.fix[d.id], w = why[d.kind]; return `<div class="${f ? 'demobox' : 'probbox'}" style="${f ? 'margin:0 0 14px;border-style:solid;background:var(--card)' : ''}"><b>${w[0]}: ${esc(d.s.no)}</b><br>${esc(d.s.name)}, ${nice(d.s.date)}<br>${d.s.po ? `App order ${esc(d.s.po)}` : 'At the counter, card scanned'}
+            <div class="facts sums" style="margin-top:10px;color:var(--ink)"><div class="fact"><span>Your list</span><span>${d.kind === 'theirs' ? 'Not there' : minus(d.mine)}</span></div><div class="fact"><span>Prominent's list</span><span>${d.kind === 'mine' ? 'Not there' : minus(d.theirs)}</span></div></div>
+            <div class="btn2">${f ? `<button class="btn btn-light" data-act="ownFix" data-id="${esc(d.id)}" data-v="">${f === 'theirs' ? w[1] : w[2]} ✓ (change)</button>` : `<button class="btn btn-light" data-act="ownFix" data-id="${esc(d.id)}" data-v="mine">${w[2]}</button><button class="btn btn-primary" data-act="ownFix" data-id="${esc(d.id)}" data-v="theirs">${w[1]}</button>`}</div></div>`; }).join('')}
+          ${a.open ? '<p class="muted" style="margin:0 2px">A difference only counts in the total once you settle it. Ask Prominent for the invoice before you choose.</p>' : ''}` : ''}
+        <div class="section-title">Every invoice on your statement</div><div class="list">${l.map(saleRow).join('')}</div>
+        <div class="btn2"><button class="btn btn-light" data-act="ownPdf" data-v="${m}">Save as PDF</button><button class="btn btn-light" data-act="ownCsv" data-v="${m}">Save for Excel</button></div>
+        ${!busy && !st.done && !st.theirs ? `<div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="ownList" data-v="${m}">Prominent sends its own sales list</button></div>` : ''}
+        <p class="demo-note">Demo figures. Nothing is sent to Prominent.</p>
+      </div>` };
+  };
+
+  screens.ownerTerms = () => ({ nav: null, bar: '<button class="btn btn-primary" data-act="ownTerms">Save</button>', html: `${ownTop('My terms', 'What Prominent pays you')}
+      <div class="content with-bar">
+        <div class="field"><label for="ownPct">Percentage of sales, before VAT</label><div class="input-wrap"><input id="ownPct" inputmode="decimal" autocomplete="off" value="${String(terms.pct).replace('.', ',')}"><span style="padding-right:16px">%</span></div></div>
+        <div class="field"><label for="ownFixed">Fixed monthly fee in rand</label><div class="input-wrap"><span style="padding-left:16px">R</span><input id="ownFixed" inputmode="decimal" autocomplete="off" value="${terms.fixed ? String(terms.fixed).replace('.', ',') : ''}" placeholder="0"></div></div>
+        <div class="banner">Try different amounts here. Every month that is not invoiced yet changes with it. Nothing is agreed with Prominent yet.</div>
+      </div>` });
+
+  // Every button of the owner's screens. Returns true when it handled the tap.
+  function ownerAct(a, el) {
+    const v = el.dataset.v, top = msg => { render(); window.scrollTo(0, 0); if (msg) toast(msg); return true; };
+    switch (a) {
+      case 'ownMonth': ownMonth = v; render(); return true;
+      case 'ownOut': role = 'painter'; stack = stacks.painter || [{ name: 'home', p: {} }]; $('nav').querySelector('[data-act=logout]').click(); return true;
+      case 'ownList': stateOf(v).theirs = demoTheirs(v); return top('Prominent\'s list is in. The app compared every invoice.');
+      case 'ownFix': { const st = stateOf(stack[stack.length - 1].p.id); if (v) st.fix[el.dataset.id] = v; else delete st.fix[el.dataset.id]; render(); return true; }
+      case 'ownDone': { const x = agreed(v); if (x.open) return top('Settle every difference first.'); stateOf(v).done = { ...terms, net: x.net, list: x.list }; return top('Marked as invoiced.'); }
+      case 'ownTerms': {
+        const read = id => { const s = $(id).value.replace(/[R\s\u00A0]/g, '').replace(',', '.'); return s === '' ? 0 : /^\d+(\.\d+)?$/.test(s) ? +s : NaN; }, pct = read('ownPct'), fixed = round2(read('ownFixed'));
+        if (!(pct >= 0 && pct <= 10)) { toast('Type a percentage between 0 and 10.'); return true; }
+        if (!(fixed >= 0 && fixed < 1e7)) { toast('Type the monthly fee as an amount, like 15000.'); return true; }
+        terms.pct = pct; terms.fixed = fixed; store.set('pp_owner_terms', JSON.stringify(terms)); back(); toast('Saved.'); return true;
+      }
+      case 'ownPdf': saveFile(`PocketPainter statement ${v}.pdf`, () => ownerPdf(v)); return true;
+      case 'ownCsv': saveFile(`PocketPainter statement ${v}.csv`, () => ownerCsv(v)); return true;
+    }
+    return false;
+  }
+  function ownerCsv(m) {
+    const q = s => { s = String(s); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }, amt = n => n.toFixed(2).replace('.', ',');
+    const rows = [...sales(m)].reverse().map(s => [q(s.acct), q(s.name), q(s.no), q(s.date), q(s.shop), q(s.po || 'Counter, card scanned'), amt(s.net)].join(';'));
+    return new Blob(['\uFEFF' + ['Account number;Contractor;Invoice number;Date;Branch;Purchase order;Net amount before VAT', ...rows].join('\r\n') + '\r\n'], { type: 'text/csv' });
+  }
+  function ownerPdf(m) {
+    const X = 40, R = 555, pages = [], l = [...sales(m)].reverse(), st = stateOf(m), t = st.done || terms, net = sumNet(l), fee = feeOf(net, t); let ops, y;
+    const f = n => (Math.round(n * 100) / 100).toString();
+    const text = (s, x, yy, size = 9, bold = false, al = 'l') => { const w = textWidth(s, size, bold); ops.push(`BT 0 0 0 rg /F${bold ? 2 : 1} ${size} Tf ${f(al === 'r' ? x - w : x)} ${f(842 - yy)} Td (${pdfCodes(s).map(n => (n === 40 || n === 41 || n === 92 ? '\\' : '') + String.fromCharCode(n)).join('')}) Tj ET`); };
+    const line = (yy, w = 0.3) => ops.push(`${w} w 0 0 0 RG ${X} ${f(842 - yy)} m ${R} ${f(842 - yy)} l S`);
+    const cols = [[X + 4, 56], [X + 62, 118], [X + 184, 66], [X + 252, 56], [X + 312, 62], [X + 378, 62]];
+    const head = () => { ops.push(`.87 .88 .9 rg ${X} ${f(842 - y - 18)} ${R - X} 18 re f`); ['Account', 'Contractor', 'Invoice', 'Date', 'Branch', 'Order'].forEach((h, n) => text(h, cols[n][0], y + 12, 8.5, true)); text('Net amount', R - 4, y + 12, 8.5, true, 'r'); y += 18; };
+    const page = () => { ops = []; pages.push(ops); y = 44; };
+    page(); text('PocketPainter', X, y + 8, 18, true); text('SALES STATEMENT', R, y + 8, 14, true, 'r'); y += 28; text('To: Prominent Paints', X, y, 10); text(monthName(m), R, y, 11, true, 'r'); y += 14; line(y, 1.4); y += 16; head();
+    l.forEach(s => {
+      const cells = [s.acct, s.name, s.no, nice(s.date), s.shop.replace(' Paint Centre', ''), s.net < 0 ? 'Credit note' : s.po || 'Card scan'].map((c, n) => wrapText(c, 8.5, false, cols[n][1])), h = Math.max(...cells.map(c => c.length)) * 11 + 7;
+      if (y + h > 790) { page(); head(); }
+      cells.forEach((c, n) => c.forEach((q, k) => text(q, cols[n][0], y + 12 + k * 11, 8.5))); text((s.net < 0 ? '-' : '') + num(Math.abs(s.net)), R - 4, y + 12, 8.5, false, 'r'); y += h; line(y);
+    });
+    if (y > 660) page();
+    y += 24; [['Sales before VAT, less credit notes', net], [`${pctText(t.pct)} of sales`, fee.share], ...(t.fixed ? [['Fixed monthly fee', fee.fixed]] : [])].forEach(([n, v]) => { text(n, 300, y, 10); text(rand(v), R - 4, y, 10, false, 'r'); y += 16; });
+    y += 6; text('Fee before VAT', 300, y, 12, true); text(rand(fee.total), R - 4, y, 12, true, 'r');
+    y += 34; [...(st.done ? ['This is the list both sides agreed on.'] : ['Please check this list against your own sales and send your queries within 5 working days.', 'The final fee is worked out on the total we both agree on.']), 'Demo statement with made-up figures.'].forEach(s => { text(s, X, y, 9); y += 13; });
+    pages.forEach((p, n) => { ops = p; if (pages.length > 1) text(`Page ${n + 1} of ${pages.length}`, R, 818, 8.5, false, 'r'); });
+    return pdfFile(pages);
+  }
+
   // ================= ROUTER =================
   let stack = [];   // [{ name, p }]
   function go(name, p = {}, replace = false) {
@@ -1986,7 +2173,7 @@
     const s = screens[cur.name](cur.p);
     $('view').innerHTML = s.html + (s.bar ? `<div class="actionbar">${s.bar}</div>` : '');
     $('nav').hidden = !s.nav || !!s.bar;
-    document.body.classList.toggle('wide', role === 'pc');
+    document.body.classList.toggle('wide', role === 'pc' || (role === 'owner' && cur.name === 'owner'));
     $('strip').innerHTML = '<span>Demo: see it as</span>' + ROLES.map(([k, n]) => { const c = NOTES.filter(x => x.role === k && !x.read).length; return `<button data-role="${k}" class="${k === role ? 'on' : ''}">${n}${c ? `<i>${c}</i>` : ''}</button>`; }).join('');
     document.querySelectorAll('#nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === s.nav));
   }
@@ -2011,7 +2198,7 @@
     if (a === 'soon') return toast(`${el.dataset.what}: coming in the next layers.`);
     if (a === 'openCard') return $('cardSheet').classList.add('open');
     if (a === 'noteOk') { readNotes('painter', el.dataset.id); return render(); }
-    if (orderAct(a, el)) return;
+    if (ownerAct(a, el) || orderAct(a, el)) return;
     if (a === 'age') { const p = stack[stack.length - 1].p, v = el.dataset.v; if (v === 'all' || p.age === +v) delete p.age; else p.age = +v; return render(); }
     if (a === 'saveAcct') {
       const v = $('acctNo').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -2146,11 +2333,12 @@
     const cell = cellInput.value.replace(/\D/g, ''), pin = pinInput.value;
     if (cell.length !== 9) { loginError.textContent = 'Please enter your full cellphone number.'; return; }
     if (pin.length !== 4) { loginError.textContent = 'Your PIN is 4 numbers.'; return; }
-    if (cell !== USER.cell || pin !== USER.pin) { loginError.textContent = 'That number and PIN don\'t match. Try again.'; return; }
-    store.set('pp_logged_in', '1'); pinInput.value = '';
-    openApp();
+    const own = cell === OWNER.cell && pin === OWNER.pin;
+    if (!own && (cell !== USER.cell || pin !== USER.pin)) { loginError.textContent = 'That number and PIN don\'t match. Try again.'; return; }
+    store.set('pp_logged_in', own ? 'owner' : '1'); pinInput.value = '';
+    openApp(own);
   }
-  function openApp() { $('login').hidden = true; $('view').hidden = false; $('strip').hidden = false; tab('home'); }
+  function openApp(own) { $('login').hidden = true; $('view').hidden = false; $('strip').hidden = false; role = 'painter'; tab('home'); if (own) setRole('owner'); }
   $('loginBtn').addEventListener('click', login);
   $('forgotBtn').addEventListener('click', () => toast('PIN reset by SMS comes in a later layer.'));
   $('joinBtn').addEventListener('click', () => toast('Joining comes in the next layer.'));
@@ -2168,7 +2356,7 @@
   document.querySelector('[data-act="closeCard"]').addEventListener('click', () => $('cardSheet').classList.remove('open'));
 
   // ================= START =================
-  if (store.get('pp_logged_in') === '1') openApp(); else $('login').hidden = false;
+  if (store.get('pp_logged_in')) openApp(store.get('pp_logged_in') === 'owner'); else $('login').hidden = false;
 }
 </script>
 </body>
