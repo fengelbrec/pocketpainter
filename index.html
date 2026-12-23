@@ -225,7 +225,7 @@
   .tcard .lbl .nm { font-size: 10px; font-weight: 700; margin: 1px 0; text-transform: uppercase; }
   .tcard .paint { flex: 1; position: relative; }
   .tcard .paint::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 12px; background: inherit; clip-path: polygon(0 60%,5% 20%,9% 55%,14% 15%,19% 50%,25% 25%,31% 55%,37% 10%,43% 45%,50% 20%,56% 50%,62% 15%,68% 45%,74% 25%,80% 55%,86% 10%,92% 45%,100% 30%,100% 100%,0 100%); }
-  .photo-card { width: 100%; border-radius: 6px; display: block; aspect-ratio: 3 / 5; object-fit: cover; background: #eee; }
+  .photo-card { width: 100%; border-radius: 6px; display: block; aspect-ratio: 3 / 5; object-fit: cover; background: #eee; } .photo-card.land { aspect-ratio: auto; object-fit: contain; } .big-card:has(.land) { max-width: 100%; }
   .big-card { max-width: 260px; margin: 0 auto; }
   .big-card .tcard .lbl { font-size: 9px; }
   .big-card .tcard .lbl b { font-size: 12px; }
@@ -513,6 +513,9 @@
     'W-PGR': { name: 'Green',        hex: '#2F7A4A' },
   };
 
+  // Handwritten mixing cards leave out the W-. A code without a known name shows as the code only.
+  const tintOf = k => TINTS[k] || TINTS['W-' + k] || { name: '', hex: '#D9DEE4' };
+
   const SITES = [
     { id: 'newmarket', name: 'Newmarket Mall',        note: 'Phase 3 exterior',   area: 'Alberton' },
     { id: 'menlyn',    name: 'Menlyn Office Park',    note: 'Block C, walls + trims', area: 'Pretoria East' },
@@ -550,6 +553,18 @@
       store: 'Midrand Paint Centre', tinted: '2025-11-04', hex: '#ECE5D5',
       orders: [['2025-11-04', 20, 14]] },
   ];
+
+  // The contractor's own sites and mixing cards, only in the optional private.js
+  SITES.unshift(...((window.PP_PRIVATE || {}).sites || []));
+  COLOURS.unshift(...((window.PP_PRIVATE || {}).colours || []));
+  // A card can have its own amounts per tin size. Only a size that is not on the card is worked out from the card's main size.
+  const formulaFor = (c, size) => (c.formulas || {})[size] || c.formula.map(([k, v]) => [k, v * size / c.size]);
+  // A figure that is hard to read on a handwritten card: { size, k, opts }. That size can't be ordered until the painter picks the right one.
+  const unclear = (c, size) => c.unsure && !c.unsure.pick && (size === undefined || size === c.unsure.size) ? c.unsure : null;
+  function pickFigure(c, v) {
+    const { size, k } = c.unsure; c.unsure.pick = v;
+    [c.size === size && c.formula, (c.formulas || {})[size]].filter(Boolean).forEach(f => { f.find(x => x[0] === k)[1] = v; });
+  }
 
   // Made-up account. The real one comes from Prominent once the daily feed and secure logins exist.
   // Credit left = limit - owed on the last emailed statement - invoices emailed since then + confirmed payments.
@@ -670,8 +685,10 @@
     return { done, waiting, waitingSum: sum(waiting), chances };
   }
   const added = new Set();      // invoices whose rebate is already in the balance
-  let appCashAdded = false;     // this month's app cashback is in the balance
-  const appCash = () => appCashAdded ? 0 : cents(APP_SPEND_MONTH * tierFor(APP_SPEND_MONTH).pct / 100);
+  let appCashAdded = 0;         // this month's app cashback that is already in the balance
+  // Bought through the app this month: the starting figure plus every new invoice that belongs to an app order, before VAT
+  const appSpend = () => round2(APP_SPEND_MONTH + INVOICES.filter(i => !STARTING.includes(i) && (!i.fake || i.po) && i.date.slice(0, 7) === ACCOUNT.asOf.slice(0, 7)).reduce((t, i) => t + netOf(i.lines), 0));
+  const appCash = () => Math.max(0, cents(appSpend() * tierFor(appSpend()).pct / 100 - appCashAdded));
   const AGES = ['Current', '30 days', '60 days', '90+ days'];
   function account() {
     const sum = l => cents(l.reduce((t, x) => t + x.amount, 0));
@@ -728,9 +745,10 @@
   if (USER.logo) { $('cardLogo').src = USER.logo; $('cardLogo').alt = USER.business + ' logo'; $('cardLogo').hidden = false; $('cardBiz').hidden = true; }
 
   // ================= COLOUR CARD PICTURES =================
-  const formulaText = (c, sizeL) => c.formula.map(([k, v]) => `${k}=${fmtAmt(v * (sizeL || c.size) / c.size)}`).join(' ');
+  const formulaText = (c, sizeL) => formulaFor(c, sizeL || c.size).map(([k, v]) => `${k}=${fmtAmt(v)}`).join(' ');
+  const unclearHtml = (c, size) => (u => u ? `<div class="probbox" style="margin-top:14px"><b>One figure is hard to read</b><br>${u.k}${tintOf(u.k).name ? ` (${tintOf(u.k).name.toLowerCase()})` : ''} for ${u.size} L. Look at your own card and choose the right one. You can order ${u.size} L after that.<div class="btn2">${u.opts.map(v => `<button class="btn btn-light" data-act="figure" data-id="${c.id}" data-v="${v}">${fmtAmt(v).replace('.', ',')}</button>`).join('')}</div></div>` : '')(unclear(c, size));
   function cardPic(c) {
-    if (c.photo) return `<img class="photo-card" src="${esc(c.photo)}" alt="Tinting card for ${esc(c.name)}">`;
+    if (c.photo) return `<img class="photo-card${c.land ? ' land' : ''}" src="${esc(c.photo)}" alt="Tinting card for ${esc(c.name)}">`;
     return `<div class="tcard" role="img" aria-label="Tinting card for ${esc(c.name)}">
       <div class="lbl"><b>PROMINENT · ${esc(c.product)}</b><div class="nm">${esc(c.name)}</div>${esc(c.base)} ${c.size} L · Tinting shade<br>${esc(formulaText(c))}<br>${esc(c.store)} · Tinted ${esc(c.tinted)}</div>
       <div class="paint" style="background:${esc(c.hex)}"></div>
@@ -822,8 +840,8 @@
   screens.home = () => {
     const h = new Date().getHours();
     const part = h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
-    const tier = tierFor(APP_SPEND_MONTH), next = nextTier(APP_SPEND_MONTH);
-    const pct = next ? Math.min(100, (APP_SPEND_MONTH - tier.from) / (next.from - tier.from) * 100) : 100;
+    const tier = tierFor(appSpend()), next = nextTier(appSpend());
+    const pct = next ? Math.min(100, (appSpend() - tier.from) / (next.from - tier.from) * 100) : 100;
     const acc = account();
     const open = myOrders().filter(isOpen).reverse(), news = NOTES.filter((n, i, l) => n.role === 'painter' && !n.read && l.findIndex(x => x.role === 'painter' && !x.read && x.no === n.no) === i).slice(0, 3);
     return { nav: 'home', html: `
@@ -842,7 +860,7 @@
             <span class="tier"><span class="dot"></span>${tier.name} · ${tier.pct}%</span>
           </button>
           <div class="progress"><div style="width:${pct}%"></div></div>
-          <div class="progress-text">${next ? `${randWhole(next.from - APP_SPEND_MONTH)} more through the app this month to reach ${next.name} (${next.pct}% back)` : 'Top level reached this month'}</div>
+          <div class="progress-text">${next ? `${randWhole(next.from - appSpend())} more through the app this month to reach ${next.name} (${next.pct}% back)` : 'Top level reached this month'}</div>
           <div class="wallet-actions">
             <button class="solid" data-act="openCard">Show my card</button>
             <button data-act="soon" data-what="Spending your money back">Use it</button>
@@ -856,8 +874,8 @@
 
         <div class="section-title">This month</div>
         <div class="stats">
-          <div class="stat"><div class="k">Bought through the app</div><div class="v">${randWhole(APP_SPEND_MONTH)}</div></div>
-          <div class="stat"><div class="k">Earned back</div><div class="v">${rand(APP_SPEND_MONTH * tier.pct / 100)}</div></div>
+          <div class="stat"><div class="k">Bought through the app</div><div class="v">${randWhole(appSpend())}</div></div>
+          <div class="stat"><div class="k">Earned back</div><div class="v">${rand(cents(appSpend() * tier.pct / 100))}</div></div>
         </div>
 
         ${open.length || openCarts().length ? `<div class="section-title">Your orders <button data-go="orders">See all</button></div>
@@ -878,7 +896,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.15 · demo data</div>
+        <div class="version">PocketPainter · framework v0.16 · demo data</div>
       </div>` };
   };
 
@@ -936,7 +954,7 @@
         <p class="muted" style="margin:8px 4px 0">Invoices are added when Prominent emails them. The next statement checks this figure. Prominent has the final say on your credit.</p>
 
         <div class="section-title">For the demo</div>
-        <button class="btn btn-light" style="margin-bottom:10px" data-act="demoPop">Your bank emails a proof of payment</button>
+        <button class="btn btn-light" style="margin-bottom:10px" data-act="demoPop">Your bank emails a proof of payment</button>${account().owe - account().waiting > 0 ? '<button class="btn btn-light" style="margin-bottom:10px" data-act="demoPop" data-v="all">Your bank emails proof that you paid everything</button>' : ''}
         <label class="btn btn-light file-btn" style="text-align:center;margin-bottom:10px">Test with a real proof (PDF)<input type="file" accept="application/pdf,.pdf" data-act="testPop"></label>
         ${INVOICES.some(i => i.no === NEXT_INVOICE.no) ? '' : '<button class="btn btn-light" data-act="demoInvoice">A new invoice arrives by email</button>'}
         ${PAYMENTS.some(p => p.sentAt && !p.confirmed && !p.check) ? '<button class="btn btn-light" style="margin-top:10px" data-act="demoConfirm">Prominent confirms one payment</button>' : ''}
@@ -992,7 +1010,7 @@
       <div class="s ${d.onTime ? 'earn' : 'bad'}">${!d.onTime ? `Paid after ${nice(d.inv.due)}: no rebate` : added.has(d.inv.no) ? 'In your balance' : d.confirmed ? `Confirmed. Added on ${niceShort(monthEnd(d.date))}` : 'Waiting for Prominent to confirm the payment'}</div></div><div class="r">${rand(d.amount)}</div>${I.chev}</button>`;
 
   screens.cashback = () => {
-    const rb = rebates(), app = appCash(), waiting = cents(rb.waitingSum + app), tier = tierFor(APP_SPEND_MONTH);
+    const rb = rebates(), app = appCash(), waiting = cents(rb.waitingSum + app), tier = tierFor(appSpend());
     let bal = 0; const rows = [...CASHBACK].map(x => ({ ...x, bal: bal = cents(bal + x.amount) })).reverse();
     const early = CASHBACK.filter(x => /^Early/.test(x.text)).reduce((t, x) => t + x.amount, 0), appSum = CASHBACK.filter(x => /^App/.test(x.text)).reduce((t, x) => t + x.amount, 0), used = CASHBACK.filter(x => x.amount < 0).reduce((t, x) => t - x.amount, 0);
     return { nav: 'wallet', html: `
@@ -1005,7 +1023,7 @@
           <p class="muted" style="margin:0 2px 10px">These amounts include everything older, because payments settle your oldest invoice first.</p><button class="btn btn-green" data-go="pay">I've paid</button>` : ''}
 
         <div class="section-title">Waiting to be added</div>
-        ${waiting ? `<div class="list">${rb.waiting.map(rebateRow).join('')}${app ? `<div class="row"><div class="main"><div class="t">App cashback this month</div><div class="s">${tier.pct}% of ${randWhole(APP_SPEND_MONTH)} bought through the app<br>Added on ${niceShort(monthEnd(ACCOUNT.asOf))}</div></div><div class="r">${rand(app)}</div></div>` : ''}</div>` : '<p class="muted" style="margin:0 2px">Nothing is waiting.</p>'}
+        ${waiting ? `<div class="list">${rb.waiting.map(rebateRow).join('')}${app ? `<div class="row"><div class="main"><div class="t">App cashback this month</div><div class="s">${tier.pct}% of ${randWhole(appSpend())} bought through the app<br>Added on ${niceShort(monthEnd(ACCOUNT.asOf))}</div></div><div class="r">${rand(app)}</div></div>` : ''}</div>` : '<p class="muted" style="margin:0 2px">Nothing is waiting.</p>'}
         ${rb.done.some(d => !d.onTime) ? `<div class="section-title">Paid too late for a rebate</div><div class="list">${rb.done.filter(d => !d.onTime).map(rebateRow).join('')}</div>` : ''}
 
         <div class="section-title">Since ${niceShort(CASHBACK[0].date)}</div>
@@ -1131,7 +1149,7 @@
           const cs = COLOURS.filter(c => c.site === s.id);
           return `<button class="row" data-go="site" data-id="${s.id}">
             <div class="ic">${I.site}</div>
-            <div class="main"><div class="t">${esc(s.name)}</div><div class="s">${esc(s.note)} · ${cs.length} colour${cs.length === 1 ? '' : 's'}</div>
+            <div class="main"><div class="t">${esc(s.name)}</div><div class="s">${s.note ? esc(s.note) + ' · ' : ''}${cs.length} colour${cs.length === 1 ? '' : 's'}</div>
               <div class="site-dots">${cs.slice(0, 6).map(c => `<span style="background:${esc(c.hex)}"></span>`).join('')}</div></div>
             ${I.chev}</button>`; }).join('') || '<div class="row"><div class="main muted">No site or colour matches that search.</div></div>'}
         </div>
@@ -1143,7 +1161,7 @@
   screens.site = (p) => {
     const s = siteOf(p.id), cs = COLOURS.filter(c => c.site === s.id);
     return { nav: 'sites', html: `
-      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(s.name)}<small>${esc(s.note)} · ${esc(s.area)}</small></h1></header>
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(s.name)}<small>${esc([s.note, s.area].filter(Boolean).join(' · '))}</small></h1></header>
       <div class="content">
         <div class="section-title" style="margin-top:6px">${cs.length} colour card${cs.length === 1 ? '' : 's'} <button data-go="snap" data-site="${s.id}">+ Snap a card</button></div>
         <div class="card-grid">${cs.map(c => {
@@ -1159,19 +1177,20 @@
     return { nav: null, bar: `<button class="btn btn-primary" data-go="order" data-id="${c.id}">Order this colour</button>`, html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(c.name)}<small>${esc(s.name)}</small></h1></header>
       <div class="content with-bar">
-        <div class="big-card">${cardPic(c)}</div>
+        <div class="big-card">${cardPic(c)}</div>${unclearHtml(c)}
         <div class="section-title">Card details</div>
         <div class="facts">
           <div class="fact"><span>Product</span><span>${esc(c.product)}</span></div>
           <div class="fact"><span>Base</span><span>${esc(c.base)}</span></div>
-          <div class="fact"><span>Card size</span><span>${c.size} L</span></div>
+          ${c.formulas ? '' : `<div class="fact"><span>Card size</span><span>${c.size} L</span></div>`}
+          ${[['Colour code', c.code], ['Card number', c.cardNo], ['Tint group', c.group]].filter(x => x[1]).map(x => `<div class="fact"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}
           <div class="fact"><span>First tinted</span><span>${nice(c.tinted)}</span></div>
           <div class="fact"><span>Tinted at</span><span>${esc(c.store)}</span></div>
           <div class="fact"><span>Site</span><span>${esc(s.name)}</span></div>
         </div>
-        <div class="section-title">Tint formula (for ${c.size} L)</div>
-        <div class="facts" style="padding:12px 16px"><div class="formula">${c.formula.map(([k, v]) => `
-          <span class="sw" style="background:${TINTS[k].hex};border:1px solid #ddd"></span><span>${k} · ${TINTS[k].name}</span><span class="amt">${fmtAmt(v)}</span>`).join('')}</div></div>
+        ${(c.formulas ? Object.keys(c.formulas).map(Number).reverse() : [c.size]).map(z => `<div class="section-title">Tint formula (for ${z} L)</div>
+        <div class="facts" style="padding:12px 16px"><div class="formula">${formulaFor(c, z).map(([k, v]) => `
+          <span class="sw" style="background:${tintOf(k).hex};border:1px solid #ddd"></span><span>${k}${tintOf(k).name ? ` · ${tintOf(k).name}` : ''}</span><span class="amt">${unclear(c, z) && c.unsure.k === k ? c.unsure.opts.map(fmtAmt).join(' or ') + ' ?' : fmtAmt(v)}</span>`).join('')}</div></div>`).join('')}
         <div class="section-title">Order history · ${litres(c)} L in total</div>
         <div class="list">${[...c.orders].reverse().map(o => `
           <div class="row"><div class="main"><div class="t">${nice(o[0])}</div></div><div class="r">${o[2]} × ${o[1]} L</div></div>`).join('')}</div>
@@ -1194,7 +1213,8 @@
   // What the order looks like on paper, one row per item number and colour
   const linesOf = items => items.flatMap(it => {
     if (!it.colour) { const x = it.extra && extraOf(it.extra), name = itemName(it); return [{ code: x ? x.code : codeSeen(name), name, ctext: x ? 'PC' : '', qty: it.qty }]; }
-    const c = colourOf(it.colour), name = `${c.product} ${c.base} base ${it.size} L`;
+    const c = colourOf(it.colour), own = (c.items || {})[it.size], name = own ? own[1] : `${c.product} ${c.base} base ${it.size} L`;
+    if (own) return [{ code: own[0], name, ctext: c.name, colour: it.colour, size: it.size, qty: it.qty }, { code: own[2], name: own[3], ctext: c.name, qty: it.qty }];
     return [{ code: tintCode(c.product, c.base, it.size) || codeSeen(name), name, ctext: c.name, colour: it.colour, size: it.size, qty: it.qty }, { code: chargeCode(it.size), name: chargeName(it.size), ctext: c.name, qty: it.qty }];
   });
   function priceBook() {
@@ -1312,7 +1332,7 @@
   screens.order = (p) => {
     const c = colourOf(p.id), s = siteOf(c.site), lo = lastOrder(c);
     if (!pick || pick.colour !== p.id) pick = { colour: p.id, size: lo[1], qty: lo[2] };
-    return { nav: null, bar: `<div class="sum"><span>${esc(itemText(pick))}</span><b>${itemTotal(pick) === null ? 'No price yet' : `${rand(itemTotal(pick))} incl. VAT`}</b></div><button class="btn btn-primary" data-act="addItem">Add to my order</button>`, html: `
+    return { nav: null, bar: `<div class="sum"><span>${esc(itemText(pick))}</span><b>${itemTotal(pick) === null ? 'No price yet' : `${rand(itemTotal(pick))} incl. VAT`}</b></div><button class="btn btn-primary" data-act="addItem" ${unclear(c, pick.size) ? 'disabled' : ''}>Add to my order</button>`, html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Order paint<small>${esc(c.name)} · ${esc(s.name)}</small></h1></header>
       <div class="content with-bar">
         <div class="list"><div class="row" style="align-items:flex-start">
@@ -1323,6 +1343,7 @@
         <div class="chip-row">${[1, 5, 20].map(z => `<button class="chip ${pick.size === z ? 'on' : ''}" data-act="size" data-v="${z}">${z} L</button>`).join('')}</div>
         <div class="section-title">How many tins</div>
         <div class="stepper"><button data-act="qty" data-v="-1" aria-label="One less">−</button><output>${pick.qty}</output><button data-act="qty" data-v="1" aria-label="One more">+</button></div>
+        ${unclearHtml(c, pick.size)}
         <p class="muted" style="margin:14px 2px 0">${priceNote(pick)}</p>
       </div>` };
   };
@@ -1384,7 +1405,7 @@
           <div class="fact"><span>Total${noPrice(cart) ? ` so far, ${toCome(cart)}` : ''}</span><span>${rand(total)}</span></div>
         </div>
         <button class="btn btn-light" style="margin-top:12px" data-go="po" data-site="${cart.site}">See the purchase order</button>
-        <p class="muted" style="margin-top:12px">${tints.length ? 'Your ticks and the tinter\'s formula check are saved with the order, so everyone is protected if there is a question later. ' : ''}This order earns about ${rand(total * tierFor(APP_SPEND_MONTH).pct / 100)} back.</p>
+        <p class="muted" style="margin-top:12px">${tints.length ? 'Your ticks and the tinter\'s formula check are saved with the order, so everyone is protected if there is a question later. ' : ''}This order earns about ${rand(round2(netOf(L(cart)) * tierFor(round2(appSpend() + netOf(L(cart)))).pct / 100))} app cashback, plus ${REBATE_PCT}% if you pay on time.</p>
       </div>` };
   };
 
@@ -1439,7 +1460,7 @@
           <span style="margin-top:6px">The store only starts after you accept.</span>
           <div class="btn2"><button class="btn btn-green" data-act="okPrice" data-id="${o.no}">Accept price</button><button class="btn btn-light" data-act="askCancel" data-id="${o.no}">Cancel order</button></div></div>` : ''}
         ${stepsHtml(o)}
-        ${photos.length ? `<div class="section-title">New colour cards from the store</div><div class="card-grid">${photos.map(([it, ph]) => `<div class="ccard">${ph === 'demo' ? cardPic({ ...colourOf(it.colour), photo: '', size: it.size, formula: colourOf(it.colour).formula.map(([k, v]) => [k, v * it.size / colourOf(it.colour).size]), store: o.storeName, tinted: todayIso() }) : `<img class="photo-card" src="${esc(ph)}" alt="New card for ${esc(itemName(it))}">`}<div class="t">${esc(itemName(it))}</div></div>`).join('')}</div>` : ''}
+        ${photos.length ? `<div class="section-title">New colour cards from the store</div><div class="card-grid">${photos.map(([it, ph]) => `<div class="ccard">${ph === 'demo' ? cardPic({ ...colourOf(it.colour), photo: '', size: it.size, formula: formulaFor(colourOf(it.colour), it.size), formulas: null, store: o.storeName, tinted: todayIso() }) : `<img class="photo-card" src="${esc(ph)}" alt="New card for ${esc(itemName(it))}">`}<div class="t">${esc(itemName(it))}</div></div>`).join('')}</div>` : ''}
         ${chatHtml(o)}
         <div class="section-title">What you ordered</div>
         <div class="list">${o.items.map(it => `<div class="row">${itemPic(it)}<div class="main"><div class="t">${esc(itemName(it))}</div><div class="s">${it.colour ? esc(colourOf(it.colour).product) : ''}</div></div><div class="r">${it.qty}${it.colour ? ` × ${it.size} L` : ''}</div></div>`).join('')}
@@ -1589,9 +1610,9 @@
   screens.tinter = (p) => {
     const o = orderOf(p.id), it = o.items[p.item], c = colourOf(it.colour), key = tintKey(o.no, p.item);
     const tc = tintCheck[key] || (tintCheck[key] = { vals: {}, checked: false }), done = !!o.cards[p.item];
-    const need = v => v * it.size / c.size;
-    const right = (k, v) => String(tc.vals[k] ?? '').trim() !== '' && Math.abs(+String(tc.vals[k]).replace(',', '.') - need(v)) < 0.01;
-    const allOk = tc.checked && c.formula.every(([k, v]) => right(k, v));
+    const mix = formulaFor(c, it.size);
+    const right = (k, v) => String(tc.vals[k] ?? '').trim() !== '' && Math.abs(+String(tc.vals[k]).replace(',', '.') - v) < 0.01;
+    const allOk = tc.checked && mix.every(([k, v]) => right(k, v));
     const bar = done ? '<button class="btn btn-green" data-act="back">Done: back to the order</button>'
       : allOk ? `<label class="btn btn-green file-btn" style="text-align:center;margin:0">Tinted: photograph the new card<input type="file" accept="image/*" capture="environment" data-act="tintPhoto" data-id="${o.no}" data-i="${p.item}"></label>`
       : `<button class="btn btn-primary" data-act="checkFormula" data-key="${key}">Check the formula</button>`;
@@ -1600,12 +1621,12 @@
       <div class="content with-bar two"><div>
         <div class="tinter-head"><b>${it.qty} × ${it.size} L</b>${esc(c.product)} · ${esc(c.base)} base<br>Site: ${esc(o.siteName)} · Painter confirmed the colour ✓</div>
         <div class="section-title">The painter's card</div>
-        <div style="max-width:180px;margin:0 auto">${cardPic(c)}</div>
+        <div style="max-width:${c.land ? 420 : 180}px;margin:0 auto">${cardPic(c)}</div>
       </div><div>
         <div class="section-title">Formula from the tinting machine</div>
         <p class="muted" style="margin:-4px 0 10px">For one ${it.size} L tin. The app compares it with the card.</p>
-        ${c.formula.map(([k, v]) => { const state = tc.checked ? (right(k, v) ? 'ok' : 'bad') : '';
-          return `<div class="fcheck ${state}"><div class="n">${k}<small>${TINTS[k].name}</small></div><input type="text" inputmode="decimal" data-tint="${k}" data-key="${key}" value="${esc(tc.vals[k] ?? '')}" aria-label="${k} amount" ${done ? 'disabled' : ''}><div class="res">${state === 'ok' ? '✅' : state === 'bad' ? '❌' : ''}</div></div>`; }).join('')}
+        ${mix.map(([k, v]) => { const state = tc.checked ? (right(k, v) ? 'ok' : 'bad') : '';
+          return `<div class="fcheck ${state}"><div class="n">${k}<small>${tintOf(k).name}</small></div><input type="text" inputmode="decimal" data-tint="${k}" data-key="${key}" value="${esc(tc.vals[k] ?? '')}" aria-label="${k} amount" ${done ? 'disabled' : ''}><div class="res">${state === 'ok' ? '✅' : state === 'bad' ? '❌' : ''}</div></div>`; }).join('')}
         ${tc.checked && !allOk ? `<div class="warn"><b>Stop. The formula does not match the painter's card.</b> Don't tint. Check the machine, or tell the painter there is a problem.</div>` : ''}
         ${done ? '<div class="banner" style="background:var(--green-soft);color:var(--green);margin-top:12px"><b>Tinted.</b> The new card is saved for the painter.</div>' : allOk ? '<div class="banner" style="background:var(--green-soft);color:var(--green);margin-top:12px"><b>Formula matches the card.</b> Safe to tint. Then photograph the new card.</div>' : ''}
         ${done ? '' : `<div class="demobox"><b>For the demo</b>${allOk ? `<button class="btn btn-light" data-act="demoCard" data-id="${o.no}" data-i="${p.item}">Use a sample photo of the new card</button>` : `<button class="btn btn-light" data-act="fillMachine" data-key="${key}">Fill in from the machine</button><p class="muted" style="margin:8px 0 0">Change one number and tap Check to see the warning.</p>`}</div>`}
@@ -1623,6 +1644,7 @@
     const tell = (title, text) => notify(['painter'], o, title, text);
     switch (a) {
       case 'size': pick.size = +v; return show();
+      case 'figure': { const c = colourOf(el.dataset.id); pickFigure(c, +v); store.set('pp_figures', JSON.stringify({ ...figures(), [c.id]: +v })); return show('Saved on this phone.'); }
       case 'qty': pick.qty = Math.max(1, Math.min(99, pick.qty + +v)); return show();
       case 'addItem': {
         const site = colourOf(pick.colour).site, cart = cartFor(site), same = cart.items.find(i => i.colour === pick.colour && i.size === pick.size);
@@ -1727,7 +1749,7 @@
         o.problem = { reason: p.reason, note: (p.note || '').trim() }; say(o, `Problem: ${o.problem.reason}.${o.problem.note ? ' ' + o.problem.note : ''}`); p.prob = false; p.reason = p.note = '';
         tell(`Problem with ${o.no}`, o.problem.reason + '. Tap to choose what to do.'); return top('The painter is told.');
       case 'solved': o.problem = null; say(o, 'The problem is solved. We are carrying on.'); tell(`${o.no}: problem solved`, 'The store is carrying on with your order.'); return top('The painter is told.');
-      case 'fillMachine': { const [no, i] = el.dataset.key.split('#'), it = orderOf(no).items[i], c = colourOf(it.colour); tintCheck[el.dataset.key] = { vals: Object.fromEntries(c.formula.map(([k, x]) => [k, fmtAmt(x * it.size / c.size)])), checked: false }; return show(); }
+      case 'fillMachine': { const [no, i] = el.dataset.key.split('#'), it = orderOf(no).items[i], c = colourOf(it.colour); tintCheck[el.dataset.key] = { vals: Object.fromEntries(formulaFor(c, it.size).map(([k, x]) => [k, fmtAmt(x)])), checked: false }; return show(); }
       case 'checkFormula': tintCheck[el.dataset.key].checked = true; return show();
       case 'demoCard': cardDone(el.dataset.id, +el.dataset.i, 'demo'); return true;
     }
@@ -1894,6 +1916,8 @@
     d.orders.forEach(o => { o.lines = o.items.flatMap(it => linesOf([it]).filter(l => !/^Colour charge/.test(l.name)).map(l => ({ ...l, price: net(it.price) }))); o.items.forEach(it => { delete it.price; }); if (o.ask) { o.ask = null; o.status = 'Sent'; delete o.times.Accepted; } });
     d.invoices.forEach(i => { i.lines = i.lines.map(l => { const c = l.colour && colourOf(l.colour), name = c ? `${c.product} ${c.base} base ${l.size} L` : l.item, x = EXTRAS.find(e => thing(e.name) === thing(name)); return { code: c ? tintCode(c.product, c.base, l.size) : x ? x.code : '', name, ctext: c ? c.name.toUpperCase() : 'PC', colour: l.colour, size: l.size, qty: l.qty, price: net(l.price) }; }); });
   }
+  const figures = () => { try { return JSON.parse(store.get('pp_figures')) || {}; } catch (e) { return {}; } };
+  Object.entries(figures()).forEach(([id, v]) => { const c = COLOURS.find(x => x.id === id); if (c && c.unsure && c.unsure.opts.includes(v)) pickFigure(c, v); });
   (function loadSaved() {
     try {
       const d = JSON.parse(store.get('pp_saved') || 'null'); if (!d || ![1, 2].includes(d.v)) return;
@@ -2225,7 +2249,7 @@
     }
     if (a === 'demoInvoice') { receiveInvoice(NEXT_INVOICE); render(); window.scrollTo(0, 0); return; }
     if (a === 'demoPop') {
-      const amount = DEMO_POPS[PAYMENTS.filter(p => p.demo).length % DEMO_POPS.length];
+      const amount = el.dataset.v === 'all' ? cents(account().owe - account().waiting) : DEMO_POPS[PAYMENTS.filter(p => p.demo).length % DEMO_POPS.length];
       const pay = addPayment({ via: 'bank', demo: true, date: todayIso(), amount, proof: 'Proof of payment.pdf' });
       NOTICES.unshift({ pay: pay.id }); return tab('home');
     }
@@ -2246,7 +2270,7 @@
     }
     if (a === 'monthEnd') {
       const list = rebates().waiting.filter(d => d.confirmed), months = [...new Set(list.map(d => monthEnd(d.date)))].sort(), app = appCash(), before = wallet(), name = iso => 'January February March April May June July August September October November December'.split(' ')[+iso.slice(5, 7) - 1];
-      if (app) { const d = monthEnd(ACCOUNT.asOf); CASHBACK.push({ date: d, text: `App cashback, ${name(d)}`, note: `${tierFor(APP_SPEND_MONTH).pct}% of ${randWhole(APP_SPEND_MONTH)} bought through the app`, amount: app }); appCashAdded = true; }
+      if (app) { const d = monthEnd(ACCOUNT.asOf); CASHBACK.push({ date: d, text: `App cashback, ${name(d)}`, note: `${tierFor(appSpend()).pct}% of ${randWhole(appSpend())} bought through the app`, amount: app }); appCashAdded = cents(appCashAdded + app); }
       months.forEach(m => { const l = list.filter(d => monthEnd(d.date) === m); CASHBACK.push({ date: m, text: `Early payment rebate, ${name(m)}`, note: `${REBATE_PCT}% on ${l.map(d => d.inv.no).join(', ')}`, amount: cents(l.reduce((t, d) => t + d.amount, 0)) }); });
       list.forEach(d => added.add(d.inv.no)); CASHBACK.sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
       render(); window.scrollTo(0, 0); return toast(`${rand(wallet() - before)} added to your money back.`);
