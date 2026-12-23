@@ -639,13 +639,13 @@
       payDraft = { amount: x.amount ? x.amount.toFixed(2) : '', date: x.date || todayIso(), proof: file.name, photo: x.photo || '' };
       go('pay'); return toast('The proof is saved, but not everything could be read. Please fill in the rest.');
     }
-    const check = x.date <= ACCOUNT.statement.date ? 'old' : !/prominent/i.test(x.payee) ? 'payee' : '';
+    const check = !/prominent/i.test(x.payee) ? 'payee' : x.date <= ACCOUNT.statement.date ? 'old' : '';
     const pay = addPayment({ via: 'bank', date: x.date, amount: x.amount, proof: file.name, photo: x.photo, payee: x.payee, ref: x.ref, trace: x.trace, check });
     if (check) pay.sentAt = '';
     NOTICES.unshift({ pay: pay.id }); tab('home'); toast('Proof of payment read.');
   }
 
-  const payState = p => p.check === 'old' ? 'Older payment, not counted' : p.check === 'payee' ? 'Please check this one' : p.confirmed ? 'Confirmed by Prominent' : p.sentAt ? 'Sent to Prominent' : 'Proof still needed';
+  const payState = p => p.check === 'other' ? 'Not for Prominent' : p.check === 'old' ? 'Older payment, not counted' : p.check === 'payee' ? 'Please check this one' : p.confirmed ? 'Confirmed by Prominent' : p.sentAt ? 'Sent to Prominent' : 'Proof still needed';
   const payRow = p => `<button class="row" data-go="payment" data-id="${p.id}"><div class="main"><div class="t">${payState(p)}</div><div class="s">${nice(p.date)}<br>${p.proof ? 'Proof of payment saved' : 'No proof yet'}</div></div>
       <div class="r${p.confirmed ? ' paid' : ''}">${rand(p.amount)}</div>${I.chev}</button>`;
   function addPayment(p) {
@@ -715,7 +715,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.6 · demo data</div>
+        <div class="version">PocketPainter · framework v0.6.1 · demo data</div>
       </div>` };
   };
 
@@ -749,8 +749,8 @@
           <div class="row sumrow"><div class="main"><div class="t">${pick === null ? 'Total you owe' : `Total ${AGES[pick].toLowerCase()}`}</div></div><div class="r">${rand(bal)}</div></div>
         </div>
 
-        <div class="section-title">Payments ${PAYMENTS.length ? `<span class="muted">${rand(cents(a.paid + a.waiting))} since ${niceShort(ACCOUNT.statement.date)}</span>` : ''}</div>
-        <div class="list">${[...PAYMENTS].reverse().map(payRow).join('')}
+        <div class="section-title">Payments ${a.paid + a.waiting ? `<span class="muted">${rand(cents(a.paid + a.waiting))} since ${niceShort(ACCOUNT.statement.date)}</span>` : ''}</div>
+        <div class="list">${[...PAYMENTS].reverse().filter(p => p.check !== 'other').map(payRow).join('')}
           <div class="row"><div class="main"><div class="t">Confirmed by Prominent</div><div class="s">${nice(ACCOUNT.lastPayment.date)} · on your last statement</div></div>
           <div class="r paid">${rand(ACCOUNT.lastPayment.amount)}</div></div></div>
 
@@ -820,15 +820,18 @@
       ['Confirmed by Prominent', p.confirmed ? 'Added to your credit' : 'Your credit goes up when they confirm'],
     ];
     const at = p.confirmed ? 3 : p.sentAt ? 2 : 1;
-    if (p.check) steps[1] = ['Not sent to Prominent', p.check === 'old' ? 'It is already part of your last statement' : 'Waiting for you to check it'];
+    if (p.check) steps[1] = ['Not sent to Prominent', p.check === 'old' ? 'It is already part of your last statement' : p.check === 'other' ? 'You set this one aside' : 'Waiting for you to check it'];
+    if (p.check === 'other') steps.length = 2;
     return { nav: 'home', html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Payment ${rand(p.amount)}<small>${nice(p.date)}</small></h1></header>
       <div class="content">
         <div class="steps">${steps.map((x, i) => `<div class="step ${i < at ? 'done' : i === at ? 'now' : ''}"><span class="b">${i < at ? '✓' : i + 1}</span><div><div class="t">${x[0]}</div><div class="s">${x[1]}</div></div></div>`).join('')}</div>
         ${p.check === 'old' ? `<div class="banner" style="margin:12px 0 0">This payment is from before your ${niceShort(ACCOUNT.statement.date)} statement, so it does not change your credit.</div>
           <button class="btn btn-light" style="margin-top:10px" data-act="payToday" data-id="${p.id}">Demo: pretend it was paid today</button>` : ''}
+        ${p.check === 'other' ? `<div class="banner" style="margin:12px 0 0">This is not a payment to Prominent. It does not change your statement or credit.</div>` : ''}
         ${p.check === 'payee' ? `<div class="warnbox">This was paid to ${esc(p.payee || 'someone the app could not read')}. Is it a payment to Prominent?</div>
-          <button class="btn btn-green" style="margin-top:10px" data-act="payOk" data-id="${p.id}">Yes, send it to Prominent</button>` : ''}
+          <button class="btn btn-green" style="margin-top:10px" data-act="payOk" data-id="${p.id}">Yes, send it to Prominent</button>
+          <button class="btn btn-light" style="margin-top:10px" data-act="payNo" data-id="${p.id}">No, set it aside</button>` : ''}
         ${p.payee ? `<div class="section-title">What the app read</div>
         <div class="facts"><div class="fact"><span>Amount</span><span>${rand(p.amount)}</span></div><div class="fact"><span>Date paid</span><span>${nice(p.date)}</span></div>
           <div class="fact"><span>Paid to</span><span>${esc(p.payee)}</span></div>${p.ref ? `<div class="fact"><span>Reference</span><span>${esc(p.ref)}</span></div>` : ''}</div>` : ''}
@@ -1212,6 +1215,7 @@
       NOTICES.unshift({ pay: pay.id }); return tab('home');
     }
     if (a === 'dismiss') { NOTICES.splice(NOTICES.findIndex(n => n.pay === el.dataset.id), 1); return render(); }
+    if (a === 'payNo') { PAYMENTS.find(x => x.id === el.dataset.id).check = 'other'; const n = NOTICES.findIndex(x => x.pay === el.dataset.id); if (n >= 0) NOTICES.splice(n, 1); render(); window.scrollTo(0, 0); return toast('Set aside. It does not count as a payment to Prominent.'); }
     if (a === 'payOk' || a === 'payToday') {
       const p = PAYMENTS.find(x => x.id === el.dataset.id), now = new Date();
       if (a === 'payToday') p.date = todayIso();
