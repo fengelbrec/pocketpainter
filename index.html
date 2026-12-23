@@ -382,6 +382,11 @@
   .refbox { border: 3px solid #0F1A24; border-radius: 6px; padding: 10px 12px; margin: 12px 0; text-align: center; background: #fff; color: #0F1A24; overflow-wrap: anywhere; } .refbox span { display: block; font-size: 12px; } .refbox b { display: block; font-size: 25px; line-height: 1.2; font-weight: 800; } .refbox small { display: block; font-size: 12px; font-weight: 700; margin-top: 4px; }
   button.wallet-row { width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; } .wallet .wallet-row .amount { margin-bottom: 0; } .wallet .see-stmt { display: block; margin: 4px 0 14px; white-space: nowrap; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .earnbox { background: var(--green-soft); color: #0B5C2B; border-radius: 16px; padding: 14px; font-size: 14px; margin-bottom: 8px; } .earnbox b { font-size: 16px; }
+  .grid { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid #B9C3CF; border-radius: 14px; overflow: hidden; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .grid th, .grid td { border-right: 1px solid #B9C3CF; border-bottom: 1px solid #B9C3CF; padding: 11px 7px; text-align: right; white-space: nowrap; } .grid tr > :last-child { border-right: 0; } .grid tr:last-child > * { border-bottom: 0; }
+  .grid thead th { background: var(--blue-soft); color: var(--blue-dark); font-size: 12px; font-weight: 600; white-space: normal; vertical-align: bottom; } .grid tr > :first-child { text-align: left; } .grid tbody th { font-weight: 600; } .grid .c { text-align: center; }
+  .grid small { display: block; font-size: 12px; font-weight: 600; color: #A30B18; } .grid td.good { color: var(--green); font-weight: 700; } .grid td.none { color: var(--grey); } .grid tr.sum > * { background: #F4F6F9; font-weight: 700; }
+  @media (max-width: 350px) { .grid { font-size: 11.5px; } .grid th, .grid td { padding: 10px 4px; } .grid thead th { font-size: 10.5px; } }
   .row .s.earn { color: var(--green); font-weight: 600; }
   .po-title { text-align: center; font-size: 18px; font-weight: 700; letter-spacing: 1px; margin-top: 14px; }
   .po .p-info b { overflow-wrap: anywhere; }
@@ -679,10 +684,14 @@
       if (need > 0.004) open.push({ inv, left: need }); else { const onTime = date <= inv.due; done.push({ inv, date, confirmed, pay, onTime, amount: onTime ? rebateOf(inv) : 0 }); }
     });
     const waiting = done.filter(d => d.amount && !added.has(d.inv.no)), sum = l => cents(l.reduce((t, x) => t + x.amount, 0));
-    // What can still be earned: everything older must be paid too, because the oldest is settled first
-    let toPay = 0; const chances = [];
-    open.forEach(o => { toPay = cents(toPay + o.left); if (o.inv.due < ACCOUNT.asOf) return; const c = chances.find(x => x.due === o.inv.due) || (chances.push({ due: o.inv.due, back: 0, list: [] }), chances[chances.length - 1]); c.pay = toPay; c.back = cents(c.back + rebateOf(o.inv)); c.list.push(o); });
-    return { done, waiting, waitingSum: sum(waiting), chances };
+    // What is still open, one line per due date. Late invoices are in the list too, because they are paid first, but they earn nothing.
+    const owing = [];
+    open.forEach(o => {
+      const late = o.inv.due < ACCOUNT.asOf, g = owing.find(x => x.due === o.inv.due) || (owing.push({ due: o.inv.due, late, count: 0, pay: 0, back: 0 }), owing[owing.length - 1]);
+      g.count++; g.pay = cents(g.pay + o.left); if (!late) g.back = cents(g.back + rebateOf(o.inv));
+    });
+    owing.sort((a, b) => a.due < b.due ? -1 : 1);
+    return { done, waiting, waitingSum: sum(waiting), owing };
   }
   const added = new Set();      // invoices whose rebate is already in the balance
   let appCashAdded = 0;         // this month's app cashback that is already in the balance
@@ -896,7 +905,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.16 · demo data</div>
+        <div class="version">PocketPainter · framework v0.17 · demo data</div>
       </div>` };
   };
 
@@ -1019,8 +1028,11 @@
         <div class="wallet"><div class="label">Money back balance</div><div class="amount">${rand(wallet())}</div>
           <div class="owe"><span>Still waiting<b>${rand(waiting)}</b></span><span>With what is waiting<b>${rand(wallet() + waiting)}</b></span></div></div>
 
-        ${rb.chances.length ? `<div class="section-title">Pay on time and get ${REBATE_PCT}% back</div>${rb.chances.map(c => `<div class="earnbox">Pay <b>${rand(c.pay)}</b> by <b>${nice(c.due)}</b><br>and get <b>${rand(c.back)}</b> back on ${c.list.length} invoice${c.list.length === 1 ? '' : 's'}.</div>`).join('')}
-          <p class="muted" style="margin:0 2px 10px">These amounts include everything older, because payments settle your oldest invoice first.</p><button class="btn btn-green" data-go="pay">I've paid</button>` : ''}
+        ${rb.owing.length ? `<div class="section-title">Pay on time and get ${REBATE_PCT}% back</div>
+          <table class="grid"><thead><tr><th scope="col">Pay by</th><th scope="col" class="c">Invoices</th><th scope="col">Amount to pay</th><th scope="col">You get back</th></tr></thead><tbody>
+          ${rb.owing.map(g => `<tr><th scope="row">${nice(g.due)}${g.late ? '<small>Overdue</small>' : ''}</th><td class="c">${g.count}</td><td>${rand(g.pay)}</td><td class="${g.late ? 'none' : 'good'}">${rand(g.back)}</td></tr>`).join('')}
+          <tr class="sum"><th scope="row">Total</th><td class="c">${rb.owing.reduce((t, g) => t + g.count, 0)}</td><td>${rand(cents(rb.owing.reduce((t, g) => t + g.pay, 0)))}</td><td class="good">${rand(cents(rb.owing.reduce((t, g) => t + g.back, 0)))}</td></tr></tbody></table>
+          <p class="muted" style="margin:8px 2px 10px">Your payments settle the oldest invoice first${rb.owing.some(g => g.late) ? ', so pay the overdue amount too' : ''}.</p><button class="btn btn-green" data-go="pay">I've paid</button>` : ''}
 
         <div class="section-title">Waiting to be added</div>
         ${waiting ? `<div class="list">${rb.waiting.map(rebateRow).join('')}${app ? `<div class="row"><div class="main"><div class="t">App cashback this month</div><div class="s">${tier.pct}% of ${randWhole(appSpend())} bought through the app<br>Added on ${niceShort(monthEnd(ACCOUNT.asOf))}</div></div><div class="r">${rand(app)}</div></div>` : ''}</div>` : '<p class="muted" style="margin:0 2px">Nothing is waiting.</p>'}
