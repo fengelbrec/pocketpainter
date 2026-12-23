@@ -665,13 +665,13 @@
     NOTICES.unshift({ pay: pay.id }); tab('home'); toast('Proof of payment read.');
   }
 
-  const payState = p => p.check === 'other' ? 'Not for Prominent' : p.check === 'old' ? 'Older payment, not counted' : p.check === 'ref' ? 'Please check this one' : p.confirmed ? 'Confirmed by Prominent' : p.sentAt ? 'Sent to Prominent' : 'Typed in by you';
+  const payState = p => p.check === 'other' ? 'Not for Prominent' : p.check === 'old' ? 'Older payment, not counted' : p.check === 'ref' ? 'Please check this one' : p.confirmed ? 'Confirmed by Prominent' : p.sentAt ? (p.proof ? 'Sent to Prominent' : 'Prominent told, no proof') : 'Typed in by you';
   const payRow = p => `<button class="row" data-go="payment" data-id="${p.id}"><div class="main"><div class="t">${payState(p)}</div><div class="s">${nice(p.date)}<br>${p.proof ? 'Proof of payment saved' : 'No proof yet'}</div></div>
       <div class="r${p.confirmed ? ' paid' : ''}">${rand(p.amount)}</div>${I.chev}</button>`;
   const clock = () => { const n = new Date(); return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`; };
   function addPayment(p) {
     const now = new Date(), time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const pay = { id: 'P' + (PAYMENTS.length + 1), confirmed: false, addedAt: time, sentAt: p.proof ? time : '', ...p };
+    const pay = { id: 'P' + (PAYMENTS.length + 1), confirmed: false, addedAt: time, sentAt: time, ...p };
     PAYMENTS.push(pay); return pay;
   }
 
@@ -736,7 +736,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.8 · demo data</div>
+        <div class="version">PocketPainter · framework v0.8.1 · demo data</div>
       </div>` };
   };
 
@@ -815,7 +815,7 @@
         <div class="field"><label for="payAmount">Amount you paid</label><div class="input-wrap"><span class="prefix">R</span><input id="payAmount" inputmode="decimal" autocomplete="off" placeholder="Type the amount" value="${esc(payDraft.amount)}"></div>
           ${a.groups.length ? `<p class="muted" style="margin:6px 2px 0">${rand(a.groups[0].total)} is due on ${nice(a.groups[0].due)}. You can pay in parts: save each payment on its own.</p>` : ''}</div>
         <div class="field"><label for="payDate">Date you paid</label><div class="input-wrap"><input id="payDate" type="date" value="${esc(payDraft.date)}"></div></div>
-        <p class="muted">${payDraft.proof ? '' : 'Without a PDF, the payment is saved as your own note. You can add the PDF later. '}This does not move any money.</p>
+        <p class="muted">${payDraft.proof ? '' : 'Without a PDF, the app tells Prominent finance the amount and date, and that there is no proof yet. You can add the PDF later. '}This does not move any money.</p>
       </div>` };
   };
 
@@ -838,8 +838,8 @@
   screens.payment = (sp) => {
     const p = PAYMENTS.find(x => x.id === sp.id);
     const steps = [
-      [p.via === 'bank' ? 'Proof received from your bank' : p.proof ? 'Proof added by you' : 'Payment typed in by you', p.via === 'bank' ? `Emailed to the app at ${p.addedAt} and saved` : p.proof ? 'Saved in the app' : 'Saved as your own note'],
-      ['Sent to Prominent finance', p.sentAt ? `Emailed by the app at ${p.sentAt}` : 'Only once you add the PDF'],
+      [p.via === 'bank' ? 'Proof received from your bank' : p.proof ? 'Proof added by you' : 'Payment typed in by you', p.via === 'bank' ? `Emailed to the app at ${p.addedAt} and saved` : p.proof ? 'Saved in the app' : 'Saved in the app'],
+      p.proof ? ['Sent to Prominent finance', `Emailed by the app at ${p.sentAt}`] : ['Prominent finance told', `Emailed by the app at ${p.sentAt}, without a proof`],
       ['Confirmed by Prominent', p.confirmed ? 'Added to your credit' : 'Your credit goes up when they confirm, or on your next statement'],
     ];
     const at = p.confirmed ? 3 : p.sentAt ? 2 : 1;
@@ -870,6 +870,10 @@
         : p.photo ? `<img src="${esc(p.photo)}" alt="Proof of payment" style="width:100%;border-radius:12px;display:block">`
         : p.proof ? `<div class="banner" style="overflow-wrap:anywhere">Saved: ${esc(p.proof)}</div>`
         : `<label class="btn btn-primary file-btn" style="text-align:center">Add the PDF<input type="file" accept="application/pdf,.pdf" data-act="lateProof" data-id="${p.id}"></label>`}
+        ${p.sentAt && !p.demo ? `<div class="section-title">What Prominent finance receives</div>
+        <div class="paper"><b>Payment from ${esc(USER.business)}, ${esc(acctNo())}</b>
+          <p style="margin:8px 0">Amount: ${rand(p.amount)}<br>Date paid: ${nice(p.date)}<br>Reference: ${esc(acctNo())}</p>
+          <p style="margin:8px 0 0">${p.proof ? 'The proof of payment is attached as a PDF.' : '<b>No proof of payment is attached.</b> The contractor typed this in. Please check your bank account before you add it.'}</p></div>` : ''}
         ${p.sentAt && !p.confirmed ? `<div class="section-title">For the demo</div><button class="btn btn-light" data-act="demoConfirm" data-id="${p.id}">Prominent confirms this payment</button>` : ''}
         <p class="demo-note">Demo only. No email is really sent.</p>
       </div>` };
@@ -1245,10 +1249,11 @@
       const amount = readMoney(payDraft.amount);
       if (!amount) return toast('Please enter the amount you paid, like 5000 or 5000,50.');
       if (!payDraft.date) return toast('Please choose the date you paid.');
+      if (!acctNo()) { go('account'); return toast('First add your Prominent account number, so they know whose payment it is.'); }
       const d = payDraft, check = d.date <= ACCOUNT.statement.date ? 'old' : d.proof && d.mine === false && d.payee ? 'ref' : '';
       const pay = addPayment({ via: 'app', date: d.date, amount, proof: d.proof, photo: d.photo, payee: d.payee, ref: d.ref, trace: d.trace, check }); payDraft = null;
       if (check) pay.sentAt = '';
-      back(); return toast(check === 'old' ? 'Saved. It is from before your last statement, so your credit stays the same.' : check ? 'Saved, but the reference is not yours. Please check it under Payments.' : pay.proof ? 'Payment saved. Proof goes to Prominent finance.' : 'Payment saved as your own note.');
+      back(); return toast(check === 'old' ? 'Saved. It is from before your last statement, so your credit stays the same.' : check ? 'Saved, but the reference is not yours. Please check it under Payments.' : pay.proof ? 'Payment saved. Proof goes to Prominent finance.' : 'Payment saved. Prominent finance is told, without a proof.');
     }
     if (a === 'demoInvoice') { INVOICES.unshift(NEXT_INVOICE); addToHistory(NEXT_INVOICE); render(); window.scrollTo(0, 0); return toast(`${NEXT_INVOICE.no} arrived: ${rand(NEXT_INVOICE.amount)} off your credit.`); }
     if (a === 'demoPop') {
@@ -1302,7 +1307,7 @@
     if (t.dataset.act === 'lateProof' && t.files.length) { const pay = PAYMENTS.find(x => x.id === t.dataset.id); pickedPop(t.files[0]).then(x => {
       if (!x) return;
       if (x.amount && x.amount !== pay.amount) return toast(`This proof is for ${rand(x.amount)}, but you typed ${rand(pay.amount)}. Please check.`);
-      Object.assign(pay, { proof: x.name, photo: x.photo, payee: x.payee, ref: x.ref, trace: x.trace, check: pay.check || (x.mine || !x.words.trim() ? '' : 'ref') });
+      Object.assign(pay, { proof: x.name, photo: x.photo, payee: x.payee, ref: x.ref, trace: x.trace, date: x.date || pay.date, check: (x.date || pay.date) <= ACCOUNT.statement.date ? 'old' : x.mine || !x.words.trim() ? '' : 'ref' });
       pay.sentAt = pay.check ? '' : clock(); render(); toast(pay.check ? 'Proof saved. Please check it.' : 'Proof saved. It goes to Prominent finance.');
     }); }
     if (t.id === 'orderDate' && t.value) draft.date = t.value;
