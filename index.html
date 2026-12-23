@@ -330,6 +330,58 @@
   .pcard-foot .wordmark { font-size: 15px; }
   .card-number { font-size: 20px; font-weight: 700; letter-spacing: 1px; margin-bottom: 18px; }
 
+  /* ---------- Store side, notifications and messages ---------- */
+  .strip { background: var(--ink); color: #fff; display: flex; align-items: center; gap: 4px; padding: 6px 8px; font-size: 12px; flex-wrap: wrap; }
+  .strip[hidden] { display: none; }
+  .strip span { opacity: .75; width: 100%; padding-left: 4px; font-size: 11px; }
+  .strip button { flex: 1 1 auto; border: 0; background: rgba(255,255,255,.14); color: #fff; border-radius: 9px; min-height: 44px; padding: 0 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .strip button.on { background: #fff; color: var(--ink); }
+  .strip i { font-style: normal; background: var(--red); color: #fff; border-radius: 99px; padding: 1px 6px; font-size: 11px; margin-left: 5px; }
+  .push { position: fixed; top: 84px; left: 50%; transform: translate(-50%, -260px); visibility: hidden; width: calc(100% - 20px); max-width: 460px; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 30px rgba(15,26,36,.25); padding: 12px 14px; text-align: left; z-index: 25; font-size: 13px; transition: transform .25s, visibility .25s; }
+  .push.show { transform: translate(-50%, 0); visibility: visible; }
+  .push > span { flex: 1; } .push b, .push span span { display: block; } .push span span { color: var(--grey); overflow-wrap: anywhere; } .push small { color: var(--grey); align-self: flex-start; }
+  .dot-new { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--red); margin-right: 6px; }
+  .status-pill { flex: 0 0 auto; white-space: nowrap; }
+  .status-pill.prob { background: var(--red-soft); color: #A30B18; }
+  .btn-red { background: #C40D1C; color: #fff; }
+  .swatch { display: inline-block; width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(0,0,0,.1); flex: 0 0 auto; }
+  .swatch.box { background: var(--blue-soft); display: inline-flex; align-items: center; justify-content: center; border: 0; }
+  .stepper.small { flex: 0 0 auto; } .stepper.small button { width: 44px; height: 44px; } .stepper.small output { width: 28px; font-size: 16px; }
+  .checkitem { background: var(--card); border-radius: 16px; padding: 12px; margin-bottom: 12px; display: grid; grid-template-columns: 84px minmax(0,1fr); gap: 12px; }
+  .checkitem .main > * { display: block; font-size: 13px; color: var(--grey); } .checkitem .main > b { font-size: 16px; color: var(--ink); } .checkitem .main > .tiny { font-size: 11px; margin-top: 4px; overflow-wrap: anywhere; }
+  .checkitem .confirm-box { grid-column: 1 / -1; margin: 0; font-weight: 500; }
+  .probbox { background: var(--red-soft); border: 2px solid #E05260; border-radius: 16px; padding: 14px; margin-bottom: 14px; font-size: 14px; color: #7D0812; }
+  .probbox > b, .probbox > span { display: block; }
+  .btn2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; } .btn2 > :only-child { grid-column: 1 / -1; } .btn2 .btn { padding: 12px 6px; font-size: 15px; min-height: 48px; }
+  .chat { background: var(--card); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { align-self: flex-start; max-width: 85%; background: var(--bg); border-radius: 14px 14px 14px 4px; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere; }
+  .msg.mine { align-self: flex-end; background: var(--blue-soft); border-radius: 14px 14px 4px 14px; }
+  .msg small { display: block; font-size: 11px; color: var(--grey); } .msg img { display: block; max-width: 100%; max-height: 260px; border-radius: 10px; margin: 4px 0; }
+  .chip.quick { font-size: 13px; padding: 8px 12px; }
+  .chatbox { display: flex; gap: 8px; margin-top: 10px; }
+  .chatbox > input { flex: 1; background: #fff; border: 2px solid var(--line); border-radius: 14px; font-size: 16px; padding: 10px 12px; }
+  .chatbox .cam { width: 48px; height: 48px; margin: 0; border-radius: 14px; background: var(--blue-soft); color: var(--blue); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .sendbtn { border: 0; background: var(--blue); color: #fff; border-radius: 14px; padding: 0 16px; font-weight: 600; font-size: 15px; min-height: 48px; }
+  .who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 13px; color: var(--grey); } .who .chip { font-size: 13px; color: var(--ink); }
+  .board { display: grid; gap: 14px; align-items: start; }
+  .board h2 { font-size: 16px; margin: 0 0 8px; } .board h2 span { color: var(--grey); font-weight: 500; }
+  .ocard { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; font-size: 13px; }
+  .ocard.new { border-color: var(--blue); background: #F3F8FF; } .ocard.prob { border-color: #E05260; }
+  .oc-top { display: flex; justify-content: space-between; gap: 8px; } .oc-top b { font-size: 15px; } .oc-top > span { color: var(--grey); font-size: 12px; }
+  .oc-biz { font-weight: 600; font-size: 14px; } .oc-s { color: var(--grey); font-size: 12px; }
+  .oc-item { display: flex; align-items: center; gap: 8px; margin: 2px 0; } .oc-item .swatch { width: 22px; height: 22px; border-radius: 6px; } .oc-item .swatch svg { width: 14px; height: 14px; }
+  .oc-flag { color: #A30B18; font-weight: 600; font-size: 12px; }
+  .demobox { margin-top: 24px; border: 2px dashed #B9C3CF; border-radius: 16px; padding: 14px; font-size: 13px; } .demobox > b { display: block; margin-bottom: 8px; } .demobox .chip { font-size: 13px; }
+  body.wide .app, body.wide .actionbar { max-width: 1180px; }
+  @media (min-width: 760px) { body.wide .board { grid-template-columns: repeat(3, minmax(0,1fr)); } body.wide .two { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 28px; align-items: start; } }
+  /* Purchase order */
+  .po-letter { display: block; width: 100%; height: auto; }
+  .po-head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #222; padding-bottom: 12px; } .po-head img { width: 96px; height: auto; flex: 0 0 auto; }
+  .po-head b { display: block; font-size: 16px; } .po-head span { display: block; font-size: 11px; color: #333; overflow-wrap: anywhere; }
+  .po-title { text-align: center; font-size: 18px; font-weight: 700; letter-spacing: 1px; margin-top: 14px; }
+  .po .p-info b { overflow-wrap: anywhere; }
+  .po-sign { border-top: 1px solid #222; margin-top: 18px; padding-top: 8px; }
+
   .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30; width: max-content; max-width: calc(100% - 32px); text-align: center; }
   .toast.show { opacity: 1; }
 </style>
@@ -368,6 +420,9 @@
     </div>
     <p class="prominent-note">In partnership with Prominent Paints</p>
   </section>
+
+  <div class="strip" id="strip" hidden></div>
+  <button class="push" id="push" role="status"></button>
 
   <!-- ================= LOGGED-IN SCREENS (drawn by script) ================= -->
   <main id="view" hidden></main>
@@ -500,7 +555,23 @@
   const addToHistory = i => i.lines.forEach(l => { if (l.colour) COLOURS.find(c => c.id === l.colour).orders.push([i.date, l.size, l.qty]); });
   [...INVOICES].reverse().forEach(addToHistory);
 
-  const ORDERS = [];   // orders placed in this demo
+  // Untinted items that can go on an order (made-up prices, VAT included)
+  const EXTRAS = [
+    { id: 'primer', name: 'Primer 5 L', price: 580 }, { id: 'filler', name: 'Crack filler', price: 281 }, { id: 'roller', name: 'Roller set', price: 130 },
+    { id: 'pole', name: 'Extension pole', price: 275 }, { id: 'sheet', name: 'Drop sheet', price: 70.60 }, { id: 'tape', name: 'Masking tape', price: 34.50 },
+  ];
+  // Two made-up orders from other painters, so the store's screen looks like a normal day. Painters never see each other's orders.
+  const OTHER_COLOURS = [
+    { id: 'x-dune', name: 'Dune Grey', product: 'Newmarket WB', base: 'Pastel', size: 20, formula: [['W-PKC', 42], ['W-PYA', 30]], hex: '#C9C5BB', store: 'Alrode Decorating Centre', tinted: '2026-10-02' },
+    { id: 'x-brick', name: 'Old Brick', product: 'Select Sheen', base: 'Deep', size: 5, formula: [['W-PRE', 265], ['W-PKC', 48]], hex: '#8A4A38', store: 'Alrode Decorating Centre', tinted: '2026-11-14' },
+  ];
+  const demoToday = (() => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; })();
+  const ORDERS = [   // orders placed in this demo
+    { no: 'PO-0317', business: 'Demo Painters A', siteName: 'Demo school', store: 'alrode', storeName: 'Alrode Decorating Centre', method: 'collect', date: demoToday, placed: demoToday, status: 'Ready', readyBy: 'Within 1 hour', total: 1450 * 2, account: 'CZA00001',
+      items: [{ colour: 'x-dune', size: 20, qty: 2 }], times: { Sent: { by: 'Painter A', at: '07:10' }, Accepted: { by: 'Sipho (tinter)', at: '07:14' }, Busy: { by: 'Sipho (tinter)', at: '07:30' }, Ready: { by: 'Sipho (tinter)', at: '07:55' } }, msgs: [], cards: { 0: 'demo' }, packed: {}, sentMs: Date.now() - 7200000 },
+    { no: 'PO-0088', business: 'Demo Painters B', siteName: 'Demo flats', store: 'alrode', storeName: 'Alrode Decorating Centre', method: 'deliver', date: demoToday, placed: demoToday, status: 'Busy', readyBy: 'Later today', total: 620 * 3 + 130, account: 'CZA00002',
+      items: [{ colour: 'x-brick', size: 5, qty: 3 }, { extra: 'roller', qty: 1 }], times: { Sent: { by: 'Painter B', at: '07:40' }, Accepted: { by: 'Naledi (manager)', at: '07:45' }, Busy: { by: 'Sipho (tinter)', at: '08:00' } }, msgs: [], cards: {}, packed: {}, sentMs: Date.now() - 5400000 },
+  ];
 
   // ================= HELPERS =================
   const $ = id => document.getElementById(id);
@@ -526,7 +597,7 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), Math.max(2600, msg.length * 90));
   }
   const siteOf = id => SITES.find(s => s.id === id);
-  const colourOf = id => COLOURS.find(c => c.id === id);
+  const colourOf = id => COLOURS.find(c => c.id === id) || OTHER_COLOURS.find(c => c.id === id);
   const tierFor = spend => [...TIERS].reverse().find(t => spend >= t.from);
   const nextTier = spend => TIERS.find(t => t.from > spend);
   const cents = n => Math.round(n * 100) / 100;
@@ -569,6 +640,7 @@
     chev: '<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
     doc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>',
     site: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>',
+    box: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
     camera: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>',
     search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6672" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   };
@@ -691,13 +763,14 @@
     const tier = tierFor(APP_SPEND_MONTH), next = nextTier(APP_SPEND_MONTH);
     const pct = next ? Math.min(100, (APP_SPEND_MONTH - tier.from) / (next.from - tier.from) * 100) : 100;
     const acc = account();
-    const open = ORDERS.filter(o => o.status !== 'Collected');
+    const open = myOrders().filter(isOpen).reverse(), news = NOTES.filter((n, i, l) => n.role === 'painter' && !n.read && l.findIndex(x => x.role === 'painter' && !x.read && x.no === n.no) === i).slice(0, 3);
     return { nav: 'home', html: `
       <header class="topbar"><div class="logo">${logoHtml(34)}</div>${USER.logo ? `<button class="bizlogo" data-go="account" aria-label="My profile"><img src="${USER.logo}" alt="${esc(USER.business)} logo"></button>` : `<button class="avatar" data-go="account" aria-label="My profile">${USER.initials}</button>`}</header>
       <div class="content">
         <div class="hello"><h2>${part}, ${esc(USER.first)}</h2><p>${esc(USER.business)}</p></div>
 
-        ${acctNo() && finMail() ? '' : `<button class="setup" data-go="account"><span class="main"><b>Finish setting up</b><span>Add your Prominent account number and their finance email address.</span></span>${I.chev}</button>`}
+        ${news.map(n => `<div class="notice" role="status"><button class="n-main" data-go="sent" data-id="${n.no}"><b>${esc(n.title)}</b><span>${esc(n.text)}</span></button><button class="n-ok" data-act="noteOk" data-id="${n.no}">OK</button></div>`).join('')}
+        ${acctNo() && finMail() && letterOk() ? '' : `<button class="setup" data-go="account"><span class="main"><b>Finish setting up</b><span>Add your Prominent account number, their finance email address and your letterhead.</span></span>${I.chev}</button>`}
         ${NOTICES.map(n => { const p = PAYMENTS.find(x => x.id === n.pay); return `<div class="notice" role="status">
           <button class="n-main" data-go="payment" data-id="${p.id}"><b>Proof of payment received: ${rand(p.amount)}</b><span>${p.check ? 'Please check it.' : p.confirmed ? 'Prominent confirmed it.' : p.sentAt ? 'Sent to Prominent finance.' : 'Not sent to Prominent yet.'} Tap to see it.</span></button>
           <button class="n-ok" data-act="dismiss" data-id="${p.id}">OK</button></div>`; }).join('')}
@@ -725,8 +798,8 @@
           <div class="stat"><div class="k">Earned back</div><div class="v">${rand(APP_SPEND_MONTH * tier.pct / 100)}</div></div>
         </div>
 
-        ${open.length ? `<div class="section-title">Your orders <button data-go="orders">See all</button></div>
-        <div class="list">${open.slice(0, 2).map(orderRow).join('')}</div>` : ''}
+        ${open.length || openCarts().length ? `<div class="section-title">Your orders <button data-go="orders">See all</button></div>
+        <div class="list">${openCarts().map(cartRow).join('')}${open.slice(0, 2).map(orderRow).join('')}</div>` : ''}
 
         <div class="section-title">My Prominent account</div>
         <div class="tiles">
@@ -743,7 +816,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.9.3 · demo data</div>
+        <div class="version">PocketPainter · framework v0.10 · demo data</div>
       </div>` };
   };
 
@@ -927,6 +1000,11 @@
         <div class="banner">Use this number as the reference each time you pay Prominent. The app only picks up payments that have it, and ignores the rest.</div>
         <div class="field" style="margin-top:18px"><label for="finMail">Prominent finance email address</label><div class="input-wrap"><input id="finMail" type="email" inputmode="email" autocomplete="off" autocapitalize="none" placeholder="name@prominentpaints.co.za" value="${esc(finMail())}"></div>
           <p class="muted" style="margin:6px 2px 0">The person at Prominent who gets your proofs of payment. Ask your store or sales rep if you are not sure.</p></div>
+        <div class="section-title">Your letterhead</div>
+        <p class="muted" style="margin:-4px 0 10px">It goes at the top of every purchase order you send. Use a picture of your own letterhead, or type in your details.</p>
+        <div class="paper" id="letterBox">${letterHtml(letterPic(), letterInfo())}</div>
+        <label class="btn btn-light file-btn" style="text-align:center;margin:10px 0 16px">${letterPic() ? 'Change the picture' : 'Upload your letterhead (JPG or PNG)'}<input type="file" accept="image/*" data-act="letterFile"></label>
+        ${letterPic() ? '' : [['address', 'Business address', 'street-address'], ['phone', 'Phone number', 'tel'], ['email', 'Business email', 'email'], ['reg', 'Company registration number, if you have one', 'off'], ['vat', 'VAT number, if you have one', 'off']].map(([k, n, ac]) => `<div class="field"><label for="l-${k}">${n}</label><div class="input-wrap"><input id="l-${k}" data-letter="${k}" autocomplete="${ac}" value="${esc(letterInfo()[k] || '')}"></div></div>`).join('')}
         <p class="muted">Saved on this phone only.</p>
       </div>` });
 
@@ -989,144 +1067,445 @@
       </div>` };
   };
 
-  // ---------- Ordering ----------
-  let draft = null;
-  function newDraft(colourId) {
-    const c = colourOf(colourId), lo = lastOrder(c);
-    const usual = STORES.find(s => s.name === c.store) || STORES[0];
-    draft = { colour: colourId, store: usual.id, size: lo[1], qty: lo[2], method: 'collect', date: todayIso(), sure: false };
+  // ---------- Ordering: painter side ----------
+  // One order = one site (the site is the reference on the invoice), so there is one unsent order per site.
+  const carts = {};
+  let pick = null;       // the colour being added: { colour, size, qty }
+  const extraOf = id => EXTRAS.find(x => x.id === id);
+  const itemPrice = it => it.colour ? (it.size === 20 ? (/roof/i.test(colourOf(it.colour).product) ? 1720 : 1450) : it.size === 5 ? 620 : 180) : extraOf(it.extra).price;
+  const itemsTotal = items => cents(items.reduce((t, it) => t + it.qty * itemPrice(it), 0));
+  const itemName = it => it.colour ? colourOf(it.colour).name : extraOf(it.extra).name;
+  const itemText = it => it.colour ? `${itemName(it)} ${it.qty} × ${it.size} L` : `${itemName(it)} × ${it.qty}`;
+  const itemPic = it => it.colour ? `<span class="swatch" style="background:${esc(colourOf(it.colour).hex)}"></span>` : `<span class="swatch box">${I.box}</span>`;
+  const orderOf = no => ORDERS.find(o => o.no === no);
+  const myOrders = () => ORDERS.filter(o => o.mine);
+  const isOpen = o => !['Collected', 'Delivered', 'Cancelled'].includes(o.status);
+  const hasTint = o => o.items.some(it => it.colour);
+  const statusText = o => ({ Sent: 'Waiting for store', Busy: hasTint(o) ? 'Being mixed' : 'Being packed' })[o.status] || o.status;
+  const pill = o => o.problem ? '<span class="status-pill prob">Problem</span>' : `<span class="status-pill ${['Ready', 'Collected', 'Delivered'].includes(o.status) ? 'ready' : ''}">${esc(statusText(o))}</span>`;
+  // Money already promised to orders that are not invoiced yet
+  const promised = () => cents(myOrders().filter(o => o.status !== 'Cancelled').reduce((t, o) => t + o.total, 0));
+  function cartFor(site) {
+    if (!carts[site]) {
+      const c = COLOURS.find(x => x.site === site), usual = c && STORES.find(s => s.name === c.store);
+      carts[site] = { site, store: (usual || STORES[0]).id, method: 'collect', date: todayIso(), items: [] };
+    }
+    return carts[site];
   }
+  const openCarts = () => Object.values(carts).filter(c => c.items.length);
+  const cartRow = c => `<button class="row" data-go="cart" data-id="${c.site}">${itemPic(c.items[0])}
+      <div class="main"><div class="t">${esc(siteOf(c.site).name)}</div><div class="s">${c.items.length} item${c.items.length === 1 ? '' : 's'} · not sent yet</div></div><div class="r">${rand(itemsTotal(c.items))}</div>${I.chev}</button>`;
 
   screens.order = (p) => {
-    if (!draft || draft.colour !== p.id) newDraft(p.id);
-    const c = colourOf(draft.colour), s = siteOf(c.site);
-    const sizes = [1, 5, 20];
-    return { nav: null, bar: `<div class="sum"><span>${esc(c.name)} · ${draft.qty} × ${draft.size} L</span><b>${draft.qty * draft.size} L</b></div><button class="btn btn-primary" data-act="toReview">Next: check your order</button>`, html: `
+    const c = colourOf(p.id), s = siteOf(c.site), lo = lastOrder(c);
+    if (!pick || pick.colour !== p.id) pick = { colour: p.id, size: lo[1], qty: lo[2] };
+    return { nav: null, bar: `<div class="sum"><span>${esc(itemText(pick))}</span><b>About ${rand(pick.qty * itemPrice(pick))}</b></div><button class="btn btn-primary" data-act="addItem">Add to my order</button>`, html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Order paint<small>${esc(c.name)} · ${esc(s.name)}</small></h1></header>
       <div class="content with-bar">
         <div class="list"><div class="row" style="align-items:flex-start">
           <div style="width:64px;flex:0 0 auto">${cardPic(c)}</div>
-          <div class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.product)} · ${esc(c.base)} base<br>Site: ${esc(s.name)}<br>Last ordered ${nice(lastOrder(c)[0])}</div></div>
+          <div class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.product)} · ${esc(c.base)} base<br>Site: ${esc(s.name)}<br>Last ordered ${nice(lo[0])}</div></div>
         </div></div>
-
         <div class="section-title">Size</div>
-        <div class="chip-row">${sizes.map(z => `<button class="chip ${draft.size === z ? 'on' : ''}" data-act="size" data-v="${z}">${z} L</button>`).join('')}</div>
-
+        <div class="chip-row">${[1, 5, 20].map(z => `<button class="chip ${pick.size === z ? 'on' : ''}" data-act="size" data-v="${z}">${z} L</button>`).join('')}</div>
         <div class="section-title">How many tins</div>
-        <div class="stepper"><button data-act="qty" data-v="-1" aria-label="One less">−</button><output>${draft.qty}</output><button data-act="qty" data-v="1" aria-label="One more">+</button></div>
-
-        <div class="section-title">Store</div>
-        ${STORES.map(st => `<button class="store ${draft.store === st.id ? 'on' : ''}" data-act="store" data-v="${st.id}"><span class="radio"></span>
-          <span class="main"><span class="t" style="display:block">${esc(st.name)}</span><span class="s">${esc(st.area)} · ${st.km} km${st.name === c.store ? ' · tinted this colour before' : ''}</span></span></button>`).join('')}
-
-        <div class="section-title">Collect or deliver</div>
-        <div class="chip-row">
-          <button class="chip ${draft.method === 'collect' ? 'on' : ''}" data-act="method" data-v="collect">I'll collect</button>
-          <button class="chip ${draft.method === 'deliver' ? 'on' : ''}" data-act="method" data-v="deliver">Deliver to site</button>
-        </div>
-
-        <div class="section-title">When</div>
-        <div class="select-wrap"><input id="orderDate" type="date" value="${esc(draft.date)}" min="${todayIso()}"></div>
-        <p class="muted" style="margin-top:14px">Charged to your normal Prominent account. Buying through the app earns you money back.</p>
+        <div class="stepper"><button data-act="qty" data-v="-1" aria-label="One less">−</button><output>${pick.qty}</output><button data-act="qty" data-v="1" aria-label="One more">+</button></div>
       </div>` };
   };
 
-  screens.review = () => {
-    const c = colourOf(draft.colour), s = siteOf(c.site), st = STORES.find(x => x.id === draft.store);
-    const tier = tierFor(APP_SPEND_MONTH);
-    return { nav: null, bar: `<button class="btn btn-green" data-act="send" ${draft.sure ? '' : 'disabled'}>Send order to ${esc(st.name)}</button>`, html: `
-      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Check your order<small>Make 100% sure before you send</small></h1></header>
+  screens.extras = (p) => {
+    const cart = cartFor(p.id), n = x => (cart.items.find(i => i.extra === x.id) || { qty: 0 }).qty;
+    return { nav: null, bar: '<button class="btn btn-primary" data-act="back">Done</button>', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Primer, rollers and more<small>${esc(siteOf(p.id).name)}</small></h1></header>
+      <div class="content with-bar"><div class="list">${EXTRAS.map(x => `<div class="row"><div class="main"><div class="t">${esc(x.name)}</div><div class="s">About ${rand(x.price)} each</div></div>
+        <div class="stepper small"><button data-act="extra" data-id="${x.id}" data-v="-1" aria-label="One less ${esc(x.name)}">−</button><output>${n(x)}</output><button data-act="extra" data-id="${x.id}" data-v="1" aria-label="One more ${esc(x.name)}">+</button></div></div>`).join('')}</div></div>` };
+  };
+
+  screens.cart = (p) => {
+    const cart = cartFor(p.id), s = siteOf(p.id), total = itemsTotal(cart.items), left = cents(account().left - promised()), after = cents(left - total);
+    return { nav: null, bar: cart.items.length ? `<div class="sum"><span>${cart.items.length} item${cart.items.length === 1 ? '' : 's'}</span><b>About ${rand(total)}</b></div><button class="btn btn-primary" data-act="toReview">Next: check your order</button>` : '', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>My order<small>${esc(s.name)}</small></h1></header>
       <div class="content with-bar">
-        <div class="big-card" style="max-width:190px">${cardPic(c)}</div>
-        <div class="section-title">Is this the right colour?</div>
-        <div class="facts">
-          <div class="fact"><span>Colour</span><span>${esc(c.name)}</span></div>
-          <div class="fact"><span>Site</span><span>${esc(s.name)}</span></div>
-          <div class="fact"><span>Product</span><span>${esc(c.product)}</span></div>
-          <div class="fact"><span>Base</span><span>${esc(c.base)}</span></div>
-          <div class="fact"><span>Amount</span><span>${draft.qty} × ${draft.size} L = ${draft.qty * draft.size} L</span></div>
-          <div class="fact"><span>Store</span><span>${esc(st.name)}</span></div>
-          <div class="fact"><span>${draft.method === 'collect' ? 'Collect on' : 'Deliver on'}</span><span>${nice(draft.date)}</span></div>
-          <div class="fact"><span>Tint formula</span><span style="font-weight:500;font-size:12px">${esc(formulaText(c, draft.size))}</span></div>
-        </div>
-        <div class="section-title">Your confirmation</div>
-        <label class="confirm-box"><input type="checkbox" id="sure" ${draft.sure ? 'checked' : ''}>
-          <span>I have checked the card picture and details. <b>${esc(c.name)}</b> in <b>${esc(c.product)}</b> is the correct colour and product for <b>${esc(s.name)}</b>.</span></label>
-        <p class="muted" style="margin-top:12px">Your confirmation and the tinter's formula check are saved with the order, so everyone is protected if there's a question later. This order earns about ${rand(estimate() * tier.pct / 100)} back.</p>
+        ${cart.items.length ? `<div class="list">${cart.items.map((it, i) => `<div class="row">${itemPic(it)}<div class="main"><div class="t">${esc(itemName(it))}</div><div class="s">${it.colour ? `${esc(colourOf(it.colour).product)} · ${it.size} L<br>` : ''}About ${rand(it.qty * itemPrice(it))}</div></div>
+          <div class="stepper small"><button data-act="cartQty" data-i="${i}" data-v="-1" aria-label="One less ${esc(itemName(it))}">−</button><output>${it.qty}</output><button data-act="cartQty" data-i="${i}" data-v="1" aria-label="One more ${esc(itemName(it))}">+</button></div></div>`).join('')}</div>` : '<div class="banner">This order is empty. Add a colour or other items below.</div>'}
+        <button class="btn btn-light" style="margin-top:12px" data-go="site" data-id="${s.id}">+ Add another colour</button>
+        <button class="btn btn-light" style="margin-top:8px" data-go="extras" data-id="${s.id}">+ Primer, rollers and more</button>
+        ${cart.items.length ? `
+        <div class="section-title">Your credit</div>
+        <div class="facts sums"><div class="fact"><span>Credit left now</span><span>${rand(left)}</span></div><div class="fact"><span>This order, about</span><span>${rand(total)}</span></div><div class="fact"><span>Credit left after</span><span${after < 0 ? ' style="color:#C40D1C"' : ''}>${rand(after)}</span></div></div>
+        ${after < 0 ? `<div class="warnbox">This order is ${rand(-after)} more than your credit left. You can still send it, but the store may ask you to pay first.</div>` : ''}
+        ${promised() ? `<p class="muted" style="margin:8px 2px 0">${rand(promised())} for orders you already sent is taken off too.</p>` : ''}` : ''}
+        <div class="section-title">Store</div>
+        ${STORES.map(st => `<button class="store ${cart.store === st.id ? 'on' : ''}" data-act="store" data-v="${st.id}"><span class="radio"></span>
+          <span class="main"><span class="t" style="display:block">${esc(st.name)}</span><span class="s">${esc(st.area)} · ${st.km} km${cart.items.some(i => i.colour && colourOf(i.colour).store === st.name) ? ' · tinted your colour before' : ''}</span></span></button>`).join('')}
+        <div class="section-title">Collect or deliver</div>
+        <div class="chip-row"><button class="chip ${cart.method === 'collect' ? 'on' : ''}" data-act="method" data-v="collect">I'll collect</button><button class="chip ${cart.method === 'deliver' ? 'on' : ''}" data-act="method" data-v="deliver">Deliver to site</button></div>
+        <div class="section-title">When</div>
+        <div class="select-wrap"><input id="orderDate" type="date" aria-label="Date you need it" value="${esc(cart.date)}" min="${todayIso()}"></div>
+        <p class="muted" style="margin-top:14px">Demo prices. The store's invoice has the final price.</p>
       </div>` };
   };
 
-  // Rough rand value of the draft for the "money back" estimate (demo price per litre)
-  const estimate = () => draft.qty * draft.size * 92;
+  screens.review = (p) => {
+    const cart = cartFor(p.id), s = siteOf(p.id), st = STORES.find(x => x.id === cart.store), total = itemsTotal(cart.items);
+    const tints = cart.items.filter(i => i.colour), extras = cart.items.filter(i => i.extra), ok = tints.every(i => i.sure);
+    return { nav: null, bar: `<button class="btn btn-green" data-act="send" ${ok ? '' : 'disabled'}>Send purchase order</button>`, html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Check your order<small>${tints.length ? 'Tick each colour before you send' : 'Check it before you send'}</small></h1></header>
+      <div class="content with-bar">
+        ${tints.map(it => { const c = colourOf(it.colour); return `<div class="checkitem"><div class="ci-pic">${cardPic(c)}</div><div class="main"><b>${esc(c.name)}</b><span>${esc(c.product)} · ${esc(c.base)} base</span><span>${it.qty} × ${it.size} L = ${it.qty * it.size} L</span><span class="tiny">${esc(formulaText(c, it.size))}</span></div>
+          <label class="confirm-box"><input type="checkbox" data-sure="${cart.items.indexOf(it)}" ${it.sure ? 'checked' : ''}><span>Yes, <b>${esc(c.name)}</b> in <b>${esc(c.product)}</b> is right for <b>${esc(s.name)}</b>.</span></label></div>`; }).join('')}
+        ${extras.length ? `<div class="section-title">Other items</div><div class="facts">${extras.map(it => `<div class="fact"><span>${esc(itemName(it))}</span><span>${it.qty}</span></div>`).join('')}</div>` : ''}
+        <div class="section-title">Order</div>
+        <div class="facts">
+          <div class="fact"><span>Site</span><span>${esc(s.name)}</span></div>
+          <div class="fact"><span>Store</span><span>${esc(st.name)}</span></div>
+          <div class="fact"><span>${cart.method === 'collect' ? 'Collect on' : 'Deliver on'}</span><span>${nice(cart.date)}</span></div>
+          <div class="fact"><span>Total, about</span><span>${rand(total)}</span></div>
+        </div>
+        <button class="btn btn-light" style="margin-top:12px" data-go="po" data-site="${cart.site}">See the purchase order</button>
+        <p class="muted" style="margin-top:12px">${tints.length ? 'Your ticks and the tinter\'s formula check are saved with the order, so everyone is protected if there is a question later. ' : ''}This order earns about ${rand(total * tierFor(APP_SPEND_MONTH).pct / 100)} back.</p>
+      </div>` };
+  };
 
   function orderRow(o) {
-    const c = colourOf(o.colour);
-    return `<button class="row" data-go="sent" data-id="${o.no}">
-      <div style="width:40px;flex:0 0 auto">${cardPic(c)}</div>
-      <div class="main"><div class="t">${esc(c.name)} · ${o.qty} × ${o.size} L</div><div class="s">${esc(o.storeName)} · ${o.no}</div></div>
-      <span class="status-pill ${o.status === 'Ready' ? 'ready' : ''}">${esc(o.status)}</span></button>`;
+    const n = NOTES.some(x => x.role === 'painter' && x.no === o.no && !x.read);
+    return `<button class="row" data-go="sent" data-id="${o.no}">${itemPic(o.items[0])}
+      <div class="main"><div class="t">${n ? '<span class="dot-new" aria-label="New"></span>' : ''}${esc(o.siteName)}</div><div class="s">${esc(o.items.map(itemText).join(', '))}<br>${esc(o.no)} · ${esc(o.storeName)}</div></div>${pill(o)}</button>`;
   }
 
+  // The five steps, the same for the painter and the store
+  function stepsHtml(o) {
+    const t = o.times, by = k => t[k] ? `${t[k].by}, ${t[k].at}` : '';
+    const list = [['Order sent', by('Sent')],
+      ['Accepted by the store', t.Accepted ? `${by('Accepted')} · Ready: ${o.readyBy}` : 'The store gives you a ready time'],
+      [hasTint(o) ? 'Mixing and tinting' : 'Packing', t.Busy ? by('Busy') : hasTint(o) ? 'The formula must match your card' : 'Your items are put together'],
+      ['Ready', t.Ready ? by('Ready') : o.method === 'collect' ? 'You get a message to come and collect' : 'Then it leaves for your site'],
+      o.method === 'collect' ? ['Collected', t.Collected ? by('Collected') : 'Show your PocketPainter card'] : ['Delivered', t.Delivered ? by('Delivered') : t['On the way'] ? `On the way: ${by('On the way')}` : `To ${o.siteName}`]];
+    const at = { Sent: 1, Accepted: 2, Busy: 2, Ready: 4, 'On the way': 4, Collected: 5, Delivered: 5, Cancelled: -1 }[o.status];
+    if (at < 0) return `<div class="warnbox" style="margin-top:0">This order was cancelled. ${esc(by('Cancelled'))}</div>`;
+    return `<div class="steps">${list.map((s, i) => `<div class="step ${i < at ? 'done' : i === at ? 'now' : ''}"><span class="b">${i < at ? '✓' : i + 1}</span><div><div class="t">${s[0]}</div><div class="s">${esc(s[1])}</div></div></div>`).join('')}</div>`;
+  }
+
+  // Messages belong to one order. Colour, product and quantity can't be changed here.
+  const msgDraft = {};
+  const QUICK = { painter: ['I am running late', 'I am at the counter', 'Please phone me'], store: ['Running about 30 minutes late', 'Please phone us', 'You can come earlier'] };
+  function chatHtml(o) {
+    const me = role === 'painter' ? 'painter' : 'store';
+    return `<div class="section-title">Messages about this order</div>
+      <div class="chat">${o.msgs.map(m => `<div class="msg ${m.from === me ? 'mine' : ''}"><small>${esc(m.who)} · ${m.at}</small>${m.photo ? `<img src="${esc(m.photo)}" alt="Photo in message">` : ''}${esc(m.text)}</div>`).join('') || `<p class="muted" style="margin:0">No messages yet.</p>`}</div>
+      ${o.status === 'Cancelled' ? '' : `<div class="chip-row" style="margin-top:10px">${QUICK[me].map(q => `<button class="chip quick" data-act="quick" data-id="${o.no}" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      <div class="chatbox"><label class="cam file-btn" aria-label="Send a photo">${I.camera}<input type="file" accept="image/*" data-act="msgPhoto" data-id="${o.no}"></label>
+        <input id="msgText" data-no="${o.no}" aria-label="Your message" placeholder="Type a message" autocomplete="off" maxlength="400" value="${esc(msgDraft[role + o.no] || '')}"><button class="sendbtn" data-act="sendMsg" data-id="${o.no}">Send</button></div>
+      <p class="muted" style="margin:8px 2px 0">A colour, product or quantity can't be changed by message. The painter must confirm it in a new order.</p>`}`;
+  }
+
+  const canCancel = o => ['Sent', 'Accepted'].includes(o.status);
   screens.sent = (p) => {
-    const o = ORDERS.find(x => x.no === p.id), c = colourOf(o.colour);
-    const stages = [
-      ['Order sent', 'The store has your order with the card picture and formula'],
-      ['Tinter checks the formula', 'The formula on the tinting machine must match your card'],
-      ['Tinted and packed', 'A new card is made and added to your site'],
-      [o.method === 'collect' ? 'Ready for collection' : 'Out for delivery', o.method === 'collect' ? 'We\'ll let you know when it\'s ready' : 'Delivered to your site'],
-    ];
-    const at = o.status === 'Ready' ? 4 : 1;
+    const o = orderOf(p.id), photos = o.items.map((it, i) => [it, o.cards[i]]).filter(x => x[1]);
     return { nav: 'orders', html: `
-      <header class="topbar"><button class="back" data-act="home" aria-label="Back to home">${I.back}</button><h1>Order ${esc(o.no)}<small>${esc(c.name)} · ${o.qty} × ${o.size} L · ${esc(o.storeName)}</small></h1></header>
+      <header class="topbar"><button class="back" data-act="home" aria-label="Back to home">${I.back}</button><h1>Order ${esc(o.no)}<small>${esc(o.siteName)} · ${esc(o.storeName)}</small></h1></header>
       <div class="content">
-        <div class="steps">${stages.map((s, i) => `<div class="step ${i < at ? 'done' : i === at ? 'now' : ''}"><span class="b">${i < at ? '✓' : i + 1}</span><div><div class="t">${s[0]}</div><div class="s">${s[1]}</div></div></div>`).join('')}</div>
-        ${o.status === 'Ready' ? `<div class="banner" style="margin-top:14px;background:var(--green-soft);color:var(--green)">The tinter matched the formula and your paint is ready.</div>` : ''}
-        <div class="section-title">For the demo</div>
-        <button class="btn btn-light" data-go="tinter" data-id="${o.no}">See what the tinter sees</button>
-        <p class="demo-note">In real life only the Prominent store sees the tinter screen.</p>
+        ${o.problem ? `<div class="probbox"><b>The store has a problem: ${esc(o.problem.reason)}</b>${o.problem.note ? `<span>${esc(o.problem.note)}</span>` : ''}
+          <div class="btn2"><button class="btn btn-light" data-act="willWait" data-id="${o.no}">I'll wait</button>${canCancel(o) ? `<button class="btn btn-red" data-act="askCancel" data-id="${o.no}">Cancel order</button>` : ''}</div></div>` : ''}
+        ${o.status === 'Ready' && o.method === 'collect' ? `<div class="banner" style="background:var(--green-soft);color:var(--green)"><b>Your order is ready.</b> Show your card at ${esc(o.storeName)}.</div><button class="btn btn-green" style="margin-bottom:12px" data-act="openCard">Show my card</button>` : ''}
+        ${p.ask ? `<div class="probbox"><b>Cancel this order?</b><span>The store will be told. You can put the same items in a new order.</span><div class="btn2"><button class="btn btn-light" data-act="keepOrder">No, keep it</button><button class="btn btn-red" data-act="cancelOrder" data-id="${o.no}">Yes, cancel</button></div></div>` : ''}
+        ${stepsHtml(o)}
+        ${photos.length ? `<div class="section-title">New colour cards from the store</div><div class="card-grid">${photos.map(([it, ph]) => `<div class="ccard">${ph === 'demo' ? cardPic({ ...colourOf(it.colour), photo: '', size: it.size, formula: colourOf(it.colour).formula.map(([k, v]) => [k, v * it.size / colourOf(it.colour).size]), store: o.storeName, tinted: todayIso() }) : `<img class="photo-card" src="${esc(ph)}" alt="New card for ${esc(itemName(it))}">`}<div class="t">${esc(itemName(it))}</div></div>`).join('')}</div>` : ''}
+        ${chatHtml(o)}
+        <div class="section-title">What you ordered</div>
+        <div class="list">${o.items.map(it => `<div class="row">${itemPic(it)}<div class="main"><div class="t">${esc(itemName(it))}</div><div class="s">${it.colour ? esc(colourOf(it.colour).product) : ''}</div></div><div class="r">${it.qty}${it.colour ? ` × ${it.size} L` : ''}</div></div>`).join('')}
+          <div class="row sumrow"><div class="main"><div class="t">Total, about</div></div><div class="r">${rand(o.total)}</div></div></div>
+        <div class="facts" style="margin-top:12px"><div class="fact"><span>${o.method === 'collect' ? 'Collect on' : 'Deliver on'}</span><span>${nice(o.date)}</span></div></div>
+        <button class="btn btn-light" style="margin-top:12px" data-go="po" data-no="${o.no}">See the purchase order</button>
+        ${canCancel(o) && !p.ask && !o.problem ? `<button class="btn btn-ghost" style="color:#C40D1C;margin-top:10px" data-act="askCancel" data-id="${o.no}">Cancel this order</button>` : ''}
+        ${o.status === 'Busy' ? '<p class="muted" style="text-align:center;margin-top:14px">The store has started, so this order can\'t be cancelled here. Send them a message.</p>' : ''}
+        ${!isOpen(o) ? `<button class="btn btn-light" style="margin-top:12px" data-act="again" data-id="${o.no}">Put these items in a new order</button>` : ''}
       </div>` };
   };
 
   screens.orders = () => ({ nav: 'orders', html: `
       <header class="topbar"><h1>My orders<small>Paint ordered through the app</small></h1></header>
       <div class="content">
-        ${ORDERS.length ? `<div class="list">${ORDERS.slice().reverse().map(orderRow).join('')}</div>`
-          : `<div class="banner">No orders yet. To order paint, open a site and pick the colour.</div>`}
+        ${openCarts().length ? `<div class="section-title" style="margin-top:6px">Not sent yet</div><div class="list" style="margin-bottom:16px">${openCarts().map(cartRow).join('')}</div>` : ''}
+        ${myOrders().length ? `<div class="list">${myOrders().reverse().map(orderRow).join('')}</div>`
+          : openCarts().length ? '' : `<div class="banner">No orders yet. To order paint, open a site and pick the colour.</div>`}
         <div style="margin-top:16px"><button class="btn btn-primary" data-go="sites" data-ordering="1">Order paint</button></div>
       </div>` });
 
-  // ---------- Tinter screen (store side) ----------
-  let tintCheck = {};
-  screens.tinter = (p) => {
-    const o = ORDERS.find(x => x.no === p.id), c = colourOf(o.colour), s = siteOf(c.site);
-    const tc = tintCheck[o.no] || (tintCheck[o.no] = { vals: {}, checked: false });
-    const allOk = tc.checked && c.formula.every(([k, v]) => Math.abs((+tc.vals[k] || 0) - v * o.size / c.size) < 0.01);
-    const bar = o.status === 'Ready'
-      ? `<button class="btn btn-light" data-go="sent" data-id="${o.no}">Back to the painter's view</button>`
-      : allOk ? `<button class="btn btn-green" data-act="markReady" data-id="${o.no}">Tinted and packed: mark ready</button>`
-              : `<button class="btn btn-primary" data-act="checkFormula" data-id="${o.no}">Check the formula</button>`;
-    return { nav: null, bar, html: `
-      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Tinter screen<small>${esc(o.storeName)}</small></h1></header>
-      <div class="content with-bar">
-        <div class="tinter-head"><b>${esc(o.no)} · ${esc(USER.business)}</b>${esc(c.name)} · ${esc(c.product)} · ${esc(c.base)} base · ${o.qty} × ${o.size} L<br>Site: ${esc(s.name)} · Painter confirmed the colour ✓</div>
-        <div class="section-title">The painter's card</div>
-        <div style="max-width:180px;margin:0 auto">${cardPic(c)}</div>
-        <div class="section-title">1. Enter the formula from the tinting machine</div>
-        <p class="muted" style="margin:-4px 0 10px">For ${o.size} L. The app compares it with the card.</p>
-        ${c.formula.map(([k]) => {
-          const exp = c.formula.find(f => f[0] === k)[1] * o.size / c.size;
-          const val = tc.vals[k] ?? '';
-          const state = tc.checked ? (Math.abs((+val || 0) - exp) < 0.01 ? 'ok' : 'bad') : '';
-          return `<div class="fcheck ${state}"><div class="n">${k}<small>${TINTS[k].name}</small></div>
-            <input type="text" inputmode="decimal" data-tint="${k}" data-order="${o.no}" value="${esc(val)}" aria-label="${k} amount">
-            <div class="res">${state === 'ok' ? '✅' : state === 'bad' ? '❌' : ''}</div></div>`; }).join('')}
-        ${tc.checked && !allOk ? `<div class="warn"><b>Stop. The formula does not match the painter's card.</b> Don't tint. Check the machine, or phone the painter before going on.</div>` : ''}
-        ${allOk && o.status !== 'Ready' ? `<div class="banner" style="background:var(--green-soft);color:var(--green);margin-top:12px"><b>Formula matches the card.</b> Safe to tint. Snap the new card when done.</div>
-          <label class="btn btn-light file-btn" style="text-align:center;margin-top:8px">${I.camera} Snap the new tinted card<input type="file" accept="image/*" capture="environment" data-act="tintPhoto"></label>` : ''}
-        <button class="btn btn-ghost" data-act="fillMachine" data-id="${o.no}" style="margin-top:10px">Demo: fill in from the machine</button>
-        <p class="demo-note">Demo tip: change one number and press Check to see the warning.</p>
+  // ---------- Ordering: store side (shop PC, tinter and manager) ----------
+  // Same app, other login. In this demo the strip at the top switches between the people.
+  let role = 'painter', shopId = 'alrode', pcWho = 'Front counter', soundOn = true;
+  const stacks = {};
+  const ROLES = [['painter', 'Painter'], ['pc', 'Shop PC'], ['tinter', 'Tinter'], ['manager', 'Manager']];
+  const STAFF = { tinter: 'Sipho (tinter)', manager: 'Naledi (manager)' };   // made-up names
+  const STORE_ROLES = ['pc', 'tinter', 'manager'];
+  const LATE_MIN = 10;
+  const whoAmI = () => role === 'painter' ? USER.first : role === 'pc' ? pcWho : STAFF[role];
+  const NOTES = [];      // notifications: { role, no, title, text, at, read }
+  function notify(roles, o, title, text) {
+    roles.forEach(r => NOTES.unshift({ role: r, no: o.no, title, text, at: clock(), read: false }));
+    if (roles.includes(role)) showPush();
+  }
+  const readNotes = (r, no) => NOTES.forEach(n => { if (n.role === r && n.no === no) n.read = true; });
+  let pushTimer;
+  const newest = () => NOTES.find(x => x.role === role && !x.read);
+  function showPush(n = newest()) {   // looks like the notification on a phone
+    if (!n) return;
+    const el = $('push'); el.dataset.id = n.no; el.innerHTML = `${iconSvg(34)}<span><b>${esc(n.title)}</b><span>${esc(n.text)}</span></span><small>${n.at}</small>`;
+    el.classList.add('show'); clearTimeout(pushTimer); pushTimer = setTimeout(() => el.classList.remove('show'), 6000);
+  }
+  function setRole(r) {
+    if (r === role) return;
+    const cur = stack[stack.length - 1];
+    stacks[role] = stack;
+    if (role === 'painter') {
+      const o = cur.name === 'sent' ? orderOf(cur.p.id) : myOrders().filter(isOpen).pop();
+      if (o && o.store !== shopId) { shopId = o.store; STORE_ROLES.forEach(x => delete stacks[x]); }
+    }
+    role = r; stack = stacks[r] || [{ name: r === 'painter' ? 'home' : 'shop', p: {} }];
+    const n = newest(); $('push').classList.remove('show'); $('toast').classList.remove('show'); render(); window.scrollTo(0, 0); showPush(n);
+  }
+  const setStatus = (o, status) => { o.status = status; o.times[status] = { by: whoAmI(), at: clock() }; };
+  const say = (o, text, photo) => o.msgs.push({ from: role === 'painter' ? 'painter' : 'store', who: whoAmI(), at: clock(), text, photo });
+  const minsAgo = o => Math.floor((Date.now() - o.sentMs) / 60000);
+  const agoText = m => m < 1 ? 'just now' : m === 1 ? '1 minute ago' : m < 60 ? `${m} minutes ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`;
+  const isLate = o => o.status === 'Sent' && minsAgo(o) >= LATE_MIN;
+  function checkLate() {
+    ORDERS.filter(o => isLate(o) && !o.lateTold).forEach(o => { o.lateTold = true; notify(['manager'], o, `${o.no} is not accepted yet`, `${o.business} has been waiting ${LATE_MIN} minutes.`); });
+  }
+  // Two short beeps, repeated on the shop PC until every new order is accepted
+  let audio;
+  function beep() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      [0, 0.25].forEach(t => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.15, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + t + 0.2); o.connect(g).connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + 0.2); });
+    } catch (e) { console.warn('No sound on this device', e); }
+  }
+  const newHere = () => ORDERS.filter(o => o.store === shopId && o.status === 'Sent');
+  const alarm = () => { if (role === 'pc' && soundOn && newHere().length && $('login').hidden) beep(); };
+  let ticks = 0;
+  setInterval(() => { checkLate(); alarm(); if (++ticks % 6 === 0 && role !== 'painter' && $('login').hidden && stack[stack.length - 1].name === 'shop') render(); }, 5000);
+
+  function shopCard(o) {
+    const unread = NOTES.some(n => n.role === role && n.no === o.no && !n.read);
+    return `<button class="ocard ${o.status === 'Sent' ? 'new' : ''} ${o.problem || isLate(o) ? 'prob' : ''}" data-go="shopOrder" data-id="${o.no}">
+      <span class="oc-top"><b>${unread ? '<span class="dot-new" aria-label="New"></span>' : ''}${esc(o.no)}</b><span>${o.status === 'Sent' ? agoText(minsAgo(o)) : o.problem ? 'Problem' : esc(statusText(o))}</span></span>
+      <span class="oc-biz">${esc(o.business)}</span><span class="oc-s">${esc(o.siteName)}</span>
+      ${o.items.map(it => `<span class="oc-item">${itemPic(it)}${esc(itemText(it))}</span>`).join('')}
+      <span class="oc-s">${o.method === 'collect' ? 'Collect' : 'Deliver'} ${o.date === todayIso() ? 'today' : nice(o.date)}${o.readyBy && isOpen(o) ? ` · Ready: ${esc(o.readyBy)}` : ''}</span>
+      ${o.over ? '<span class="oc-flag">More than the painter\'s credit</span>' : ''}</button>`;
+  }
+  screens.shop = () => {
+    const st = STORES.find(s => s.id === shopId), all = ORDERS.filter(o => o.store === shopId).reverse();
+    const cols = [['New', all.filter(o => o.status === 'Sent')], ['Busy', all.filter(o => ['Accepted', 'Busy'].includes(o.status))], ['Ready', all.filter(o => ['Ready', 'On the way'].includes(o.status))]];
+    const done = all.filter(o => !isOpen(o)), late = all.filter(isLate).length, prob = all.filter(o => o.problem && isOpen(o)).length;
+    return { nav: null, html: `
+      <header class="topbar"><h1>${esc(st.name)}<small>${role === 'pc' ? 'Orders on the shop PC' : esc(STAFF[role])}</small></h1>${role === 'pc' ? `<button class="chip" data-act="sound" aria-pressed="${soundOn}">Sound ${soundOn ? 'on' : 'off'}</button>` : ''}</header>
+      <div class="content" style="padding-bottom:40px">
+        ${role === 'pc' ? `<div class="who"><span>Working on the PC now:</span>${['Front counter', STAFF.tinter, STAFF.manager].map(w => `<button class="chip ${pcWho === w ? 'on' : ''}" data-act="pcWho" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : ''}
+        ${role === 'manager' ? `<div class="stats" style="margin-bottom:14px"><div class="stat"><div class="k">Waiting over ${LATE_MIN} min</div><div class="v"${late ? ' style="color:#C40D1C"' : ''}>${late}</div></div><div class="stat"><div class="k">Problems</div><div class="v"${prob ? ' style="color:#C40D1C"' : ''}>${prob}</div></div></div>` : ''}
+        <div class="board">${cols.map(([name, list]) => `<section><h2>${name} <span>${list.length}</span></h2>${list.map(shopCard).join('') || '<p class="muted" style="margin:0 0 8px">Nothing here.</p>'}</section>`).join('')}</div>
+        ${done.length ? `<div class="section-title">Finished</div><div class="board">${done.map(shopCard).join('')}</div>` : ''}
+        <div class="demobox"><b>For the demo</b>
+          <div class="chip-row">${STORES.map(s => `<button class="chip ${s.id === shopId ? 'on' : ''}" data-act="shopPick" data-v="${s.id}">${esc(s.name)}</button>`).join('')}</div>
+          ${newHere().some(o => !isLate(o)) ? `<button class="btn btn-light" style="margin-top:10px" data-act="demoLate">Pretend ${LATE_MIN} minutes passed</button>` : ''}
+          <p class="muted" style="margin:10px 0 0">In real life each person logs in and only sees their own store.</p></div>
       </div>` };
   };
+
+  const REASONS = ['Out of stock', 'Tinting machine is down', 'Formula does not match the card', 'It will be late', 'Something else'];
+  const readyChoices = o => o.date > todayIso() ? [`On ${nice(o.date)}`, 'Tomorrow morning', 'Later today'] : ['Within 1 hour', 'Within 2 hours', 'Later today', 'Tomorrow morning'];
+  const itemDone = (o, i) => o.items[i].colour ? !!o.cards[i] : !!o.packed[i];
+  screens.shopOrder = (p) => {
+    const o = orderOf(p.id), tint = hasTint(o), busy = o.status === 'Busy';
+    if (!p.ready) p.ready = readyChoices(o)[0];
+    const allDone = o.items.every((_, i) => itemDone(o, i));
+    const bar = o.problem && isOpen(o) ? `<button class="btn btn-green" data-act="solved" data-id="${o.no}">Problem solved: carry on</button>`
+      : { Sent: `<button class="btn btn-green" data-act="accept" data-id="${o.no}">Accept order</button>`,
+          Accepted: `<button class="btn btn-primary" data-act="startBusy" data-id="${o.no}">${tint ? 'Start mixing' : 'Start packing'}</button>`,
+          Busy: `<button class="btn btn-green" data-act="markReady" data-id="${o.no}" ${allDone ? '' : 'disabled'}>${allDone ? 'Everything is ready' : 'Finish every item first'}</button>`,
+          Ready: o.method === 'collect' ? `<button class="btn btn-green" data-act="handOver" data-id="${o.no}">Scan painter's card and hand over</button>` : `<button class="btn btn-primary" data-act="onWay" data-id="${o.no}">Out for delivery</button>`,
+          'On the way': `<button class="btn btn-green" data-act="handOver" data-id="${o.no}">Delivered</button>` }[o.status] || '';
+    return { nav: null, bar, html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back to all orders">${I.back}</button><h1>${esc(o.no)}<small>${esc(o.storeName)}</small></h1>${pill(o)}</header>
+      <div class="content with-bar two"><div>
+        <div class="tinter-head"><b>${esc(o.business)}</b>${esc(o.siteName)}<br>${o.method === 'collect' ? 'Collect' : 'Deliver'} on ${nice(o.date)}${tint ? '<br>Painter confirmed every colour ✓' : ''}</div>
+        ${o.over ? '<div class="warn"><b>More than the painter\'s credit left.</b> Check with the manager before you start.</div>' : ''}
+        ${o.problem ? `<div class="warn"><b>Problem: ${esc(o.problem.reason)}</b>${o.problem.note ? `<br>${esc(o.problem.note)}` : ''}<br>The painter was told.</div>` : ''}
+        ${o.status === 'Sent' && !o.problem ? `<div class="section-title">When will it be ready?</div><div class="chip-row">${readyChoices(o).map(r => `<button class="chip ${p.ready === r ? 'on' : ''}" data-act="readyBy" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
+        <div class="section-title">Items</div>
+        <div class="list">${o.items.map((it, i) => { const d = itemDone(o, i), inner = `${itemPic(it)}<div class="main"><div class="t">${esc(itemName(it))}</div><div class="s">${it.colour ? `${esc(colourOf(it.colour).product)} · ${esc(colourOf(it.colour).base)} base<br>${it.qty} × ${it.size} L` : `Quantity ${it.qty}`}</div></div>`;
+          return busy && it.colour ? `<button class="row" data-go="tinter" data-id="${o.no}" data-item="${i}">${inner}<span class="status-pill ${d ? 'ready' : ''}">${d ? 'Tinted ✓' : 'Check formula'}</span></button>`
+            : busy ? `<button class="row" data-act="packed" data-id="${o.no}" data-i="${i}" aria-pressed="${d}">${inner}<span class="status-pill ${d ? 'ready' : ''}">${d ? 'Packed ✓' : 'Tap when packed'}</span></button>`
+            : `<div class="row">${inner}</div>`; }).join('')}</div>
+        <button class="btn btn-light" style="margin-top:10px" data-go="po" data-no="${o.no}">See the purchase order</button>
+        ${['Sent', 'Accepted', 'Busy'].includes(o.status) && !o.problem ? (p.prob ? `<div class="probbox" style="margin-top:14px"><b>What is the problem?</b><div class="chip-row" style="margin:8px 0">${REASONS.map(r => `<button class="chip quick ${p.reason === r ? 'on' : ''}" data-act="reason" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+          <div class="input-wrap"><input id="probNote" aria-label="More detail" placeholder="More detail (you can leave this out)" maxlength="200" value="${esc(p.note || '')}"></div>
+          <div class="btn2"><button class="btn btn-light" data-act="probOpen" data-v="">Go back</button><button class="btn btn-red" data-act="probSend" data-id="${o.no}">Tell the painter</button></div></div>`
+          : `<button class="btn btn-ghost" style="color:#C40D1C;margin-top:8px" data-act="probOpen" data-v="1">There is a problem</button>`) : ''}
+        <div class="section-title">Progress</div>${stepsHtml(o)}
+      </div><div>${chatHtml(o)}</div></div>` };
+  };
+
+  // Tinter checks one colour of an order: the machine's formula must match the painter's card
+  let tintCheck = {};
+  const tintKey = (no, i) => `${no}#${i}`;
+  screens.tinter = (p) => {
+    const o = orderOf(p.id), it = o.items[p.item], c = colourOf(it.colour), key = tintKey(o.no, p.item);
+    const tc = tintCheck[key] || (tintCheck[key] = { vals: {}, checked: false }), done = !!o.cards[p.item];
+    const need = v => v * it.size / c.size;
+    const right = (k, v) => String(tc.vals[k] ?? '').trim() !== '' && Math.abs(+String(tc.vals[k]).replace(',', '.') - need(v)) < 0.01;
+    const allOk = tc.checked && c.formula.every(([k, v]) => right(k, v));
+    const bar = done ? '<button class="btn btn-green" data-act="back">Done: back to the order</button>'
+      : allOk ? `<label class="btn btn-green file-btn" style="text-align:center;margin:0">Tinted: photograph the new card<input type="file" accept="image/*" capture="environment" data-act="tintPhoto" data-id="${o.no}" data-i="${p.item}"></label>`
+      : `<button class="btn btn-primary" data-act="checkFormula" data-key="${key}">Check the formula</button>`;
+    return { nav: null, bar, html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(c.name)}<small>${esc(o.no)} · ${esc(o.business)}</small></h1></header>
+      <div class="content with-bar two"><div>
+        <div class="tinter-head"><b>${it.qty} × ${it.size} L</b>${esc(c.product)} · ${esc(c.base)} base<br>Site: ${esc(o.siteName)} · Painter confirmed the colour ✓</div>
+        <div class="section-title">The painter's card</div>
+        <div style="max-width:180px;margin:0 auto">${cardPic(c)}</div>
+      </div><div>
+        <div class="section-title">Formula from the tinting machine</div>
+        <p class="muted" style="margin:-4px 0 10px">For one ${it.size} L tin. The app compares it with the card.</p>
+        ${c.formula.map(([k, v]) => { const state = tc.checked ? (right(k, v) ? 'ok' : 'bad') : '';
+          return `<div class="fcheck ${state}"><div class="n">${k}<small>${TINTS[k].name}</small></div><input type="text" inputmode="decimal" data-tint="${k}" data-key="${key}" value="${esc(tc.vals[k] ?? '')}" aria-label="${k} amount" ${done ? 'disabled' : ''}><div class="res">${state === 'ok' ? '✅' : state === 'bad' ? '❌' : ''}</div></div>`; }).join('')}
+        ${tc.checked && !allOk ? `<div class="warn"><b>Stop. The formula does not match the painter's card.</b> Don't tint. Check the machine, or tell the painter there is a problem.</div>` : ''}
+        ${done ? '<div class="banner" style="background:var(--green-soft);color:var(--green);margin-top:12px"><b>Tinted.</b> The new card is saved for the painter.</div>' : allOk ? '<div class="banner" style="background:var(--green-soft);color:var(--green);margin-top:12px"><b>Formula matches the card.</b> Safe to tint. Then photograph the new card.</div>' : ''}
+        ${done ? '' : `<div class="demobox"><b>For the demo</b>${allOk ? `<button class="btn btn-light" data-act="demoCard" data-id="${o.no}" data-i="${p.item}">Use a sample photo of the new card</button>` : `<button class="btn btn-light" data-act="fillMachine" data-key="${key}">Fill in from the machine</button><p class="muted" style="margin:8px 0 0">Change one number and tap Check to see the warning.</p>`}</div>`}
+      </div></div>` };
+  };
+  function cardDone(no, i, photo) {
+    orderOf(no).cards[i] = photo; if (stack[stack.length - 1].name === 'tinter') stack.pop();
+    render(); window.scrollTo(0, 0); toast('Tinted. The new card is saved for the painter.');
+  }
+
+  // Every button of the ordering process. Returns true when it handled the tap.
+  function orderAct(a, el) {
+    const cur = stack[stack.length - 1], p = cur.p, o = el.dataset.id && orderOf(el.dataset.id), v = el.dataset.v;
+    const show = msg => { render(); if (msg) toast(msg); return true; }, top = msg => { render(); window.scrollTo(0, 0); if (msg) toast(msg); return true; };
+    const tell = (title, text) => notify(['painter'], o, title, text);
+    switch (a) {
+      case 'size': pick.size = +v; return show();
+      case 'qty': pick.qty = Math.max(1, Math.min(99, pick.qty + +v)); return show();
+      case 'addItem': {
+        const site = colourOf(pick.colour).site, cart = cartFor(site), same = cart.items.find(i => i.colour === pick.colour && i.size === pick.size);
+        if (same) { same.qty = Math.min(99, same.qty + pick.qty); same.sure = false; } else cart.items.push({ ...pick, sure: false });
+        pick = null; stack = [{ name: 'home', p: {} }, { name: 'sites', p: {} }, { name: 'cart', p: { id: site } }]; return top('Added to your order.');
+      }
+      case 'extra': {
+        const cart = cartFor(p.id), it = cart.items.find(i => i.extra === el.dataset.id), q = Math.max(0, Math.min(99, (it ? it.qty : 0) + +v));
+        if (!it && q) cart.items.push({ extra: el.dataset.id, qty: q }); else if (it && q) it.qty = q; else if (it) cart.items.splice(cart.items.indexOf(it), 1);
+        return show();
+      }
+      case 'cartQty': {
+        const items = cartFor(p.id).items, it = items[+el.dataset.i]; it.qty = Math.min(99, it.qty + +v); it.sure = false;
+        if (it.qty < 1) { items.splice(+el.dataset.i, 1); return show(`${itemName(it)} taken off your order.`); }
+        return show();
+      }
+      case 'store': cartFor(p.id).store = v; return show();
+      case 'method': cartFor(p.id).method = v; return show();
+      case 'toReview': cartFor(p.id).items.forEach(i => { i.sure = false; }); go('review', { id: p.id }); return true;
+      case 'send': {
+        const cart = cartFor(p.id), st = STORES.find(x => x.id === cart.store); if (!cart.items.length || cart.items.some(i => i.colour && !i.sure)) return true;
+        if (!acctNo() || !letterOk()) { go('account'); toast(!acctNo() ? 'First add your Prominent account number. Your order is kept.' : 'First add your letterhead for the purchase order. Your order is kept.'); return true; }
+        const total = itemsTotal(cart.items), over = total > cents(account().left - promised());
+        const n = { no: nextPo(), mine: true, business: USER.business, site: cart.site, siteName: siteOf(cart.site).name, store: st.id, storeName: st.name, method: cart.method, date: cart.date,
+          items: cart.items, total, over, placed: todayIso(), account: acctNo(), letterPic: letterPic(), letter: letterInfo(), times: {}, msgs: [], cards: {}, packed: {}, sentMs: Date.now() };
+        setStatus(n, 'Sent'); ORDERS.push(n); delete carts[cart.site];
+        notify(STORE_ROLES, n, `New order ${n.no}`, `${n.business}: ${n.items.map(itemText).join(', ')}`);
+        stack = [{ name: 'home', p: {} }, { name: 'sent', p: { id: n.no } }]; return top('Purchase order sent. The shop PC, tinter and manager are told.');
+      }
+      case 'askCancel': p.ask = true; return top();
+      case 'keepOrder': p.ask = false; return show();
+      case 'cancelOrder':
+        p.ask = false; if (!canCancel(o)) return show('The store has already started. Please send them a message.');
+        setStatus(o, 'Cancelled'); o.problem = null; STORE_ROLES.forEach(r => readNotes(r, o.no)); notify(STORE_ROLES, o, `${o.no} is cancelled`, `${o.business} cancelled the order. Don't tint it.`); return top('Order cancelled. The store is told.');
+      case 'again': { const cart = cartFor(o.site); o.items.forEach(it => { const same = cart.items.find(i => i.colour === it.colour && i.extra === it.extra && i.size === it.size); if (same) same.qty = Math.min(99, same.qty + it.qty); else cart.items.push({ ...it, sure: false }); }); go('cart', { id: o.site }); return true; }
+      case 'willWait': o.problem.waiting = true; say(o, 'I will wait.'); notify(STORE_ROLES, o, `${o.business} will wait`, `${o.no}: ${o.problem.reason}`); o.problem = null; return top('The store is told you will wait.');
+      case 'quick': msgDraft[role + o.no] = v; render(); $('msgText').focus(); return true;
+      case 'sendMsg': {
+        const text = (msgDraft[role + o.no] || '').trim(); if (!text) return show('Type a message first.');
+        delete msgDraft[role + o.no]; sendMsg(o, text); return true;
+      }
+      // store side
+      case 'sound': soundOn = !soundOn; if (soundOn) beep(); return show();
+      case 'pcWho': pcWho = v; return show();
+      case 'shopPick': shopId = v; STORE_ROLES.forEach(r => delete stacks[r]); return top();
+      case 'demoLate': newHere().forEach(x => { x.sentMs -= LATE_MIN * 60000; }); checkLate(); return show(role === 'manager' ? '' : 'The manager gets a warning now.');
+      case 'readyBy': p.ready = v; return show();
+      case 'accept': setStatus(o, 'Accepted'); o.readyBy = p.ready; STORE_ROLES.forEach(r => readNotes(r, o.no)); tell(`${o.no} accepted`, `${o.storeName}. Ready: ${o.readyBy}.`); return top('Accepted. The painter is told.');
+      case 'startBusy': setStatus(o, 'Busy'); tell(hasTint(o) ? 'Your paint is being mixed' : 'Your order is being packed', `${whoAmI()} started on ${o.no}.`); return top('Started. The painter is told.');
+      case 'packed': o.packed[+el.dataset.i] = !o.packed[+el.dataset.i]; return show();
+      case 'markReady':
+        if (!o.items.every((_, i) => itemDone(o, i))) return true;
+        setStatus(o, 'Ready'); if (o.mine) o.items.forEach(it => { if (it.colour) colourOf(it.colour).orders.push([todayIso(), it.size, it.qty]); });
+        tell('Your order is ready', o.method === 'collect' ? `Collect ${o.no} at ${o.storeName}.` : `${o.no} is packed and leaves for ${o.siteName} soon.`); return top('Ready. The painter is told.');
+      case 'onWay': setStatus(o, 'On the way'); tell('Your order is on the way', `${o.no} is coming to ${o.siteName}.`); return top('The painter is told.');
+      case 'handOver': { const d = o.method === 'collect' ? 'Collected' : 'Delivered'; setStatus(o, d); tell(`${o.no} ${d.toLowerCase()}`, `Handed over by ${whoAmI()}.`); return top(d === 'Collected' ? 'Demo scan: card matches. Handed over.' : 'Marked delivered. The painter is told.'); }
+      case 'probOpen': p.prob = !!v; return show();
+      case 'reason': p.reason = v; return show();
+      case 'probSend':
+        if (!p.reason) return show('Choose what the problem is.');
+        o.problem = { reason: p.reason, note: (p.note || '').trim() }; say(o, `Problem: ${o.problem.reason}.${o.problem.note ? ' ' + o.problem.note : ''}`); p.prob = false; p.reason = p.note = '';
+        tell(`Problem with ${o.no}`, o.problem.reason + '. Tap to choose what to do.'); return top('The painter is told.');
+      case 'solved': o.problem = null; say(o, 'The problem is solved. We are carrying on.'); tell(`${o.no}: problem solved`, 'The store is carrying on with your order.'); return top('The painter is told.');
+      case 'fillMachine': { const [no, i] = el.dataset.key.split('#'), it = orderOf(no).items[i], c = colourOf(it.colour); tintCheck[el.dataset.key] = { vals: Object.fromEntries(c.formula.map(([k, x]) => [k, fmtAmt(x * it.size / c.size)])), checked: false }; return show(); }
+      case 'checkFormula': tintCheck[el.dataset.key].checked = true; return show();
+      case 'demoCard': cardDone(el.dataset.id, +el.dataset.i, 'demo'); return true;
+    }
+    return false;
+  }
+  function sendMsg(o, text, photo) {
+    say(o, text, photo); render();
+    if (role === 'painter') notify(STORE_ROLES, o, `Message from ${o.business}`, text || 'Photo'); else notify(['painter'], o, `Message from ${o.storeName}`, text || 'Photo');
+    toast('Message sent.');
+  }
+
+  // ---------- Purchase order on the contractor's own letterhead ----------
+  // Either a picture of the real letterhead, or one built from the typed details. Kept on this device.
+  const letterPic = () => store.get('pp_letterhead') || PRIV.letterhead || '';
+  const letterInfo = () => { try { return JSON.parse(store.get('pp_letter')) || {}; } catch (e) { return {}; } };
+  const letterOk = () => !!letterPic() || !!(letterInfo().address && letterInfo().phone);
+  const nextPo = () => 'PO-' + (1041 + myOrders().length);
+  function letterHtml(pic, l) {
+    if (pic) return `<img class="po-letter" src="${esc(pic)}" alt="${esc(USER.business)} letterhead">`;
+    return `<div class="po-head">${USER.logo ? `<img src="${esc(USER.logo)}" alt="">` : ''}<div><b>${esc(USER.business)}</b>${[l.address, [l.phone, l.email].filter(Boolean).join(' · '), [l.reg && 'Reg no: ' + l.reg, l.vat && 'VAT no: ' + l.vat].filter(Boolean).join(' · ')].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('') || '<span>Letterhead details not added yet</span>'}</div></div>`;
+  }
+  // Works for a sent order and for one that is still being checked (preview)
+  screens.po = (p) => {
+    const cart = p.site && carts[p.site], o = p.no ? orderOf(p.no) : { no: nextPo(), mine: true, business: USER.business, siteName: siteOf(cart.site).name, storeName: STORES.find(s => s.id === cart.store).name, method: cart.method, date: cart.date, items: cart.items, total: itemsTotal(cart.items), account: acctNo(), letterPic: letterPic(), letter: letterInfo(), placed: todayIso() };
+    return { nav: null, html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Purchase order<small>${esc(o.no)}${p.no ? '' : ' · not sent yet'}</small></h1></header>
+      <div class="content" style="padding-bottom:40px"><div class="paper po">
+        ${o.mine ? letterHtml(o.letterPic, o.letter) : `<div class="po-head"><div><b>${esc(o.business)}</b><span>Demo contractor</span></div></div>`}
+        <div class="po-title">PURCHASE ORDER</div>
+        <div class="p-info">
+          <div><span>Order number</span><b>${esc(o.no)}</b></div><div><span>Order date</span><b>${nice(o.placed)}</b></div>
+          <div><span>To</span><b>Prominent Paints</b><br>${esc(o.storeName)}</div><div><span>Our account number</span><b>${esc(o.account || 'Not added yet')}</b></div>
+          <div><span>Site reference</span><b>${esc(o.siteName)}</b></div><div><span>${o.method === 'collect' ? 'We collect on' : 'Deliver to site on'}</span><b>${nice(o.date)}</b></div>
+        </div>
+        <table><thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${o.items.map(it => { const c = it.colour && colourOf(it.colour);
+          return `<tr><td>${c ? `${esc(c.product)} ${it.size} L<br><b>${esc(c.name)}</b><br>${esc(c.base)} base` : esc(itemName(it))}</td><td>${it.qty}</td><td>${num(itemPrice(it))}</td><td>${num(it.qty * itemPrice(it))}</td></tr>`; }).join('')}</tbody></table>
+        <div class="p-tot"><div><span>Subtotal</span><span>${rand(o.total / 1.15)}</span></div><div><span>VAT (15%)</span><span>${rand(o.total - o.total / 1.15)}</span></div><div class="big"><span>Total</span><span>${rand(o.total)}</span></div></div>
+        <div class="po-sign">${p.no ? `Ordered by <b>${esc(o.times.Sent.by)}</b> for ${esc(o.business)}<br>${nice(o.placed)} at ${o.times.Sent.at}, in the PocketPainter app` : 'Your name, the date and the time are added when you send it.'}</div>
+        <div class="p-foot">Please show ${esc(o.no)} and the site reference on your tax invoice and delivery note. Prices include VAT. Demo prices: the store confirms the final price.</div>
+        ${o.status === 'Cancelled' ? '<div class="p-stamp" style="color:rgba(196,13,28,.22);font-size:44px">CANCELLED</div>' : ''}
+      </div>
+      <div style="margin-top:12px"><button class="btn btn-light" data-act="soon" data-what="Saving the purchase order as a PDF">Save as PDF</button></div></div>` };
+  };
+  // Makes the picture small enough to keep on the phone
+  function readLetterhead(file) {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1100 / img.width), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height);
+      store.set('pp_letterhead', cv.toDataURL('image/jpeg', 0.88)); URL.revokeObjectURL(url); $('letterBox').innerHTML = letterHtml(letterPic(), {}); toast('Letterhead saved.');
+    };
+    img.onerror = () => toast('This picture could not be opened. Please choose a JPG or PNG.');
+    img.src = url;
+  }
 
   // ---------- Snap colour cards ----------
   let snap = null;   // { photos: [urls], state: 'pick'|'reading'|'found', found: [...] }
@@ -1184,6 +1563,7 @@
   // ================= ROUTER =================
   let stack = [];   // [{ name, p }]
   function go(name, p = {}, replace = false) {
+    if (name === 'sent' || name === 'shopOrder') $('push').classList.remove('show');
     if (replace) stack[stack.length - 1] = { name, p }; else stack.push({ name, p });
     render(); window.scrollTo(0, 0);
   }
@@ -1192,9 +1572,12 @@
 
   function render() {
     const cur = stack[stack.length - 1];
+    if (cur.name === 'sent' || cur.name === 'shopOrder') readNotes(role, cur.p.id);
     const s = screens[cur.name](cur.p);
     $('view').innerHTML = s.html + (s.bar ? `<div class="actionbar">${s.bar}</div>` : '');
     $('nav').hidden = !s.nav || !!s.bar;
+    document.body.classList.toggle('wide', role === 'pc');
+    $('strip').innerHTML = '<span>Demo: see it as</span>' + ROLES.map(([k, n]) => { const c = NOTES.filter(x => x.role === k && !x.read).length; return `<button data-role="${k}" class="${k === role ? 'on' : ''}">${n}${c ? `<i>${c}</i>` : ''}</button>`; }).join('');
     document.querySelectorAll('#nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === s.nav));
   }
 
@@ -1204,6 +1587,8 @@
     if (!el) return;
     if (el.dataset.go) {
       const p = { id: el.dataset.id };
+      if (el.dataset.no) p.no = el.dataset.no;
+      if (el.dataset.item) p.item = +el.dataset.item;
       if (el.dataset.site) p.site = el.dataset.site;
       if (el.dataset.ordering) p.ordering = true;
       if (el.dataset.go === 'snap') p.fresh = true;
@@ -1215,38 +1600,8 @@
     if (a === 'home') return tab('home');
     if (a === 'soon') return toast(`${el.dataset.what}: coming in the next layers.`);
     if (a === 'openCard') return $('cardSheet').classList.add('open');
-    if (a === 'size') { draft.size = +el.dataset.v; return render(); }
-    if (a === 'qty') { draft.qty = Math.max(1, Math.min(99, draft.qty + +el.dataset.v)); return render(); }
-    if (a === 'store') { draft.store = el.dataset.v; return render(); }
-    if (a === 'method') { draft.method = el.dataset.v; return render(); }
-    if (a === 'toReview') { draft.sure = false; return go('review'); }
-    if (a === 'send') {
-      if (!draft.sure) return;
-      const st = STORES.find(x => x.id === draft.store);
-      const o = { no: 'PP-' + (1041 + ORDERS.length), ...draft, storeName: st.name, status: 'Sent', confirmedAt: new Date().toISOString() };
-      ORDERS.push(o); draft = null;
-      stack = [{ name: 'home', p: {} }, { name: 'sent', p: { id: o.no } }];
-      render(); window.scrollTo(0, 0);
-      return toast('Order sent to the store.');
-    }
-    if (a === 'fillMachine') {
-      const o = ORDERS.find(x => x.no === el.dataset.id), c = colourOf(o.colour);
-      tintCheck[o.no] = { vals: Object.fromEntries(c.formula.map(([k, v]) => [k, fmtAmt(v * o.size / c.size)])), checked: false };
-      return render();
-    }
-    if (a === 'checkFormula') {
-      const tc = tintCheck[el.dataset.id];
-      document.querySelectorAll('[data-tint]').forEach(i => { tc.vals[i.dataset.tint] = i.value.trim(); });
-      tc.checked = true; return render();
-    }
-    if (a === 'markReady') {
-      const o = ORDERS.find(x => x.no === el.dataset.id), c = colourOf(o.colour);
-      o.status = 'Ready';
-      c.orders.push([todayIso(), o.size, o.qty]);   // the new tint goes onto the site's history
-      stack = [{ name: 'home', p: {} }, { name: 'sent', p: { id: o.no } }];
-      render(); window.scrollTo(0, 0);
-      return toast('Marked ready. The painter has been told.');
-    }
+    if (a === 'noteOk') { readNotes('painter', el.dataset.id); return render(); }
+    if (orderAct(a, el)) return;
     if (a === 'age') { const p = stack[stack.length - 1].p, v = el.dataset.v; if (v === 'all' || p.age === +v) delete p.age; else p.age = +v; return render(); }
     if (a === 'saveAcct') {
       const v = $('acctNo').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -1257,8 +1612,9 @@
       // Bank proofs go to this address, so a different ending needs a second tap
       if (!/@prominentpaints\.co\.za$/i.test(m) && $('finMail').dataset.sure !== m) { $('finMail').dataset.sure = m; return toast('This address does not end in @prominentpaints.co.za. If it is right, tap Save again.'); }
       store.set('pp_prominent_account', v); store.set('pp_finance_email', m);
+      const li = [...document.querySelectorAll('[data-letter]')]; if (li.length) store.set('pp_letter', JSON.stringify(Object.fromEntries(li.map(i => [i.dataset.letter, i.value.trim()]))));
       if (!acctNo()) return toast('This phone could not save the number.');
-      back(); return toast('Saved.');
+      back(); return toast(letterOk() ? 'Saved.' : 'Saved. Your letterhead still needs an address and phone number.');
     }
     if (a === 'payClear') { payDraft = { amount: '', date: todayIso(), proof: '' }; return render(); }
     if (a === 'savePay') {
@@ -1310,12 +1666,19 @@
       const pos = t.selectionStart; render(); const n = $('siteSearch'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (err) {}
     }
     if (t.id === 'payAmount') payDraft.amount = t.value;
-    if (t.dataset.tint) { const tc = tintCheck[t.dataset.order]; tc.vals[t.dataset.tint] = t.value; }
+    if (t.dataset.tint) {   // any change after a check means the formula must be checked again
+      const tc = tintCheck[t.dataset.key]; tc.vals[t.dataset.tint] = t.value;
+      if (tc.checked) { tc.checked = false; const at = t.selectionStart; render(); const n = document.querySelector(`[data-tint="${t.dataset.tint}"]`); n.focus(); try { n.setSelectionRange(at, at); } catch (err) {} }
+    }
+    if (t.id === 'msgText') msgDraft[role + t.dataset.no] = t.value;
+    if (t.id === 'probNote') stack[stack.length - 1].p.note = t.value;
   });
 
   $('view').addEventListener('change', e => {
     const t = e.target;
-    if (t.id === 'sure') { draft.sure = t.checked; return render(); }
+    if (t.dataset.sure) { cartFor(stack[stack.length - 1].p.id).items[+t.dataset.sure].sure = t.checked; return render(); }
+    if (t.dataset.act === 'letterFile' && t.files.length) readLetterhead(t.files[0]);
+    if (t.dataset.act === 'msgPhoto' && t.files.length) { const o = orderOf(t.dataset.id), text = (msgDraft[role + o.no] || '').trim(); delete msgDraft[role + o.no]; sendMsg(o, text, URL.createObjectURL(t.files[0])); return; }
     if (t.id === 'payDate') payDraft.date = t.value;
     if (t.dataset.act === 'payProof' && t.files.length) pickedPop(t.files[0]).then(x => {
       if (!x || !payDraft) return;
@@ -1331,15 +1694,18 @@
       Object.assign(pay, { proof: x.name, photo: x.photo, payee: x.payee, ref: x.ref, trace: x.trace, date: x.date || pay.date, check: (x.date || pay.date) <= ACCOUNT.statement.date ? 'old' : x.mine || !x.words.trim() ? '' : 'ref' });
       pay.sentAt = ''; render(); toast(pay.check ? 'Proof saved. Please check it.' : 'Proof saved. Now send it to Prominent.');
     }); }
-    if (t.id === 'orderDate' && t.value) draft.date = t.value;
+    if (t.id === 'orderDate') { const c = cartFor(stack[stack.length - 1].p.id); if (t.value >= todayIso()) c.date = t.value; else { t.value = c.date; toast('Choose today or a later date.'); } }
     if (t.dataset.found !== undefined) { snap.found[+t.dataset.found][t.dataset.field] = t.value; if (t.value && snap.found[+t.dataset.found].site && snap.found[+t.dataset.found].tinted) { snap.found[+t.dataset.found].flag = ''; render(); } }
     if (t.dataset.act === 'snapFiles' && t.files.length) { snap.photos = [...t.files].map(f => URL.createObjectURL(f)); readCards(); }
-    if (t.dataset.act === 'tintPhoto' && t.files.length) toast('New card photo saved to the painter\'s site.');
+    if (t.dataset.act === 'tintPhoto' && t.files.length) cardDone(t.dataset.id, +t.dataset.i, URL.createObjectURL(t.files[0]));
   });
 
+  $('view').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'msgText') { const o = orderOf(e.target.dataset.no), text = e.target.value.trim(); if (text) { delete msgDraft[role + o.no]; sendMsg(o, text); } } });
+  $('strip').addEventListener('click', e => { const b = e.target.closest('[data-role]'); if (b) setRole(b.dataset.role); });
+  $('push').addEventListener('click', () => { $('push').classList.remove('show'); const id = $('push').dataset.id, name = role === 'painter' ? 'sent' : 'shopOrder', cur = stack[stack.length - 1]; if (cur.name === name && cur.p.id === id) render(); else go(name, { id }); });
   $('nav').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.act === 'logout') { store.del('pp_logged_in'); $('view').hidden = true; $('nav').hidden = true; $('login').hidden = false; window.scrollTo(0, 0); return; }
+    if (b.dataset.act === 'logout') { store.del('pp_logged_in'); $('view').hidden = true; $('nav').hidden = true; $('strip').hidden = true; $('push').classList.remove('show'); $('login').hidden = false; window.scrollTo(0, 0); return; }
     if (b.dataset.tab === 'wallet') return toast('Wallet: coming in the next layers.');
     tab(b.dataset.tab);
   });
@@ -1363,7 +1729,7 @@
     store.set('pp_logged_in', '1'); pinInput.value = '';
     openApp();
   }
-  function openApp() { $('login').hidden = true; $('view').hidden = false; tab('home'); }
+  function openApp() { $('login').hidden = true; $('view').hidden = false; $('strip').hidden = false; tab('home'); }
   $('loginBtn').addEventListener('click', login);
   $('forgotBtn').addEventListener('click', () => toast('PIN reset by SMS comes in a later layer.'));
   $('joinBtn').addEventListener('click', () => toast('Joining comes in the next layer.'));
