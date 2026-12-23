@@ -380,7 +380,7 @@
   .po-head b { display: block; font-size: 16px; } .po-head span { display: block; font-size: 11px; color: #333; overflow-wrap: anywhere; }
   @media (max-width: 350px) { .row:has(.stepper.small) { flex-wrap: wrap; } .row:has(.stepper.small) .main { flex: 1 1 170px; } .row .stepper.small { margin-left: auto; } }
   .refbox { border: 3px solid #0F1A24; border-radius: 6px; padding: 10px 12px; margin: 12px 0; text-align: center; background: #fff; color: #0F1A24; overflow-wrap: anywhere; } .refbox span { display: block; font-size: 12px; } .refbox b { display: block; font-size: 25px; line-height: 1.2; font-weight: 800; } .refbox small { display: block; font-size: 12px; font-weight: 700; margin-top: 4px; }
-  button.wallet-row { width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; } .wallet .wallet-row .amount { margin-bottom: 0; } .wallet .see-stmt { display: block; margin: 4px 0 14px; white-space: nowrap; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  button.wallet-row { width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; } .wallet .wallet-row .amount { margin-bottom: 0; } .wallet .cut { display: block; white-space: nowrap; font-size: 13px; opacity: 0.95; margin: 2px 0 6px; } .wallet .see-stmt { display: block; margin: 4px 0 14px; white-space: nowrap; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .earnbox { background: var(--green-soft); color: #0B5C2B; border-radius: 16px; padding: 14px; font-size: 14px; margin-bottom: 8px; } .earnbox b { font-size: 16px; }
   .grid { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid #B9C3CF; border-radius: 14px; overflow: hidden; font-size: 12px; font-variant-numeric: tabular-nums; }
   .grid th, .grid td { border-right: 1px solid #B9C3CF; border-bottom: 1px solid #B9C3CF; padding: 10px 6px; text-align: right; white-space: nowrap; } .grid tr > :last-child { border-right: 0; } .grid tr:last-child > * { border-bottom: 0; }
@@ -487,19 +487,21 @@
     { name: 'Silver', from: 20000, pct: 1.25 },
     { name: 'Gold',   from: 75000, pct: 1.5 },
   ];
-  // Money back that is already in the balance (made up). Early payment rebates and this month's app cashback are added at month end.
+  // Rule from Ferdi: cashback and rebate are calculated until each month end, and the statement is released on the 15th of the next month.
+  // In between nothing moves, except money the painter uses. This list is made up, but it agrees with the painter's demo invoices.
+  const OUT_DAY = 15;
+  let lastCut = '2026-11-30';
   const CASHBACK = [
-    { date: '2026-10-01', text: 'Balance brought forward', amount: 1604.56 },
-    { date: '2026-10-31', text: 'App cashback, October', note: '1.25% of R\u00A058\u00A0000 bought through the app', amount: 725 },
-    { date: '2026-11-14', text: 'Used on an order', note: 'Alrode Paint Centre', amount: -500 },
-    { date: '2026-11-30', text: 'App cashback, November', note: '1.25% of R\u00A062\u00A0400 bought through the app', amount: 780 },
-    { date: '2026-11-30', text: 'Early payment rebate, November', note: '1.5% of R\u00A015\u00A0869,57 before VAT', amount: 238.04 },
+    { date: '2026-10-15', text: 'Balance brought forward', amount: 1604.56 },
+    { date: '2026-11-15', text: 'App cashback, 1 to 31 Oct', note: '1.25% of R\u00A058\u00A0000 bought through the app', amount: 725 },
+    { date: '2026-11-24', text: 'Used on an order', note: 'Alrode Paint Centre', amount: -500 },
+    { date: '2026-12-15', text: 'App cashback, 1 to 30 Nov', note: '1.25% of R\u00A062\u00A0400 bought through the app', amount: 780 },
+    { date: '2026-12-15', text: 'Early payment rebate until 30 Nov', note: '1.5% of R\u00A015\u00A0869,57 before VAT', amount: 238.04 },
   ];
   const wallet = () => cents(CASHBACK.reduce((t, x) => t + x.amount, 0));
   // Rule from Ferdi: 1.5% back when an invoice is paid while it is Current or 30 days, so by the end of the month after the invoice (= its due date).
   // Still to be confirmed by Prominent: worked out before VAT, and only once the whole invoice is paid.
   const REBATE_PCT = 1.5;
-  const APP_SPEND_MONTH = 15500;
 
   // Prominent's paint centres, from the store locator on their website (Dec 2026). Only the pilot branches can take orders.
   const BRANCHES = [
@@ -674,10 +676,11 @@
   const monthEnd = iso => new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7), 0)).toISOString().slice(0, 10);
   const rebateOf = i => round2(netOf(i.lines) * REBATE_PCT / 100);
   // Payments settle the oldest invoice first: confirmed payments first, then those still waiting
-  function rebates() {
-    const live = PAYMENTS.filter(p => !p.check), byDate = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+  // With a date, only what was on the books that day counts: a payment must be made by then, and confirmed before the statement is released
+  function rebates(upTo) {
+    const live = PAYMENTS.filter(p => !p.check && (!upTo || (p.confirmed && p.confirmedOn <= outOf(upTo) && p.date <= upTo))), byDate = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
     const pays = [...live.filter(p => p.confirmed).sort(byDate), ...live.filter(p => !p.confirmed).sort(byDate)].map(p => ({ p, left: p.amount })), done = [], open = [];
-    [...INVOICES].sort(byDate).forEach(inv => {
+    INVOICES.filter(i => !upTo || i.date <= upTo).sort(byDate).forEach(inv => {
       let need = inv.amount, date = '', confirmed = true, pay = null;
       while (need > 0.004 && pays.length) {
         const x = pays[0], use = Math.min(need, x.left); need = cents(need - use); x.left = cents(x.left - use);
@@ -689,7 +692,7 @@
     // What is still open, one line per due date. Late invoices are in the list too, because they are paid first, but they earn nothing.
     const owing = [];
     open.forEach(o => {
-      const late = o.inv.due < ACCOUNT.asOf, g = owing.find(x => x.due === o.inv.due) || (owing.push({ due: o.inv.due, late, list: [], pay: 0, cash: 0, back: 0 }), owing[owing.length - 1]);
+      const late = upTo ? o.inv.due <= upTo : o.inv.due < ACCOUNT.asOf, g = owing.find(x => x.due === o.inv.due) || (owing.push({ due: o.inv.due, late, list: [], pay: 0, cash: 0, back: 0 }), owing[owing.length - 1]);
       const cash = cashOf(o.inv), back = late ? 0 : rebateOf(o.inv);
       g.list.push({ ...o, cash, back }); g.pay = cents(g.pay + o.left); g.cash = cents(g.cash + cash); g.back = cents(g.back + back);
     });
@@ -697,14 +700,19 @@
     return { done, waiting, waitingSum: sum(waiting), owing };
   }
   const added = new Set();      // invoices whose rebate is already in the balance
-  let appCashAdded = 0;         // this month's app cashback that is already in the balance
-  // Bought through the app this month: the starting figure plus every new invoice that belongs to an app order, before VAT
-  const appSpend = () => round2(APP_SPEND_MONTH + INVOICES.filter(i => !STARTING.includes(i) && (!i.fake || i.po) && i.date.slice(0, 7) === ACCOUNT.asOf.slice(0, 7)).reduce((t, i) => t + netOf(i.lines), 0));
-  // The cashback one invoice earns, at the tier of the month it was bought in. An invoice that is not linked to an app order earns none.
-  const PAST_SPEND = { '2026-10': 58000, '2026-11': 62400 };
-  const cashPct = i => i.fake && !i.po ? 0 : tierFor(i.date.slice(0, 7) === ACCOUNT.asOf.slice(0, 7) ? appSpend() : PAST_SPEND[i.date.slice(0, 7)] || 0).pct;
+  const cutOf = (iso, back = 0) => monthEnd(new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1 - back, 1)).toISOString());   // the month end a date falls under
+  const outOf = cut => new Date(Date.UTC(+cut.slice(0, 4), +cut.slice(5, 7), OUT_DAY)).toISOString().slice(0, 10);              // the day that statement is released
+  const nextCut = () => { let c = cutOf(lastCut, -1); while (outOf(c) < todayIso()) c = cutOf(c, -1); return c; };
+  const nextOut = () => outOf(nextCut());
+  const outFor = iso => iso > nextCut() ? outOf(cutOf(iso)) : nextOut();
+  // What this painter bought through the app, before VAT. An invoice that is not linked to an app order does not count.
+  const bought = (after, upTo = '9999') => round2(OWNER_LIST.filter(x => x[0] === 'PR').map(x => ({ date: x[2], net: x[4] }))
+    .concat(INVOICES.filter(i => !i.fake || i.po).map(i => ({ date: i.date, net: netOf(i.lines) })))
+    .filter(x => x.date > after && x.date <= upTo).reduce((t, x) => t + x.net, 0));
+  const appSpend = () => bought(lastCut);     // since the last statement
+  // The cashback one invoice earns, at the tier of the statement it falls on
+  const cashPct = i => i.fake && !i.po ? 0 : tierFor(i.date > lastCut ? appSpend() : bought(cutOf(i.date, 1), cutOf(i.date))).pct;
   const cashOf = i => round2(netOf(i.lines) * cashPct(i) / 100);
-  const appCash = () => Math.max(0, cents(appSpend() * tierFor(appSpend()).pct / 100 - appCashAdded));
   const AGES = ['Current', '30 days', '60 days', '90+ days'];
   function account() {
     const sum = l => cents(l.reduce((t, x) => t + x.amount, 0));
@@ -872,11 +880,11 @@
           <button class="n-ok" data-act="dismiss" data-id="${p.id}">OK</button></div>`; }).join('')}
         <div class="wallet">
           <button class="wallet-row" data-go="cashback">
-            <span><span class="label" style="display:block">Your money back</span><span class="amount" style="display:block">${rand(wallet())}</span><span class="see-stmt">Cashback Statement</span></span>
+            <span><span class="label" style="display:block">Your money back</span><span class="amount" style="display:block">${rand(wallet())}</span><span class="cut">Calculated until ${niceShort(lastCut)}<br>Next statement ${niceShort(nextOut())}</span><span class="see-stmt">Cashback Statement</span></span>
             <span class="tier"><span class="dot"></span>${tier.name} · ${tier.pct}%</span>
           </button>
           <div class="progress"><div style="width:${pct}%"></div></div>
-          <div class="progress-text">${next ? `${randWhole(next.from - appSpend())} more through the app this month to reach ${next.name} (${next.pct}% back)` : 'Top level reached this month'}</div>
+          <div class="progress-text">${next ? `${randWhole(next.from - appSpend())} more through the app by ${niceShort(nextCut())} to reach ${next.name} (${next.pct}% back)` : 'Top level reached'}</div>
           <div class="wallet-actions">
             <button class="solid" data-act="openCard">Show my card</button>
             <button data-act="soon" data-what="Spending your money back">Use it</button>
@@ -888,10 +896,10 @@
           <span class="see">Statement</span>${I.chev}
         </button>
 
-        <div class="section-title">This month</div>
+        <div class="section-title">Money back</div>
         <div class="stats">
-          <div class="stat"><div class="k">Bought through the app</div><div class="v">${randWhole(appSpend())}</div></div>
-          <div class="stat"><div class="k">Earned back</div><div class="v">${rand(cents(appSpend() * tier.pct / 100))}</div></div>
+          <div class="stat"><div class="k">Bought since ${niceShort(lastCut)}</div><div class="v">${randWhole(appSpend())}</div></div>
+          <div class="stat"><div class="k">Added on ${niceShort(outOf(lastCut))}</div><div class="v">${rand(cents(CASHBACK.filter(x => x.date === outOf(lastCut) && x.amount > 0).reduce((t, x) => t + x.amount, 0)))}</div></div>
         </div>
 
         ${open.length || openCarts().length ? `<div class="section-title">Your orders <button data-go="orders">See all</button></div>
@@ -905,14 +913,14 @@
         </div>
 
         <div class="section-title">Latest invoices <button data-go="invoices">See all</button></div>
-        <div class="list">${INVOICES.slice(0, 3).map(i => invRow(i, `<small>+${rand(i.amount * tier.pct / 100)}</small>`)).join('')}
+        <div class="list">${INVOICES.slice(0, 3).map(i => invRow(i, `<small>+${rand(cashOf(i))}</small>`)).join('')}
         </div>
 
         <div class="pro">
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.18 · demo data</div>
+        <div class="version">PocketPainter · framework v0.19 · demo data</div>
       </div>` };
   };
 
@@ -1023,7 +1031,7 @@
 
   const rebateRow = d => `<button class="row" data-go="invoice" data-id="${esc(d.inv.no)}"><div class="main"><div class="t">${esc(d.inv.no)}</div><div class="ref">${esc(siteOf(d.inv.site).name)}</div>
       <div class="s">${d.onTime ? `${REBATE_PCT}% of ${rand(netOf(d.inv.lines))} before VAT` : `Invoice of ${rand(d.inv.amount)}`}<br>Paid in full ${nice(d.date)}</div>
-      <div class="s ${d.onTime ? 'earn' : 'bad'}">${!d.onTime ? `Paid after ${nice(d.inv.due)}: no rebate` : added.has(d.inv.no) ? 'In your balance' : d.confirmed ? `Confirmed. Added on ${niceShort(monthEnd(d.date))}` : 'Waiting for Prominent to confirm the payment'}</div></div><div class="r">${rand(d.amount)}</div>${I.chev}</button>`;
+      <div class="s ${d.onTime ? 'earn' : 'bad'}">${!d.onTime ? `Paid after ${nice(d.inv.due)}: no rebate` : added.has(d.inv.no) ? 'In your balance' : d.confirmed ? `Confirmed. On your ${niceShort(outFor(d.date))} statement` : 'Waiting for Prominent to confirm the payment'}</div></div><div class="r">${rand(d.amount)}</div>${I.chev}</button>`;
 
   // What to pay and what it earns, one row per due date. A tap on the number of invoices shows them.
   function owingTable(owing, p) {
@@ -1037,21 +1045,25 @@
   }
 
   screens.cashback = (sp) => {
-    const rb = rebates(), app = appCash(), waiting = cents(rb.waitingSum + app), tier = tierFor(appSpend());
+    // The statement is a picture of the 15th. Newer invoices and payments are listed on their own, without any sums.
+    const rb = rebates(lastCut), upTo = nice(lastCut), next = nice(nextOut());
+    const later = [...INVOICES.filter(i => i.date > lastCut).map(i => ({ date: i.date, go: 'invoice', id: i.no, t: i.no, ref: siteOf(i.site).name, s: 'Invoice', amount: i.amount })),
+      ...PAYMENTS.filter(p => !p.check && !(p.confirmed && p.confirmedOn <= outOf(lastCut) && p.date <= lastCut)).map(p => ({ date: p.date, go: 'payment', id: p.id, t: 'Payment', ref: '', s: p.confirmed ? 'Confirmed by Prominent' : 'Waiting for Prominent to confirm', amount: p.amount }))].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
     let bal = 0; const rows = [...CASHBACK].map(x => ({ ...x, bal: bal = cents(bal + x.amount) })).reverse();
     const early = CASHBACK.filter(x => /^Early/.test(x.text)).reduce((t, x) => t + x.amount, 0), appSum = CASHBACK.filter(x => /^App/.test(x.text)).reduce((t, x) => t + x.amount, 0), used = CASHBACK.filter(x => x.amount < 0).reduce((t, x) => t - x.amount, 0);
     return { nav: 'wallet', html: `
-      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Cashback Statement<small>${esc(USER.business)}</small></h1></header>
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Cashback Statement<small>${esc(USER.business)}</small><small>Released ${nice(outOf(lastCut))}</small></h1></header>
       <div class="content">
         <div class="wallet"><div class="label">Money back balance</div><div class="amount">${rand(wallet())}</div>
-          <div class="owe"><span>Still waiting<b>${rand(waiting)}</b></span><span>With what is waiting<b>${rand(wallet() + waiting)}</b></span></div></div>
+          <div class="owe"><span>Calculated until<b>${upTo}</b></span><span>Next statement<b>${next}</b></span></div></div>
 
-        ${rb.owing.length ? `<div class="section-title">What your open invoices earn</div>
+        ${rb.owing.length ? `<div class="section-title">What your open invoices earn <span class="muted">on ${upTo}</span></div>
           ${owingTable(rb.owing, sp)}
-          <p class="muted" style="margin:8px 2px 10px">Your payments settle the oldest invoice first${rb.owing.some(g => g.late) ? ', so pay the overdue amount too' : ''}. The app cashback does not depend on when you pay, and earlier months are already in your balance.</p><button class="btn btn-green" data-go="pay">I've paid</button>` : ''}
+          <p class="muted" style="margin:8px 2px 10px">Your payments settle the oldest invoice first${rb.owing.some(g => g.late) ? ', so pay the overdue amount too' : ''}. The app cashback is already in your balance. The rebate is added once you have paid on time.</p><button class="btn btn-green" data-go="pay">I've paid</button>` : ''}
 
-        <div class="section-title">Waiting to be added</div>
-        ${waiting ? `<div class="list">${rb.waiting.map(rebateRow).join('')}${app ? `<div class="row"><div class="main"><div class="t">App cashback this month</div><div class="s">${tier.pct}% of ${randWhole(appSpend())} bought through the app<br>Added on ${niceShort(monthEnd(ACCOUNT.asOf))}</div></div><div class="r">${rand(app)}</div></div>` : ''}</div>` : '<p class="muted" style="margin:0 2px">Nothing is waiting.</p>'}
+        <div class="section-title">After ${upTo}</div>
+        <div class="banner">Not calculated yet. Everything until ${nice(nextCut())} is on your next statement, released on ${next}.</div>
+        ${later.length ? `<div class="list">${later.map(x => `<button class="row" data-go="${x.go}" data-id="${esc(x.id)}"><div class="main"><div class="t">${esc(x.t)}</div>${x.ref ? `<div class="ref">${esc(x.ref)}</div>` : ''}<div class="s">${nice(x.date)} · ${x.s}</div></div><div class="r">${rand(x.amount)}</div>${I.chev}</button>`).join('')}</div>` : ''}
         ${rb.done.some(d => !d.onTime) ? `<div class="section-title">Paid too late for a rebate</div><div class="list">${rb.done.filter(d => !d.onTime).map(rebateRow).join('')}</div>` : ''}
 
         <div class="section-title">Since ${niceShort(CASHBACK[0].date)}</div>
@@ -1060,9 +1072,9 @@
         <div class="section-title">Every movement</div>
         <div class="list">${rows.map(x => `<div class="row"><div class="main"><div class="t">${esc(x.text)}</div><div class="s">${nice(x.date)}${x.note ? `<br>${esc(x.note)}` : ''}</div></div><div class="r${x.amount > 0 ? ' paid' : ''}">${x.amount < 0 ? '−\u00A0' : ''}${rand(Math.abs(x.amount))}<small class="g">Balance ${rand(x.bal)}</small></div></div>`).join('')}</div>
 
-        <div class="section-title">How the rebate works</div>
-        <div class="banner">You get ${REBATE_PCT}% back on an invoice when you pay it in full while it is on Current or 30 days. That is by the end of the month after the invoice. It is worked out before VAT. Once Prominent confirms your payment, it is added to your balance at month end.</div>
-        ${rb.waiting.some(d => d.confirmed) || app ? `<div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="monthEnd">Pretend it is month end</button></div>` : ''}
+        <div class="section-title">How it works</div>
+        <div class="banner">Your money back is calculated until the end of each month. The statement is released on the ${OUT_DAY}th of the next month.<br><br><b>App cashback:</b> ${TIERS.map(x => `${x.name} ${x.pct}%`).join(', ')} of what you bought through the app in the month.<br><br><b>Rebate:</b> ${REBATE_PCT}% of an invoice that you pay in full while it is on Current or 30 days, so by the end of the month after the invoice. Prominent must confirm the payment before the statement is released.<br><br>Both are worked out before VAT.</div>
+        ${later.length ? `<div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="nextStatement">Pretend it is ${next}</button></div>` : ''}
         <p class="demo-note">Demo figures. Prominent still has to confirm the rebate rules.</p>
       </div>` };
   };
@@ -2297,18 +2309,18 @@
       render(); window.scrollTo(0, 0); return toast(p.check ? 'This one is from before your last statement.' : 'Now send it to Prominent.');
     }
     if (a === 'owing') {   // show or hide the invoices of one due date, or of all of them
-      const p = stack[stack.length - 1].p, v = el.dataset.v, dues = v === 'all' ? rebates().owing.map(g => g.due) : [v], had = p.open || [];
+      const p = stack[stack.length - 1].p, v = el.dataset.v, dues = v === 'all' ? rebates(lastCut).owing.map(g => g.due) : [v], had = p.open || [];
       p.open = dues.every(d => had.includes(d)) ? had.filter(d => !dues.includes(d)) : [...new Set([...had, ...dues])]; return render();
     }
-    if (a === 'monthEnd') {
-      const list = rebates().waiting.filter(d => d.confirmed), months = [...new Set(list.map(d => monthEnd(d.date)))].sort(), app = appCash(), before = wallet(), name = iso => 'January February March April May June July August September October November December'.split(' ')[+iso.slice(5, 7) - 1];
-      if (app) { const d = monthEnd(ACCOUNT.asOf); CASHBACK.push({ date: d, text: `App cashback, ${name(d)}`, note: `${tierFor(appSpend()).pct}% of ${randWhole(appSpend())} bought through the app`, amount: app }); appCashAdded = cents(appCashAdded + app); }
-      months.forEach(m => { const l = list.filter(d => monthEnd(d.date) === m); CASHBACK.push({ date: m, text: `Early payment rebate, ${name(m)}`, note: `${REBATE_PCT}% on ${l.map(d => d.inv.no).join(', ')}`, amount: cents(l.reduce((t, d) => t + d.amount, 0)) }); });
-      list.forEach(d => added.add(d.inv.no)); CASHBACK.sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
-      render(); window.scrollTo(0, 0); return toast(`${rand(wallet() - before)} added to your money back.`);
+    if (a === 'nextStatement') {
+      const at = nextCut(), out = outOf(at), spend = bought(lastCut, at), pct = tierFor(spend).pct, list = rebates(at).waiting, before = wallet(), sum = cents(list.reduce((t, d) => t + d.amount, 0));
+      if (spend > 0) CASHBACK.push({ date: out, text: `App cashback, 1 to ${niceShort(at)}`, note: `${pct}% of ${rand(spend)} bought through the app`, amount: cents(spend * pct / 100) });
+      if (sum) CASHBACK.push({ date: out, text: `Early payment rebate until ${niceShort(at)}`, note: `${REBATE_PCT}% on ${list.map(d => d.inv.no).join(', ')}`, amount: sum });
+      list.forEach(d => added.add(d.inv.no)); lastCut = at; delete stack[stack.length - 1].p.open;
+      render(); window.scrollTo(0, 0); return toast(`New statement. ${rand(cents(wallet() - before))} added to your money back.`);
     }
     if (a === 'docs') { stack[stack.length - 1].p.tab = el.dataset.v; return render(); }
-    if (a === 'demoConfirm') { (PAYMENTS.find(p => p.id === el.dataset.id) || PAYMENTS.find(p => p.sentAt && !p.confirmed && !p.check)).confirmed = true; render(); window.scrollTo(0, 0); return toast('Payment confirmed. Your credit went up.'); }
+    if (a === 'demoConfirm') { const p = PAYMENTS.find(x => x.id === el.dataset.id) || PAYMENTS.find(x => x.sentAt && !x.confirmed && !x.check); p.confirmed = true; p.confirmedOn = todayIso(); render(); window.scrollTo(0, 0); return toast('Payment confirmed. Your credit went up.'); }
     if (a === 'snapDemo') { snap.photos = ['img/card-canterberry.jpg']; return readCards(); }
     if (a === 'snapSave') {
       const missing = snap.found.filter(f => !f.site || !f.tinted);
