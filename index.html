@@ -325,6 +325,17 @@
   .pcard { border: 3px solid var(--red); border-radius: 18px; padding: 16px 14px 14px; margin: 0 auto 16px; max-width: 320px; }
   .pcard-logo { height: 76px; max-width: 100%; object-fit: contain; display: block; margin: 0 auto 12px; }
   .pcard-biz { font-weight: 600; font-size: 15px; margin-bottom: 12px; overflow-wrap: anywhere; }
+  .club-tag { display: inline-block; background: #0B1F3F; color: #FFD65A; border-radius: 999px; padding: 5px 14px; font-size: 13px; font-weight: 700; white-space: nowrap; } .club-tag[hidden] { display: none; }
+  .pcard .club-tag { margin: 0 0 12px; }
+  .clubbar { width: 100%; margin-top: 12px; background: var(--card); border: 0; border-radius: 16px; padding: 14px 16px; text-align: left; display: block; }
+  .clubbar .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .clubbar .txt { display: block; margin-top: 8px; font-size: 13px; color: var(--grey); }
+  .clubbar .txt b { color: var(--ink); }
+  .track { display: block; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; } .track i { display: block; height: 100%; border-radius: 999px; background: var(--blue); } .track.full i { background: var(--green); }
+  .club-step { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); } .club-step:first-child { border-top: 0; }
+  .club-step .no { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; background: var(--line); color: var(--ink); } .club-step.done .no { background: var(--green); color: #fff; }
+  .club-step .mid { flex: 1; min-width: 0; font-size: 14px; } .club-step .mid b, .club-step .mid span { display: block; } .club-step .mid span { font-size: 13px; color: var(--grey); }
+  .club-step .amt { text-align: right; font-weight: 700; white-space: nowrap; } .club-step .amt small { display: block; font-weight: 400; color: var(--grey); } .club-step.done .amt { color: var(--green); }
   .pcard .card-number { margin-bottom: 12px; }
   .pcard-foot { border-top: 1px solid var(--line); padding-top: 12px; justify-content: center; }
   .pcard-foot .wordmark { font-size: 15px; }
@@ -466,6 +477,7 @@
       <div class="pcard">
         <img class="pcard-logo" id="cardLogo" alt="" hidden>
         <div class="pcard-biz" id="cardBiz"></div>
+        <div class="club-tag" id="cardClub" hidden>R2 Million Club</div>
         <svg class="qr" id="qr" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg>
         <div class="card-number">082 123 4567</div>
         <div class="logo pcard-foot" id="cardFoot"></div>
@@ -503,22 +515,35 @@
   // Money back used on an order comes from the order itself, so a cancelled order gives it back by itself.
   const CB_MIN = 100;
   const cbOf = o => o.status === 'Cancelled' ? 0 : Math.min(o.cb || 0, o.total);
-  const cbUses = () => myOrders().filter(cbOf).map(o => ({ date: o.placed, text: 'Used on an order', note: poName(o), amount: -cbOf(o), toAccount: true }));
+  const fpOf = o => Math.min(o.fp || 0, cbOf(o));   // the part of it that was free paint
+  const cbUses = () => myOrders().filter(cbOf).map(o => ({ date: o.placed, text: 'Used on an order', note: poName(o), amount: -cents(cbOf(o) - fpOf(o)), toAccount: true })).filter(x => x.amount);
   const moves = () => [...CASHBACK, ...cbUses()].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   const wallet = () => cents(moves().reduce((t, x) => t + x.amount, 0));
   // What goes onto the Prominent account works like a payment that Prominent already confirmed
-  const cbCredits = () => moves().filter(x => x.toAccount).map(x => ({ date: x.date, amount: -x.amount, confirmed: true, confirmedOn: x.date, note: x.note }));
+  const cbCredits = () => [...moves().filter(x => x.toAccount).map(x => ({ date: x.date, amount: -x.amount, note: x.note, title: 'Money back used' })),
+    ...myOrders().filter(fpOf).map(o => ({ date: o.placed, amount: fpOf(o), note: poName(o), title: 'Free paint used' }))]
+    .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).map(x => ({ ...x, confirmed: true, confirmedOn: x.date }));
+  const usedParts = (cb, fp) => [['Free paint used', fp], ['Money back used', cents(cb - fp)]].filter(x => x[1] > 0);
   // Once a year, with the December statement: take what is left in cash, or put it on the account.
-  // Idea from Ferdi, Prominent must still agree: a big buyer's app cashback is doubled if it goes on the account.
-  const YEAR = { goal: 2000000, times: 2, to: '2026-09-30', spend: 448300, cash: 5603.75 };   // made up: the first nine months of the year
   const yearEnd = () => lastCut.slice(5) === '12-31';
   const yearDone = () => CASHBACK.find(x => x.year);
-  const yearSpend = () => cents(YEAR.spend + bought(YEAR.to));
-  const yearBig = () => yearSpend() >= YEAR.goal;
-  // Only app cashback of this year that is still there is doubled, not the on-time rebate
-  const yearExtra = () => yearBig() ? cents(Math.max(0, Math.min(wallet(), YEAR.cash + CASHBACK.filter(x => /^App/.test(x.text)).reduce((t, x) => t + x.amount, 0))) * (YEAR.times - 1)) : 0;
+  // R2 Million Club: free paint at fixed steps for big buyers. Prominent must still agree to the steps and the bonuses.
+  // Counted until the last statement, like the cashback. From the second year the painter must also buy 10% more than the year before.
+  const CLUB = { steps: [[2000000, 10000], [2500000, 10000], [3000000, 15000]], grow: 10, year: '2026', to: '2026-09-30', spend: 448300, seen: 0 };   // made up: the first nine months of the year
+  const clubYear = () => lastCut.slice(0, 4);
+  const clubSpend = (y = clubYear()) => { const end = `${y}-12-31`; return cents((y === CLUB.year ? CLUB.spend : 0) + bought(y === CLUB.year ? CLUB.to : `${y - 1}-12-31`, end < lastCut ? end : lastCut)); };
+  const clubSteps = (y = clubYear()) => {
+    const spend = clubSpend(y), floor = +y > +CLUB.year ? Math.ceil(clubSpend(String(y - 1)) * (100 + CLUB.grow) / 100) : 0;
+    return CLUB.steps.map(([at, bonus]) => ({ at, bonus, need: Math.max(at, floor), done: spend >= Math.max(at, floor) }));
+  };
+  const clubEarned = () => { let n = 0; for (let y = +CLUB.year; y <= +clubYear(); y++) n += clubSteps(String(y)).filter(s => s.done).reduce((t, s) => t + s.bonus, 0); return n; };
+  const clubIn = () => clubSteps().some(s => s.done);
+  const freePaint = () => cents(Math.max(0, clubEarned() - myOrders().reduce((t, o) => t + fpOf(o), 0)));
+  const canUse = () => cents(wallet() + freePaint());   // free paint goes first, so the money back stays for later
   // What an unsent order will use: never more than the order or the balance, and nothing while the account is overdue
-  const cartCb = cart => { const n = cents(Math.min(cart.cb || 0, wallet(), totalOf(cart))); return account().overdue || n < CB_MIN ? 0 : n; };
+  const cartCb = cart => { const n = cents(Math.min(cart.cb || 0, canUse(), totalOf(cart))); return account().overdue || n < CB_MIN ? 0 : n; };
+  const cartFp = cart => Math.min(cartCb(cart), freePaint());
+  const haveText = () => freePaint() ? `You have ${rand(freePaint())} free paint and ${rand(wallet())} money back.` : `You have ${rand(wallet())}.`;
   // Rule from Ferdi: 1.5% back when an invoice is paid while it is Current or 30 days, so by the end of the month after the invoice (= its due date).
   // Still to be confirmed by Prominent: worked out before VAT, and only once the whole invoice is paid.
   const REBATE_PCT = 1.5;
@@ -923,6 +948,7 @@
 
         ${news.map(n => `<div class="notice" role="status"><button class="n-main" data-go="${n.inv ? 'invoice' : 'sent'}" data-id="${n.no}"><b>${esc(n.title)}</b><span>${esc(n.text)}</span></button><button class="n-ok" data-act="noteOk" data-id="${n.no}">OK</button></div>`).join('')}
         ${acctNo() && finMail() && letterOk() ? '' : `<button class="setup" data-go="account"><span class="main"><b>Finish setting up</b><span>Add your Prominent account number, their finance email address and your letterhead.</span></span>${I.chev}</button>`}
+        ${clubEarned() > CLUB.seen ? `<div class="notice" role="status"><button class="n-main" data-go="club"><b>You earned ${randWhole(clubEarned() - CLUB.seen)} free paint</b><span>Well done! Tap to see it.</span></button><button class="n-ok" data-act="clubOk">OK</button></div>` : ''}
         ${NOTICES.map(n => { const p = PAYMENTS.find(x => x.id === n.pay); return `<div class="notice" role="status">
           <button class="n-main" data-go="payment" data-id="${p.id}"><b>Proof of payment received: ${rand(p.amount)}</b><span>${p.check ? 'Please check it.' : p.confirmed ? 'It is on Prominent’s statement.' : p.sentAt ? 'Sent to Prominent finance.' : 'Not sent to Prominent yet.'} Tap to see it.</span></button>
           <button class="n-ok" data-act="dismiss" data-id="${p.id}">OK</button></div>`; }).join('')}
@@ -944,6 +970,8 @@
           <span class="see">Statement</span>${I.chev}
         </button>
 
+        ${clubBar()}
+
         <div class="section-title">My other suppliers</div>
         <div class="list">
           <button class="row" data-go="plascon"><div class="main"><div class="t">Plascon</div><div class="s">${plDue() < 0 ? 'In your favour' : 'To pay'} on ${nice(plLast())}</div></div><div class="r">${rand(Math.abs(plDue()))}</div>${I.chev}</button>
@@ -953,7 +981,7 @@
         <div class="section-title">Money back</div>
         <div class="stats">
           <div class="stat"><div class="k">Bought since ${niceShort(lastCut)}</div><div class="v">${randWhole(appSpend())}</div></div>
-          <div class="stat"><div class="k">Added on ${niceShort(outOf(lastCut))}</div><div class="v">${rand(cents(CASHBACK.filter(x => x.date === outOf(lastCut) && x.amount > 0 && !x.extra).reduce((t, x) => t + x.amount, 0)))}</div></div>
+          <div class="stat"><div class="k">Added on ${niceShort(outOf(lastCut))}</div><div class="v">${rand(cents(CASHBACK.filter(x => x.date === outOf(lastCut) && x.amount > 0).reduce((t, x) => t + x.amount, 0)))}</div></div>
         </div>
 
         ${open.length || openCarts().length ? `<div class="section-title">Your orders <button data-go="orders">See all</button></div>
@@ -974,7 +1002,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.23 · demo data</div>
+        <div class="version">PocketPainter · framework v0.24 · demo data</div>
       </div>` };
   };
 
@@ -1009,7 +1037,7 @@
         </div>
 
         <div class="section-title">Payments ${a.paid + a.waiting ? `<span class="muted">${rand(cents(a.paid + a.waiting))} since ${niceShort(ACCOUNT.statement.date)}</span>` : ''}</div>
-        <div class="list">${cbCredits().reverse().map(x => `<div class="row"><div class="main"><div class="t">Money back used</div><div class="s">${nice(x.date)}<br>${esc(x.note)}</div></div><div class="r paid">${rand(x.amount)}</div></div>`).join('')}${[...PAYMENTS].reverse().filter(p => p.check !== 'other').map(payRow).join('')}
+        <div class="list">${cbCredits().reverse().map(x => `<div class="row"><div class="main"><div class="t">${x.title}</div><div class="s">${nice(x.date)}<br>${esc(x.note)}</div></div><div class="r paid">${rand(x.amount)}</div></div>`).join('')}${[...PAYMENTS].reverse().filter(p => p.check !== 'other').map(payRow).join('')}
           <div class="row"><div class="main"><div class="t">Confirmed by Prominent</div><div class="s">${nice(ACCOUNT.lastPayment.date)} · on your last statement</div></div>
           <div class="r paid">${rand(ACCOUNT.lastPayment.amount)}</div></div></div>
 
@@ -1171,13 +1199,14 @@
     const later = [...INVOICES.filter(i => i.date > lastCut).map(i => ({ date: i.date, go: 'invoice', id: i.no, t: i.no, ref: siteOf(i.site).name, s: 'Invoice', amount: i.amount })),
       ...PAYMENTS.filter(p => !p.check && !(p.confirmed && countsOn(p) <= lastCut)).map(p => ({ date: p.date, go: 'payment', id: p.id, t: 'Payment', ref: '', s: p.confirmed ? 'On Prominent’s statement' : 'Not on Prominent’s statement yet', amount: p.amount }))].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
     let bal = 0; const rows = moves().map(x => ({ ...x, bal: bal = cents(bal + x.amount) })).reverse();
-    const early = CASHBACK.filter(x => /^Early/.test(x.text)).reduce((t, x) => t + x.amount, 0), appSum = CASHBACK.filter(x => /^App/.test(x.text)).reduce((t, x) => t + x.amount, 0), used = moves().filter(x => x.amount < 0).reduce((t, x) => t - x.amount, 0), extra = CASHBACK.filter(x => /^Extra/.test(x.text)).reduce((t, x) => t + x.amount, 0);
+    const early = CASHBACK.filter(x => /^Early/.test(x.text)).reduce((t, x) => t + x.amount, 0), appSum = CASHBACK.filter(x => /^App/.test(x.text)).reduce((t, x) => t + x.amount, 0), used = moves().filter(x => x.amount < 0).reduce((t, x) => t - x.amount, 0);
     return { nav: 'wallet', html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Cashback Statement<small>${esc(USER.business)}</small><small>Released ${nice(outOf(lastCut))}</small></h1></header>
       <div class="content">
         <div class="wallet"><div class="label">Money back balance</div><div class="amount">${rand(wallet())}</div>
           <div class="owe"><span>Calculated until<b>${upTo}</b></span><span>Next statement<b>${next}</b></span></div></div>
         <button class="btn btn-primary" style="margin-top:12px" data-go="useCash">Use my money back</button>
+        ${clubEarned() ? `<button class="btn btn-light" style="margin-top:8px" data-go="club">Free paint left: ${rand(freePaint())}</button>` : ''}
 
         ${rb.owing.length ? `<div class="section-title">What your open invoices earn <span class="muted">on ${upTo}</span></div>
           ${owingTable(rb.owing, sp)}
@@ -1189,7 +1218,7 @@
         ${rb.done.some(d => !d.onTime) ? `<div class="section-title">Paid too late for a rebate</div><div class="list">${rb.done.filter(d => !d.onTime).map(rebateRow).join('')}</div>` : ''}
 
         <div class="section-title">Since ${niceShort(CASHBACK[0].date)}</div>
-        <div class="facts sums"><div class="fact"><span>Balance brought forward</span><span>${rand(CASHBACK[0].amount)}</span></div><div class="fact"><span>Early payment rebate</span><span>+\u00A0${rand(early)}</span></div><div class="fact"><span>App cashback</span><span>+\u00A0${rand(appSum)}</span></div>${extra ? `<div class="fact"><span>Extra cashback</span><span>+\u00A0${rand(extra)}</span></div>` : ''}<div class="fact"><span>Used or paid out</span><span>−\u00A0${rand(used)}</span></div><div class="fact total"><span>Balance</span><span>${rand(wallet())}</span></div></div>
+        <div class="facts sums"><div class="fact"><span>Balance brought forward</span><span>${rand(CASHBACK[0].amount)}</span></div><div class="fact"><span>Early payment rebate</span><span>+\u00A0${rand(early)}</span></div><div class="fact"><span>App cashback</span><span>+\u00A0${rand(appSum)}</span></div><div class="fact"><span>Used or paid out</span><span>−\u00A0${rand(used)}</span></div><div class="fact total"><span>Balance</span><span>${rand(wallet())}</span></div></div>
 
         <div class="section-title">Every movement</div>
         <div class="list">${rows.map(x => `<div class="row"><div class="main"><div class="t">${esc(x.text)}</div><div class="s">${nice(x.date)}${x.note ? `<br>${esc(x.note)}` : ''}</div></div><div class="r${x.amount > 0 ? ' paid' : ''}">${x.amount < 0 ? '−\u00A0' : ''}${rand(Math.abs(x.amount))}<small class="g">Balance ${rand(x.bal)}</small></div></div>`).join('')}</div>
@@ -1201,33 +1230,59 @@
       </div>` };
   };
 
+  // How far to the next bonus. In the new year's January the old year is closed.
+  const clubTrack = () => { const n = clubSteps().find(s => !s.done), pct = n ? Math.min(100, clubSpend() / n.need * 100) : 100; return `<span class="track${n ? '' : ' full'}" role="img" aria-label="${Math.floor(pct)}% of the way"><i style="width:${pct}%"></i></span>`; };
+  const clubText = () => {
+    const n = clubSteps().find(s => !s.done), y = clubYear();
+    if (!n) return `<b>You reached every step of ${y}.</b>`;
+    return yearEnd() ? `${y} is closed. You were <b>${randWhole(Math.ceil(n.need - clubSpend()))}</b> short of the next step. A new year has started.` : `Buy <b>${randWhole(Math.ceil(n.need - clubSpend()))}</b> more by 31 December and get <b>${randWhole(n.bonus)} free paint</b>.`;
+  };
+  const clubBar = () => `<button class="clubbar" data-go="club"><span class="top"><span class="club-tag">R2 Million Club</span>${I.chev}</span>${clubTrack()}<span class="txt">${clubText()}${freePaint() ? `<br><b style="color:var(--green)">${rand(freePaint())} free paint ready to use</b>` : ''}</span></button>`;
+
+  screens.club = () => {
+    const spend = clubSpend(), steps = clubSteps(), y = clubYear(), free = freePaint(), late = account().overdue, next = steps.find(s => !s.done), raised = steps.some(s => s.need > s.at); let sum = 0;
+    return { nav: 'wallet', html: `
+      <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>R2 Million Club<small>${esc(USER.business)}</small></h1></header>
+      <div class="content">
+        <div class="clubbar" style="margin-top:0"><span class="top"><span style="font-size:13px;color:var(--grey)">Bought in ${y}, until ${niceShort(lastCut)}</span>${clubIn() ? '<span class="club-tag">Member</span>' : ''}</span>
+          <span style="display:block;font-size:28px;font-weight:700;margin:-4px 0 10px;white-space:nowrap">${randWhole(spend)}</span>${clubTrack()}<span class="txt">${clubText()}</span></div>
+        ${free ? `<div class="okbox" style="margin:12px 0 0">${rand(free)} free paint is ready to use.</div>${late ? `<div class="warnbox">You can use it once the overdue ${rand(late)} on your Prominent account is paid.</div><div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="demoPaid">Pretend the overdue amount is paid</button></div>` : '<button class="btn btn-primary" style="margin-top:12px" data-go="useCash">Use it on an order</button>'}`
+          : clubEarned() ? '<div class="banner" style="margin-top:12px">You have used all your free paint.</div>' : ''}
+
+        <div class="section-title">Your bonuses in ${y}</div>
+        <div class="list">${steps.map((s, i) => { sum += s.bonus; return `<div class="club-step${s.done ? ' done' : ''}"><span class="no">${s.done ? '✓' : i + 1}</span><span class="mid"><b>${randWhole(s.need)}</b><span>${s.done ? 'Reached' : 'in the year'}</span></span><span class="amt">${randWhole(s.bonus)}<small>${i ? `${randWhole(sum)} in total` : 'free paint'}</small></span></div>`; }).join('')}</div>
+        ${raised ? `<p class="muted" style="margin:8px 2px 0">You bought ${randWhole(clubSpend(String(y - 1)))} in ${y - 1}. To get a bonus you must buy at least ${CLUB.grow}% more than that.</p>` : ''}
+
+        <div class="section-title">How it works</div>
+        <div class="banner">The bonus is on top of your normal cashback and your ${REBATE_PCT}% for paying on time.<br><br><b>What counts:</b> everything you buy through the app from 1 January to 31 December, before VAT. It is updated with your statement on the ${OUT_DAY}th.<br><br><b>Free paint:</b> the bonus comes off your next orders. It is not paid out in cash. Your account must be up to date when you use it.<br><br><b>From your second year:</b> you must also buy ${CLUB.grow}% more than the year before.</div>
+        ${next && !yearEnd() && y === CLUB.year ? `<div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="bigYear">Pretend you bought over ${randWhole(next.at)}</button></div>` : ''}
+        <p class="demo-note">Demo figures. Prominent still has to agree to the steps and the bonuses.</p>
+      </div>` };
+  };
+
   screens.useCash = (p) => {
-    const w = wallet(), a = account(), done = yearDone(), open = yearEnd() && !done, extra = yearExtra(), big = yearBig(), spend = yearSpend(), y = open || done ? lastCut.slice(0, 4) : nextCut().slice(0, 4), out = `${OUT_DAY} to 31 January ${+y + 1}`;
-    const opt = { cash: ['Paid out in cash', w, `${rand(w)} is paid into your bank account.`], account: ['On my Prominent account', cents(w + extra), `${rand(cents(w + extra))} comes off what you owe Prominent.`] };
+    const w = wallet(), a = account(), done = yearDone(), open = yearEnd() && !done, free = freePaint(), y = open || done ? lastCut.slice(0, 4) : nextCut().slice(0, 4), out = `${OUT_DAY} to 31 January ${+y + 1}`;
+    const opt = { cash: ['Paid out in cash', w, `${rand(w)} is paid into your bank account.`], account: ['On my Prominent account', w, `${rand(w)} comes off what you owe Prominent.`] };
     return { nav: 'wallet', html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Use my money back<small>${esc(USER.business)}</small></h1></header>
       <div class="content">
-        <div class="wallet"><div class="label">You can use</div><div class="amount" style="margin-bottom:0">${rand(w)}</div></div>
-        ${a.overdue ? `<div class="warnbox">${rand(a.overdue)} on your Prominent account is overdue. Your money back is safe, but you can only use it on an order once that is paid.</div><div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="demoPaid">Pretend the overdue amount is paid</button></div>` : ''}
+        <div class="wallet"><div class="label">You can use</div><div class="amount" style="margin-bottom:0">${rand(cents(w + free))}</div>${free ? `<div class="owe"><span>Money back<b>${rand(w)}</b></span><span>Free paint<b>${rand(free)}</b></span></div>` : ''}</div>
+        ${a.overdue ? `<div class="warnbox">${rand(a.overdue)} on your Prominent account is overdue. Your money back${free ? ' and free paint are' : ' is'} safe, but you can only use ${free ? 'them' : 'it'} on an order once that is paid.</div><div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="demoPaid">Pretend the overdue amount is paid</button></div>` : ''}
 
         <div class="section-title">On an order, any time</div>
         ${openCarts().length ? `<p class="muted" style="margin:0 2px 8px">Open an order and choose how much to use.</p><div class="list">${openCarts().map(cartRow).join('')}</div>` : `<p class="muted" style="margin:0 2px 10px">Put the paint on an order. Before you send it, choose how much to use. The smallest amount is ${randWhole(CB_MIN)}.</p><button class="btn btn-primary" data-go="sites" data-ordering="1">Order paint</button>`}
 
         <div class="section-title">Once a year, in cash or on your account</div>
         ${done ? `<div class="okbox">${esc(done.text)} ✓<br>${rand(-done.amount)} on ${nice(done.date)}</div>`
-        : `${open ? '' : `<div class="banner">You can choose from ${out}. This is what it would be with today’s balance.</div>`}
-        <table class="grid pick"><thead><tr><th scope="col">For you</th><th scope="col">In cash</th><th scope="col">On my account</th></tr></thead><tbody>
-          <tr><th scope="row">Money back</th><td>${rand(w)}</td><td>${rand(w)}</td></tr>
-          <tr><th scope="row">Extra cashback</th><td>${rand(0)}</td><td class="${extra ? 'good' : ''}">${rand(extra)}</td></tr>
-          <tr class="sum"><th scope="row">You get</th><td>${rand(w)}</td><td class="${extra ? 'good' : ''}">${rand(cents(w + extra))}</td></tr></tbody></table>
+        : `${open ? `<p class="muted" style="margin:0 2px 8px">You have ${rand(w)} money back left. What do you want to do with it?</p>` : `<div class="banner">From ${out} you can take what is left of your money back in cash, or put it on your Prominent account.</div>`}
         ${open && w > 0 ? p.pick ? `<div class="probbox" style="margin-top:12px;background:var(--card);border-color:var(--blue);color:var(--ink)"><b>${opt[p.pick][0]}: ${rand(opt[p.pick][1])}</b><span>${opt[p.pick][2]} You can only choose once a year.</span><div class="btn2"><button class="btn btn-light" data-act="yearPick" data-v="">Go back</button><button class="btn btn-green" data-act="yearDo" data-v="${p.pick}">Yes, do it</button></div></div>`
           : `<div class="btn2"><button class="btn btn-light" data-act="yearPick" data-v="cash" ${a.overdue ? 'disabled' : ''}>In cash</button><button class="btn btn-green" data-act="yearPick" data-v="account">On my account</button></div>${a.overdue ? '<p class="muted" style="margin:8px 2px 0">Cash is only possible when nothing is overdue.</p>' : ''}` : ''}`}
-        ${done ? '' : `<div class="facts sums" style="margin-top:12px"><div class="fact"><span>Bought through the app in ${y}</span><span>${randWhole(spend)}</span></div><div class="fact"><span>Cashback is doubled from</span><span>${randWhole(YEAR.goal)}</span></div>
-          <div class="fact" style="display:block"><div class="progress" style="background:var(--line)" role="img" aria-label="${Math.floor(Math.min(100, spend / YEAR.goal * 100))}% of the way"><div style="background:var(--${big ? 'green' : 'blue'});width:${Math.min(100, spend / YEAR.goal * 100)}%"></div></div><span style="display:block;margin-top:8px;text-align:left;white-space:normal;font-weight:400;color:var(--grey)">${big ? 'You reached it. Your app cashback is doubled if you take it on your account.' : open ? `You were ${randWhole(YEAR.goal - spend)} short in ${y}, so there is no extra this time.` : `${randWhole(YEAR.goal - spend)} more by 31 December to get double on your account.`}</span></div></div>`}
+        <div class="section-title">Free paint for big buyers</div>
+        ${clubBar().replace('class="clubbar"', 'class="clubbar" style="margin-top:0"')}
 
         <div class="section-title">How it works</div>
-        <div class="banner">Use as much as you like on any order, from ${randWhole(CB_MIN)}. If you cancel the order, the money comes back.<br><br>Once a year you can take what is left in cash, or put it on your Prominent account.<br><br>If you bought ${randWhole(YEAR.goal)} or more through the app in the year, Prominent doubles the app cashback you put on your account. The on-time rebate is not doubled. The amounts are before VAT.</div>
-        ${yearEnd() ? '' : `<div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="nextStatement">Pretend it is ${nice(nextOut())}</button>${YEAR.big ? '' : `<button class="btn btn-light" style="margin-top:8px" data-act="bigYear">Pretend you bought over ${randWhole(YEAR.goal)}</button>`}</div>`}
+        <div class="banner">Use as much as you like on any order, from ${randWhole(CB_MIN)}. If you cancel the order, the money comes back.<br><br>Once a year you can take what is left in cash, or put it on your Prominent account.<br><br>Free paint from the R2 Million Club can only be used on orders. An order uses your free paint first.</div>
+        ${yearEnd() ? '' : `<div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="nextStatement">Pretend it is ${nice(nextOut())}</button></div>`}
         <p class="demo-note">Demo figures. No real money moves. Prominent still has to agree to these rules.</p>
       </div>` };
   };
@@ -1567,7 +1622,7 @@
   };
 
   screens.cart = (p) => {
-    const cart = cartFor(p.id), s = siteOf(p.id), total = totalOf(cart), left = cents(account().left - promised()), cb = cartCb(cart), can = cents(Math.min(wallet(), total)), late = account().overdue, after = cents(left - total + cb);
+    const cart = cartFor(p.id), s = siteOf(p.id), total = totalOf(cart), left = cents(account().left - promised()), cb = cartCb(cart), can = cents(Math.min(canUse(), total)), late = account().overdue, after = cents(left - total + cb);
     return { nav: null, bar: cart.items.length ? `<div class="sum"><span>${cart.items.length} item${cart.items.length === 1 ? '' : 's'}${noPrice(cart) ? `, ${toCome(cart)}` : ''}</span><b>${rand(total)}</b></div><button class="btn btn-primary" data-act="toReview">Next: check your order</button>` : '', html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>My order<small>${esc(s.name)}</small></h1></header>
       <div class="content with-bar">
@@ -1576,14 +1631,14 @@
         <button class="btn btn-light" style="margin-top:12px" data-go="site" data-id="${s.id}">+ Add another colour</button>
         <button class="btn btn-light" style="margin-top:8px" data-go="extras" data-id="${s.id}">+ Primer, rollers and more</button>
         ${cart.items.length ? `
-        <div class="section-title">Use my money back</div>
-        ${late ? `<div class="banner" style="margin:0">You have ${rand(wallet())}. You can use it once the overdue ${rand(late)} on your Prominent account is paid.</div><div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="demoPaid">Pretend the overdue amount is paid</button></div>`
-          : can < CB_MIN ? `<div class="banner" style="margin:0">You have ${rand(wallet())}. You can use money back from ${randWhole(CB_MIN)} on an order.</div>`
-          : `<p class="muted" style="margin:0 2px 8px">You have ${rand(wallet())}. How much do you want to use on this order?</p>
+        <div class="section-title">${freePaint() ? 'Use my free paint and money back' : 'Use my money back'}</div>
+        ${late ? `<div class="banner" style="margin:0">${haveText()} You can use it once the overdue ${rand(late)} on your Prominent account is paid.</div><div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="demoPaid">Pretend the overdue amount is paid</button></div>`
+          : can < CB_MIN ? `<div class="banner" style="margin:0">${haveText()} You can use money back from ${randWhole(CB_MIN)} on an order.</div>`
+          : `<p class="muted" style="margin:0 2px 8px">${haveText()} How much do you want to use on this order?${freePaint() ? ' Free paint is used first.' : ''}</p>
         <div class="chip-row"><button class="chip ${!cb && !p.cbOpen ? 'on' : ''}" data-act="cbUse" data-v="0">Nothing</button><button class="chip ${cb === can && !p.cbOpen ? 'on' : ''}" data-act="cbUse" data-v="${can}">${rand(can)}</button><button class="chip ${p.cbOpen || cb && cb !== can ? 'on' : ''}" data-act="cbOther">${cb && cb !== can ? rand(cb) : 'Other amount'}</button></div>
         ${p.cbOpen ? `<div style="display:flex;gap:8px;margin-top:10px"><div class="input-wrap" style="flex:1;min-width:0"><span class="prefix">R</span><input id="cbAmount" inputmode="decimal" autocomplete="off" aria-label="Amount of money back to use" style="min-width:0;width:100%;outline:none" value="${esc(p.cbText || '')}"></div><button class="btn btn-primary" style="width:auto;flex:0 0 auto;padding:0 22px" data-act="cbSave">Use</button></div>` : ''}`}
         <div class="section-title">Your credit</div>
-        <div class="facts sums"><div class="fact"><span>Credit left now</span><span>${rand(left)}</span></div><div class="fact"><span>This order${noPrice(cart) ? ', so far' : ''}</span><span>${rand(total)}</span></div>${cb ? `<div class="fact"><span>Money back used</span><span>−\u00A0${rand(cb)}</span></div>` : ''}<div class="fact"><span>Credit left after</span><span${after < 0 ? ' style="color:#C40D1C"' : ''}>${rand(after)}</span></div></div>
+        <div class="facts sums"><div class="fact"><span>Credit left now</span><span>${rand(left)}</span></div><div class="fact"><span>This order${noPrice(cart) ? ', so far' : ''}</span><span>${rand(total)}</span></div>${usedParts(cb, cartFp(cart)).map(([k, v]) => `<div class="fact"><span>${k}</span><span>−\u00A0${rand(v)}</span></div>`).join('')}<div class="fact"><span>Credit left after</span><span${after < 0 ? ' style="color:#C40D1C"' : ''}>${rand(after)}</span></div></div>
         ${noPrice(cart) ? `<p class="muted" style="margin:8px 2px 0">${toCome(cart)}, so this order will cost more than ${rand(total)}. You must accept the price before the store starts.</p>` : ''}
         ${after < 0 ? `<div class="warnbox">This order is ${rand(-after)} more than your credit left. You can still send it, but the store may ask you to pay first.</div>` : ''}
         ${promised() ? `<p class="muted" style="margin:8px 2px 0">${rand(promised())} for orders you already sent is taken off too.</p>` : ''}` : ''}
@@ -1616,7 +1671,7 @@
           <div class="fact"><span>Store</span><span>${esc(st.name)}</span></div>
           <div class="fact"><span>${cart.method === 'collect' ? 'Collect on' : 'Deliver on'}</span><span>${nice(cart.date)}</span></div>
           <div class="fact"><span>Total${noPrice(cart) ? ` so far, ${toCome(cart)}` : ''}</span><span>${rand(total)}</span></div>
-          ${cartCb(cart) ? `<div class="fact"><span>Money back used</span><span>−\u00A0${rand(cartCb(cart))}</span></div><div class="fact"><span>Goes on your account</span><span>${rand(cents(total - cartCb(cart)))}</span></div>` : ''}
+          ${cartCb(cart) ? `${usedParts(cartCb(cart), cartFp(cart)).map(([k, v]) => `<div class="fact"><span>${k}</span><span>−\u00A0${rand(v)}</span></div>`).join('')}<div class="fact"><span>Goes on your account</span><span>${rand(cents(total - cartCb(cart)))}</span></div>` : ''}
         </div>
         <button class="btn btn-light" style="margin-top:12px" data-go="po" data-site="${cart.site}">See the purchase order</button>
         <p class="muted" style="margin-top:12px">${tints.length ? 'Your ticks and the tinter\'s formula check are saved with the order, so everyone is protected if there is a question later. ' : ''}This order earns about ${rand(round2(netOf(L(cart)) * tierFor(round2(appSpend() + netOf(L(cart)))).pct / 100))} app cashback, plus ${REBATE_PCT}% if you pay on time.</p>
@@ -1679,7 +1734,7 @@
         <div class="section-title">What you ordered</div>
         <div class="list">${o.items.map(it => `<div class="row">${itemPic(it)}<div class="main"><div class="t">${esc(itemName(it))}</div><div class="s">${it.colour ? esc(colourOf(it.colour).product) : ''}</div></div><div class="r">${it.qty}${it.colour ? ` × ${it.size} L` : ''}</div></div>`).join('')}
           <div class="row sumrow"><div class="main"><div class="t">Total with VAT</div></div><div class="r">${rand(o.total)}${noPrice(o) ? `<small style="color:#A30B18">${toCome(o)}</small>` : ''}</div></div>
-          ${cbOf(o) ? `<div class="row"><div class="main"><div class="t">Money back used</div></div><div class="r paid">−\u00A0${rand(cbOf(o))}</div></div><div class="row sumrow"><div class="main"><div class="t">Goes on your account</div></div><div class="r">${rand(cents(o.total - cbOf(o)))}</div></div>` : ''}</div>
+          ${cbOf(o) ? `${usedParts(cbOf(o), fpOf(o)).map(([k, v]) => `<div class="row"><div class="main"><div class="t">${k}</div></div><div class="r paid">−\u00A0${rand(v)}</div></div>`).join('')}<div class="row sumrow"><div class="main"><div class="t">Goes on your account</div></div><div class="r">${rand(cents(o.total - cbOf(o)))}</div></div>` : ''}</div>
         <div class="facts" style="margin-top:12px"><div class="fact"><span>${o.method === 'collect' ? 'Collect on' : 'Deliver on'}</span><span>${nice(o.date)}</span></div></div>
         <button class="btn btn-light" style="margin-top:12px" data-go="po" data-no="${o.no}">See the purchase order</button>
         ${isOpen(o) && !o.times.Ready ? '' : invLinksHtml(o)}
@@ -1799,7 +1854,7 @@
       <header class="topbar"><button class="back" data-act="back" aria-label="Back to all orders">${I.back}</button><h1>${esc(o.no)}<small>${esc(o.siteName)}</small></h1>${pill(o)}</header>
       <div class="content with-bar two"><div>
         <div class="tinter-head"><b>${esc(o.business)}</b>${esc(o.siteName)}<br>${o.method === 'collect' ? 'Collect' : 'Deliver'} on ${nice(o.date)}${tint ? '<br>Painter confirmed every colour ✓' : ''}</div>${refBox(o)}
-        ${o.mine && cbOf(o) ? `<div class="banner"><b>${rand(cbOf(o))} of the painter’s money back is used on this order.</b> Invoice the full order. The credit is on the purchase order.</div>` : ''}
+        ${o.mine && cbOf(o) ? `<div class="banner"><b>${rand(cbOf(o))} of the painter’s ${fpOf(o) ? cbOf(o) > fpOf(o) ? 'free paint bonus and money back' : 'free paint bonus' : 'money back'} is used on this order.</b> Invoice the full order. The credit is on the purchase order.</div>` : ''}
         ${o.over ? '<div class="warn"><b>More than the painter\'s credit left.</b> Check with the manager before you start.</div>' : ''}
         ${o.problem ? `<div class="warn"><b>Problem: ${esc(o.problem.reason)}</b>${o.problem.note ? `<br>${esc(o.problem.note)}` : ''}<br>The painter was told.</div>` : ''}
         ${o.status === 'Sent' && !o.problem ? `<div class="section-title">Check the prices</div><p class="muted" style="margin:-4px 0 8px">Net price for one, VAT not included. The invoice must have the same item numbers and prices.</p>
@@ -1887,7 +1942,7 @@
       case 'cbUse': cartFor(p.id).cb = +v; p.cbOpen = false; return show();
       case 'cbOther': p.cbOpen = true; p.cbText = ''; show(); $('cbAmount').focus(); return true;
       case 'cbSave': {
-        const cart = cartFor(p.id), n = readMoney(p.cbText || ''), can = cents(Math.min(wallet(), totalOf(cart)));
+        const cart = cartFor(p.id), n = readMoney(p.cbText || ''), can = cents(Math.min(canUse(), totalOf(cart)));
         if (!n || n < CB_MIN) return show(`Type an amount from ${randWhole(CB_MIN)}.`);
         if (n > can) return show(`You can use up to ${rand(can)} on this order.`);
         cart.cb = cents(n); p.cbOpen = false; return show();
@@ -1896,9 +1951,9 @@
       case 'send': {
         const cart = cartFor(p.id), st = STORES.find(x => x.id === cart.store); if (!cart.items.length || cart.items.some(i => i.colour && !i.sure)) return true;
         if (!acctNo() || !letterOk()) { go('account'); toast(!acctNo() ? 'First add your Prominent account number. Your order is kept.' : 'First add your letterhead for the purchase order. Your order is kept.'); return true; }
-        const total = totalOf(cart), cb = cartCb(cart), over = cents(total - cb) > cents(account().left - promised());
+        const total = totalOf(cart), cb = cartCb(cart), fp = cartFp(cart), over = cents(total - cb) > cents(account().left - promised());
         const n = { no: nextPo(), mine: true, business: USER.business, site: cart.site, siteName: siteOf(cart.site).name, store: st.id, storeName: st.name, method: cart.method, date: cart.date,
-          items: cart.items, lines: L(cart), company: company(), vatNo: vatNo(), total, cb, over, placed: todayIso(), account: acctNo(), letterPic: letterPic(), letter: letterInfo(), times: {}, msgs: [], cards: {}, packed: {}, sentMs: Date.now() };
+          items: cart.items, lines: L(cart), company: company(), vatNo: vatNo(), total, cb, fp, over, placed: todayIso(), account: acctNo(), letterPic: letterPic(), letter: letterInfo(), times: {}, msgs: [], cards: {}, packed: {}, sentMs: Date.now() };
         setStatus(n, 'Sent'); ORDERS.push(n); delete carts[cart.site];
         notify(STORE_ROLES, n, `New order ${poName(n)}`, `${n.business}: ${n.items.map(itemText).join(', ')}`);
         stack = [{ name: 'home', p: {} }, { name: 'sent', p: { id: n.no } }]; return top(`${poName(n)} sent, and saved under Purchase orders.`);
@@ -1907,7 +1962,7 @@
       case 'keepOrder': p.ask = false; return show();
       case 'cancelOrder':
         p.ask = false; if (!canCancel(o)) return show('The store has already started. Please send them a message.');
-        setStatus(o, 'Cancelled'); o.problem = null; o.ask = null; STORE_ROLES.forEach(r => readNotes(r, o.no)); notify(STORE_ROLES, o, `${o.no} is cancelled`, `${o.business} cancelled the order. Don't tint it.`); return top(o.cb ? 'Order cancelled. Your money back is in your balance again.' : 'Order cancelled. The store is told.');
+        setStatus(o, 'Cancelled'); o.problem = null; o.ask = null; STORE_ROLES.forEach(r => readNotes(r, o.no)); notify(STORE_ROLES, o, `${o.no} is cancelled`, `${o.business} cancelled the order. Don't tint it.`); return top(o.cb ? `Order cancelled. Your ${o.fp ? o.cb > o.fp ? 'free paint and money back are' : 'free paint is' : 'money back is'} in your balance again.` : 'Order cancelled. The store is told.');
       case 'again': { const cart = cartFor(o.site); o.items.forEach(it => { const same = cart.items.find(i => itemKey(i) === itemKey(it)); if (same) same.qty = Math.min(99, same.qty + it.qty); else cart.items.push({ ...it, sure: false }); }); go('cart', { id: o.site }); return true; }
       case 'willWait': o.problem.waiting = true; say(o, 'I will wait.'); notify(STORE_ROLES, o, `${o.business} will wait`, `${o.no}: ${o.problem.reason}`); o.problem = null; return top('The store is told you will wait.');
       case 'quick': msgDraft[role + o.no] = v; render(); $('msgText').focus(); return true;
@@ -2061,7 +2116,7 @@
     room(170); y += 20;
     [['Subtotal', netOf(L(o))], ['VAT (15%)', totalOf(o) - netOf(L(o))]].forEach(([n, v]) => { text(n, 370, y, 10); text(rand(v), R - 6, y, 10, false, 'r'); y += 16; });
     line(370, y - 9, R, y - 9, 1.4); y += 8; text(noPrice(o) ? 'Total so far' : 'Total', 370, y, 13, true); text(rand(o.total), R - 6, y, 13, true, 'r');
-    if (o.cb && cbOf(o)) { y += 18; text('Money back used', 370, y, 10); text('- ' + rand(cbOf(o)), R - 6, y, 10, false, 'r'); y += 16; text('On our account', 370, y, 10, true); text(rand(cents(o.total - cbOf(o))), R - 6, y, 10, true, 'r'); }
+    if (o.cb && cbOf(o)) { y += 2; usedParts(cbOf(o), fpOf(o)).forEach(([k, v]) => { y += 16; text(k, 370, y, 10); text('- ' + rand(v), R - 6, y, 10, false, 'r'); }); y += 16; text('On our account', 370, y, 10, true); text(rand(cents(o.total - cbOf(o))), R - 6, y, 10, true, 'r'); }
     if (noPrice(o)) { y += 15; text(toCome(o), R - 6, y, 9, true, 'r', '.64 .04 .09'); }
     y += 34; line(X, y, R, y); y += 4;
     [`Ordered by ${o.times.Sent.by} for ${o.company || o.business}`, `${nice(o.placed)} at ${o.times.Sent.at}, in the PocketPainter app`, ...poConfirmed(o)].forEach(s => { y += 14; text(s, X, y, 10); });
@@ -2099,7 +2154,7 @@
 
   // Works for a sent order and for one that is still being checked (preview)
   screens.po = (p) => {
-    const cart = p.site && carts[p.site], o = p.no ? orderOf(p.no) : { no: nextPo(), mine: true, business: USER.business, siteName: siteOf(cart.site).name, storeName: STORES.find(s => s.id === cart.store).name, method: cart.method, date: cart.date, items: cart.items, total: totalOf(cart), cb: cartCb(cart), times: {}, company: company(), vatNo: vatNo(), account: acctNo(), letterPic: letterPic(), letter: letterInfo(), placed: todayIso() };
+    const cart = p.site && carts[p.site], o = p.no ? orderOf(p.no) : { no: nextPo(), mine: true, business: USER.business, siteName: siteOf(cart.site).name, storeName: STORES.find(s => s.id === cart.store).name, method: cart.method, date: cart.date, items: cart.items, total: totalOf(cart), cb: cartCb(cart), fp: cartFp(cart), times: {}, company: company(), vatNo: vatNo(), account: acctNo(), letterPic: letterPic(), letter: letterInfo(), placed: todayIso() };
     return { nav: null, html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>Purchase order<small>${esc(poName(o))}${p.no ? '' : ' · not sent yet'}</small></h1></header>
       <div class="content" style="padding-bottom:40px"><div class="paper po">
@@ -2112,7 +2167,7 @@
           <div><span>To</span><b>Prominent Paints</b><br>${esc(o.storeName)}</div><div><span>Our account number</span><b>${esc(o.account || 'Not added yet')}</b></div>
         </div>
         <table><thead><tr><th>Item</th><th>Qty</th><th>Net price</th><th>Total</th></tr></thead><tbody>${L(o).map(l => `<tr><td><span class="code">${esc(l.code || 'Item number to come')}</span>${esc(l.name)}${l.ctext && l.ctext !== 'PC' ? `<br><b>${esc(l.ctext)}</b>` : ''}</td><td>${l.qty}</td>${l.price === null ? '<td class="tbc" colspan="2">To be confirmed by the store</td>' : `<td>${num(l.price)}</td><td>${num(round2(l.qty * l.price))}</td>`}</tr>`).join('')}</tbody></table>
-        <div class="p-tot"><div><span>Subtotal</span><span>${rand(netOf(L(o)))}</span></div><div><span>VAT (15%)</span><span>${rand(totalOf(o) - netOf(L(o)))}</span></div><div class="big"><span>Total${noPrice(o) ? ' so far' : ''}</span><span>${rand(totalOf(o))}</span></div>${o.cb && cbOf(o) ? `<div><span>Money back used</span><span>−\u00A0${rand(cbOf(o))}</span></div><div><b>On our account</b><b>${rand(cents(o.total - cbOf(o)))}</b></div>` : ''}</div>
+        <div class="p-tot"><div><span>Subtotal</span><span>${rand(netOf(L(o)))}</span></div><div><span>VAT (15%)</span><span>${rand(totalOf(o) - netOf(L(o)))}</span></div><div class="big"><span>Total${noPrice(o) ? ' so far' : ''}</span><span>${rand(totalOf(o))}</span></div>${o.cb && cbOf(o) ? `${usedParts(cbOf(o), fpOf(o)).map(([k, v]) => `<div><span>${k}</span><span>−\u00A0${rand(v)}</span></div>`).join('')}<div><b>On our account</b><b>${rand(cents(o.total - cbOf(o)))}</b></div>` : ''}</div>
         ${noPrice(o) ? `<p style="margin:8px 0 0;text-align:right;color:#A30B18"><b>${toCome(o)}</b></p>` : ''}
         <div class="po-sign">${p.no ? `Ordered by <b>${esc(o.times.Sent.by)}</b> for ${esc(o.company || o.business)}<br>${nice(o.placed)} at ${o.times.Sent.at}, in the PocketPainter app` : 'Your name, the date and the time are added when you send it.'}${poConfirmed(o).map(x => '<br>' + esc(x)).join('')}</div>
         <div class="p-foot">Your tax invoice must show ${esc(poName(o))} as Your Ref, and our VAT number. The invoice must have the same item numbers and prices as this order. Line prices exclude VAT. Demo order.</div>
@@ -2127,7 +2182,7 @@
     const letters = [], ref = s => { if (!s) return -1; const n = letters.indexOf(s); return n >= 0 ? n : letters.push(s) - 1; };
     const orders = myOrders().map(o => ({ ...o, letterPic: ref(o.letterPic) }));
     const colours = COLOURS.filter(c => c.id.startsWith('snap')).map(c => ({ ...c, photo: /^blob:/.test(c.photo || '') ? '' : c.photo, orders: c.orders.slice(0, 1) }));
-    const text = JSON.stringify({ v: 2, letters, orders, invoices: INVOICES.filter(i => !STARTING.includes(i)), colours });
+    const text = JSON.stringify({ v: 2, letters, orders, invoices: INVOICES.filter(i => !STARTING.includes(i)), colours, club: [CLUB.spend, CLUB.seen, CASHBACK[0].amount] });
     if (text === savedText) return;
     savedText = text; store.mem.pp_saved = text;
     try { localStorage.setItem('pp_saved', text); } catch (e) { console.warn('Not saved', e); if (!fullTold && myOrders().length) { fullTold = true; toast('This phone could not save your orders. They stay only until you close the app.'); } }
@@ -2147,6 +2202,7 @@
     try {
       const d = JSON.parse(store.get('pp_saved') || 'null'); if (!d || ![1, 2].includes(d.v)) return;
       COLOURS.push(...d.colours);
+      if (d.club) [CLUB.spend, CLUB.seen, CASHBACK[0].amount] = d.club;
       if (d.v === 1) fromV1(d);
       d.orders.forEach(o => { o.store = { ptaeast: 'gezina', centurion: 'midrand' }[o.store] || o.store; o.letterPic = d.letters[o.letterPic] || ''; ORDERS.push(o); if (o.times.Ready) o.items.forEach(it => { if (it.colour) colourOf(it.colour).orders.push([o.placed, it.size, it.qty]); }); });
       INVOICES.unshift(...d.invoices);
@@ -2445,7 +2501,8 @@
     if (a === 'back') return back();
     if (a === 'home') return tab('home');
     if (a === 'soon') return toast(`${el.dataset.what}: coming in the next layers.`);
-    if (a === 'openCard') return $('cardSheet').classList.add('open');
+    if (a === 'clubOk') { CLUB.seen = clubEarned(); return render(); }
+    if (a === 'openCard') { $('cardClub').hidden = !clubIn(); return $('cardSheet').classList.add('open'); }
     if (a === 'noteOk') { readNotes('painter', el.dataset.id); return render(); }
     if (ownerAct(a, el) || orderAct(a, el)) return;
     if (a === 'age') { const p = stack[stack.length - 1].p, v = el.dataset.v; if (v === 'all' || p.age === +v) delete p.age; else p.age = +v; return render(); }
@@ -2499,18 +2556,16 @@
       const p = stack[stack.length - 1].p, v = el.dataset.v, dues = v === 'all' ? rebates(lastCut).owing.map(g => g.due) : [v], had = p.open || [];
       p.open = dues.every(d => had.includes(d)) ? had.filter(d => !dues.includes(d)) : [...new Set([...had, ...dues])]; return render();
     }
-    if (a === 'bigYear') {   // a much bigger contractor: the first nine months at Gold, nothing used yet
-      YEAR.big = true; YEAR.spend = 1979600; YEAR.cash = 29694; CASHBACK[0].amount = 29694; render(); return toast('Now you are a bigger contractor.');
+    if (a === 'bigYear') {   // a much bigger contractor: every tap goes just past the next step, with the first nine months at Gold
+      const n = clubSteps().find(s => !s.done); if (!n || yearEnd()) return render();
+      CLUB.spend = cents(CLUB.spend + n.at - clubSpend() + 12400); CASHBACK[0].amount = cents(CLUB.spend * 1.5 / 100); render(); window.scrollTo(0, 0); return toast(`You passed ${randWhole(n.at)}. ${randWhole(n.bonus)} free paint is yours.`);
     }
     if (a === 'demoPaid') { const n = account().overdue; if (n) { const x = addPayment({ amount: n, date: todayIso(), proof: '', via: 'app' }); x.confirmed = true; x.confirmedOn = todayIso(); } render(); return toast('The overdue amount is paid.'); }
     if (a === 'yearPick') { stack[stack.length - 1].p.pick = el.dataset.v; return render(); }
     if (a === 'yearDo') {
-      const w = wallet(), extra = yearExtra(), date = outOf(lastCut), y = lastCut.slice(0, 4); if (!yearEnd() || yearDone() || w <= 0) return render();
+      const w = wallet(), date = outOf(lastCut), y = lastCut.slice(0, 4); if (!yearEnd() || yearDone() || w <= 0) return render();
       if (el.dataset.v === 'cash') { if (account().overdue) return render(); CASHBACK.push({ date, text: 'Paid out in cash', note: `Your choice for ${y}`, amount: -w, year: y }); }
-      else {
-        CASHBACK.push({ date, text: 'Put on your Prominent account', note: `Your choice for ${y}`, amount: -cents(w + extra), toAccount: true, year: y });
-        if (extra) CASHBACK.splice(-1, 0, { date, text: `Extra cashback for ${y}`, note: 'Your app cashback is doubled', amount: extra, extra: true });
-      }
+      else CASHBACK.push({ date, text: 'Put on your Prominent account', note: `Your choice for ${y}`, amount: -w, toAccount: true, year: y });
       render(); window.scrollTo(0, 0); return toast(el.dataset.v === 'cash' ? 'Demo: the cash would now be paid out.' : 'Demo: it is now off your Prominent account.');
     }
     if (a === 'nextStatement') {
