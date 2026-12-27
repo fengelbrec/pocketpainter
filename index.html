@@ -423,6 +423,78 @@
 
   .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30; width: max-content; max-width: calc(100% - 32px); text-align: center; }
   .toast.show { opacity: 1; }
+  /* ================= PC LAYOUT: a full website from 1000 px wide. Below that nothing changes. ================= */
+  .side-logo, .pc-only { display: none !important; }
+  .d-g .row:nth-child(n+4) { display: none; } .d-g .row:nth-child(3) { border-bottom: 0; }
+  @media (min-width: 1000px) {
+    :root { --side: 0px; --gut: max(36px, calc((100vw - var(--side) - 1280px) / 2)); }
+    body:has(#view:not([hidden]))[data-role=painter] { --side: 250px; --gut: max(36px, calc((100vw - 250px - 1280px) / 2)); }
+    .app, body.wide .app { max-width: none; padding-left: var(--side); }
+    /* menu on the left */
+    body[data-role=painter]:has(#view:not([hidden])) #nav { display: flex !important; }
+    .nav { left: 0; top: 0; bottom: 0; transform: none; width: 250px; max-width: none; flex-direction: column; gap: 2px; padding: 20px 14px; border-top: 0; border-right: 1px solid var(--line); overflow-y: auto; }
+    .side-logo { display: flex !important; padding: 0 8px; margin-bottom: 22px; } .side-logo .wordmark { font-size: 19px; }
+    .nav .pc-only { display: flex !important; }
+    .nav button { flex: 0 0 auto; flex-direction: row; gap: 12px; font-size: 14.5px; font-weight: 500; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #3A4652; text-align: left; }
+    .nav button:hover { background: var(--bg); }
+    .nav button.on { color: #3A4652; font-weight: 500; } .nav button.at, .nav button.at:hover { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+    .nav svg { width: 21px; height: 21px; flex: 0 0 auto; }
+    .nav [data-act=logout] { margin-top: auto; }
+    /* top */
+    .strip { flex-wrap: nowrap; padding: 6px var(--gut); gap: 6px; } .strip span { width: auto; font-size: 12px; margin-right: 6px; padding: 0; } .strip button { flex: 0 0 auto; min-height: 34px; padding: 0 14px; }
+    .topbar { padding: 22px var(--gut) 14px; justify-content: flex-start; } .topbar h1 { font-size: 25px; } .topbar h1 small { font-size: 14px; margin-top: 2px; }
+    .back:hover, .chip:hover, .row:is(button):hover { background: #F0F5FF; } .chip.on:hover { background: var(--blue-soft); }
+    .btn-primary:not(:disabled):hover { background: var(--blue-dark); } .btn-green:not(:disabled):hover { background: #0F7439; } .btn-light:hover { background: #DCE8FF; }
+    .content, .content.with-bar { padding: 6px var(--gut) 70px; } .content.with-bar { padding-bottom: 130px; }
+    /* pages in two columns */
+    .cols, .content.two, body.wide .content.two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+    .cols.doc { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } .cols.pic { grid-template-columns: 300px minmax(0, 1fr); }
+    .cols > div > :first-child, .content.two > div > :first-child { margin-top: 0 !important; } .cols > div > .file-btn:first-child { margin-top: 0; }
+    .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .section-title { font-size: 17px; margin: 28px 0 12px; } .list, .facts, .stat, .clubbar, .steps, .chat, .credit, .grid { box-shadow: 0 1px 3px rgba(15,26,36,.06); }
+    .row { padding: 15px 20px; } .row .t { font-size: 15px; } .row .s { font-size: 13px; } .row .r { font-size: 15px; } .row .r small { font-size: 12px; } .fact { font-size: 15px; } .facts { padding: 6px 20px; }
+    .grid { font-size: 14px; } .grid th, .grid td { padding: 12px 14px; } .grid thead th { font-size: 13px; } .grid td.c { padding: 0 8px; } .grid tr.inv td:first-child { padding-top: 0; } .grid small, .grid span, .grid td.c i { font-size: 12px; }
+    /* buttons the size of their words, not the full width */
+    .content .btn, .sheet .btn, .actionbar .btn { font-size: 15px; min-height: 46px; padding: 12px 26px; }
+    .content .btn { width: fit-content; min-width: 210px; max-width: 100%; } .btn2 .btn, .probbox .btn2 .btn, .content .drop .btn { width: 100%; min-width: 0; } .drop .btn { max-width: 320px !important; margin-left: auto; margin-right: auto; } .btn2 { max-width: 460px; }
+    .field, .search, .select-wrap { max-width: 560px; } .chatbox .cam { padding: 0; min-width: 0; }
+    /* bar with the main button */
+    .actionbar, body.wide .actionbar { left: var(--side); right: 0; width: auto; max-width: none; transform: none; display: flex; align-items: center; justify-content: flex-end; gap: 28px; padding: 14px var(--gut); box-shadow: 0 -4px 18px rgba(15,26,36,.06); }
+    .actionbar .sum { margin: 0; gap: 16px; align-items: baseline; font-size: 15px; } .actionbar .sum b { font-size: 20px; } .actionbar .btn { width: auto; min-width: 260px; }
+    /* home */
+    body[data-screen=home] .topbar { position: absolute; right: 0; width: auto; background: none; } body[data-screen=home] .topbar .logo { display: none; } body[data-screen=home] .bizlogo { height: 60px; }
+    body[data-screen=home] .content { padding-top: 24px; } #view { position: relative; } .hello { margin: 0 160px 26px 0; } .hello h2 { font-size: 28px; } .hello p { font-size: 15px; }
+    .dash { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 28px; align-items: start; grid-template-rows: auto auto 1fr; }
+    .dash > div { grid-column: 2; } .d-a, .d-e, .d-g { grid-column: 1 !important; } .d-a, .d-b { grid-row: 1; } .d-d { grid-row: 2; } .d-c { grid-row: 3; } .d-f { display: none; }
+    .d-g { grid-row: 2 / span 2; } .dash:has(.d-e) .d-e { grid-row: 2; } .dash:has(.d-e) .d-g { grid-row: 3; }
+    .d-a, .d-b { align-self: stretch; } .d-a .wallet { height: 100%; } .d-b { display: flex; flex-direction: column; gap: 14px; } .d-b > * { margin-top: 0; flex: 1 1 auto; } .d-a .wallet { padding: 28px; } .d-a .amount { font-size: 44px; } .wallet-actions { max-width: 420px; }
+    .d-g .row:nth-child(n+4) { display: flex; } .d-g .row:not(:last-child) { border-bottom: 1px solid var(--line); }
+    .credit { padding: 20px 22px; } .credit .v { font-size: 32px; } .clubbar { padding: 20px 22px; } .pro { padding: 26px 30px; }
+    /* cards and papers */
+    body[data-screen=sites] .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; background: none; border-radius: 0; box-shadow: none; overflow: visible; }
+    body[data-screen=sites] .row { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+    .card-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 210px)); gap: 18px; } .cols .card-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    body[data-screen=site] .grid { max-width: 760px; } .big-card { margin: 0; max-width: 300px; }
+    .paper { padding: 34px 38px; font-size: 14px; max-width: 860px; } .p-brand { font-size: 20px; } .p-title b { font-size: 20px; } .p-info b { font-size: 14px; } .p-info span { font-size: 12px; } .p-info div { padding: 9px 12px; } .paper th { font-size: 13px; padding: 9px 8px; } .paper td { padding: 11px 8px; } .paper .code, .paper td small, .p-foot { font-size: 12px; } .p-tot { width: 280px; } .p-tot .big { font-size: 18px; }
+    #letterBox, .cols:not(.doc) .paper { padding: 22px; } .po-letter { max-width: 560px; margin: 0 auto; }
+    .found { grid-template-columns: 90px minmax(0, 1fr); } body[data-screen=snap] .content { max-width: calc(760px + 2 * var(--gut)); }
+    .checkitem { padding: 16px; grid-template-columns: 110px minmax(0, 1fr); } .banner { max-width: 860px; }
+    .stats { gap: 16px; } .stat { padding: 18px 20px; } .stat .v { font-size: 24px; }
+    .demo-note { text-align: left; } .version { text-align: left; } .divider { max-width: 560px; }
+    /* pop-ups, messages, log in */
+    .overlay { align-items: center; } .sheet { border-radius: 22px; max-width: 440px; } .sheet .btn { width: 100%; }
+    .toast { left: calc(50% + var(--side) / 2); bottom: 90px; } .push, .push.show { left: auto; right: 28px; width: 400px; } .push { transform: translateY(-260px); } .push.show { transform: none; }
+    #login:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; padding: 0; } .login-top { background: var(--blue); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px; }
+    .login-top .logo { background: #fff; border-radius: 22px; padding: 20px 28px; } .login-top .wordmark { font-size: 36px; } .tagline { color: #fff; font-size: 20px; margin-top: 24px; }
+    .login-card { align-self: center; justify-self: center; width: 100%; max-width: 420px; padding: 40px 0; } .login-card h1 { font-size: 28px; } .prominent-note { position: fixed; right: 0; width: 50vw; bottom: 16px; margin: 0; }
+  }
+  @media (min-width: 1000px) and (max-height: 800px) { .prominent-note { display: none; } }
+  /* smaller laptops */
+  @media (min-width: 1000px) and (max-width: 1330px) {
+    .cols:has(.grid) { grid-template-columns: minmax(0, 1fr); gap: 28px; } .cols { gap: 24px; } .cols.pic { grid-template-columns: 240px minmax(0, 1fr); }
+    .credit .see { display: none; } .credit .v { font-size: 28px; } .stats { gap: 12px; } .stat { padding: 14px 16px; } .stat .v { font-size: 19px; } .d-a .amount { font-size: 38px; }
+    .nav button { min-height: 40px; }
+  }
 </style>
 </head>
 <body>
@@ -436,9 +508,9 @@
     </div>
     <div class="login-card">
       <h1>Welcome back</h1>
-      <p class="sub">Log in with your cellphone number and PIN.</p>
+      <p class="sub">Type your PIN to log in.</p>
       <div class="field">
-        <label for="cell">Cellphone number</label>
+        <label for="cell">Cellphone number <span style="font-weight:400;color:var(--grey)">(leave empty for now)</span></label>
         <div class="input-wrap">
           <span class="prefix">+27</span>
           <input id="cell" type="tel" inputmode="numeric" autocomplete="tel" placeholder="82 123 4567" maxlength="12">
@@ -455,7 +527,7 @@
       <button class="btn btn-ghost" id="forgotBtn">Forgot your PIN?</button>
       <div class="divider">New to PocketPainter?</div>
       <button class="btn btn-ghost" id="joinBtn">Join free and get money back</button>
-      <div class="demo-hint">Demo for testing: number <b>82 123 4567</b>, PIN <b>1234</b><br>Owner login: number <b>82 000 0001</b>, PIN <b>1234</b></div>
+      <div class="demo-hint">Demo for testing: only type PIN <b>1234</b><br>Owner login: number <b>82 000 0001</b>, PIN <b>1234</b></div>
     </div>
     <p class="prominent-note">Works with your own paint suppliers</p>
   </section>
@@ -467,10 +539,17 @@
   <main id="view" hidden></main>
 
   <nav class="nav" id="nav" hidden>
+    <div class="logo side-logo" id="sideLogo"></div>
     <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button data-tab="sites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>Sites</button>
     <button data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Orders</button>
     <button data-tab="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M16 15h2"/></svg>Wallet</button>
+    <button class="pc-only" data-tab="club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>R2 Million Club</button>
+    <button class="pc-only" data-tab="statement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h8"/></svg>Prominent statement</button>
+    <button class="pc-only" data-tab="invoices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h8M9 17h6"/></svg>Documents</button>
+    <button class="pc-only" data-tab="plascon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.5 13h-11z"/><path d="M5 8a7 4 0 0 1 14 0"/></svg>Plascon</button>
+    <button class="pc-only" data-tab="dulux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.5 13h-11z"/><path d="M5 8a7 4 0 0 1 14 0"/></svg>Dulux</button>
+    <button class="pc-only" data-tab="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My account</button>
     <button data-act="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
   </nav>
 
@@ -831,7 +910,7 @@
     </svg>`;
   }
   const logoHtml = s => iconSvg(s) + '<span class="wordmark"><span class="p1">Pocket</span><span class="p2">Painter</span></span>';
-  $('loginLogo').innerHTML = logoHtml(52);
+  $('loginLogo').innerHTML = logoHtml(52); $('sideLogo').innerHTML = logoHtml(36);
   $('cardFoot').innerHTML = logoHtml(24);
   $('cardBiz').textContent = USER.business;
   if (USER.logo) { $('cardLogo').src = USER.logo; $('cardLogo').alt = USER.business + ' logo'; $('cardLogo').hidden = false; $('cardBiz').hidden = true; }
@@ -957,6 +1036,7 @@
         ${NOTICES.map(n => { const p = PAYMENTS.find(x => x.id === n.pay); return `<div class="notice" role="status">
           <button class="n-main" data-go="payment" data-id="${p.id}"><b>Proof of payment received: ${rand(p.amount)}</b><span>${p.check ? 'Please check it.' : p.confirmed ? 'It is on Prominent’s statement.' : p.sentAt ? 'Sent to Prominent finance.' : 'Not sent to Prominent yet.'} Tap to see it.</span></button>
           <button class="n-ok" data-act="dismiss" data-id="${p.id}">OK</button></div>`; }).join('')}
+        <div class="dash"><div class="d-a">
         <div class="wallet">
           <button class="wallet-row" data-go="cashback">
             <span><span class="label" style="display:block">Your money back</span><span class="amount" style="display:block">${rand(wallet())}</span><span class="cut">Calculated until ${niceShort(lastCut)}<br>Next statement ${niceShort(nextOut())}</span><span class="see-stmt">Cashback Statement</span></span>
@@ -970,6 +1050,7 @@
           </div>
         </div>
 
+        </div><div class="d-b">
         <button class="credit" data-go="statement">
           <span class="main"><span class="k">Credit available at Prominent</span><span class="v${acc.low ? ' bad' : ''}">${rand(acc.left)}</span><span class="k">${acc.waiting ? `${rand(acc.waiting)} in payments waiting` : `of your ${randWhole(ACCOUNT.limit)} limit`}</span></span>
           <span class="see">Statement</span>${I.chev}
@@ -977,21 +1058,25 @@
 
         ${clubBar()}
 
+        </div><div class="d-c">
         <div class="section-title">My other suppliers</div>
         <div class="list">
           <button class="row" data-go="plascon"><div class="main"><div class="t">Plascon</div><div class="s">${plDue() < 0 ? 'In your favour' : 'To pay'} on ${nice(plLast())}</div></div><div class="r">${rand(Math.abs(plDue()))}</div>${I.chev}</button>
           <button class="row" data-go="dulux"><div class="main"><div class="t">Dulux</div><div class="s">${duluxNo() ? `Account ${esc(duluxNo())} · no invoices yet` : 'Add your account'}</div></div>${I.chev}</button>
         </div>
 
+        </div><div class="d-d">
         <div class="section-title">Money back</div>
         <div class="stats">
           <div class="stat"><div class="k">Bought since ${niceShort(lastCut)}</div><div class="v">${randWhole(appSpend())}</div></div>
           <div class="stat"><div class="k">Added on ${niceShort(outOf(lastCut))}</div><div class="v">${rand(cents(CASHBACK.filter(x => x.date === outOf(lastCut) && x.amount > 0).reduce((t, x) => t + x.amount, 0)))}</div></div>
         </div>
 
-        ${open.length || openCarts().length ? `<div class="section-title">Your orders <button data-go="orders">See all</button></div>
-        <div class="list">${openCarts().map(cartRow).join('')}${open.slice(0, 2).map(orderRow).join('')}</div>` : ''}
+        </div>
+        ${open.length || openCarts().length ? `<div class="d-e"><div class="section-title">Your orders <button data-go="orders">See all</button></div>
+        <div class="list">${openCarts().map(cartRow).join('')}${open.slice(0, 2).map(orderRow).join('')}</div></div>` : ''}
 
+        <div class="d-f">
         <div class="section-title">My records</div>
         <div class="tiles">
           <button class="tile" data-go="sites"><span class="pro-tag">PRO</span><div class="ic" style="background:#FFE9EB"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F20D1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.3-1-1.6-1-2.6 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></div>Sites &amp; colours</button>
@@ -999,15 +1084,16 @@
           <button class="tile" data-go="statement"><div class="ic" style="background:#EAF1FF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A5FF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h8"/></svg></div>Prominent statement</button>
         </div>
 
+        </div><div class="d-g">
         <div class="section-title">Latest invoices <button data-go="invoices">See all</button></div>
-        <div class="list">${allInvoices().slice(0, 3).map(x => x.row(true)).join('')}
-        </div>
+        <div class="list">${allInvoices().slice(0, 6).map(x => x.row(true)).join('')}
+        </div></div></div>
 
         <div class="pro">
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.24.1 · demo data</div>
+        <div class="version">PocketPainter · framework v0.25 · demo data</div>
       </div>` };
   };
 
@@ -1046,6 +1132,7 @@
           <div class="row"><div class="main"><div class="t">Confirmed by Prominent</div><div class="s">${nice(ACCOUNT.lastPayment.date)} · on your last statement</div></div>
           <div class="r paid">${rand(ACCOUNT.lastPayment.amount)}</div></div></div>
 
+        <hr class="side" data-w="" hidden>
         <div class="section-title">What to pay, and when</div>
         <div class="list">${a.groups.map(g => `
           <div class="row"><div class="main"><div class="t">${nice(g.due)}</div><div class="s${g.days < 0 ? ' bad' : ''}">${dueWords(g.days)} · ${g.list.length} invoice${g.list.length === 1 ? '' : 's'}</div>${g.days >= 0 ? `<div class="s earn">${rand(g.list.reduce((t, o) => t + rebateOf(o.inv), 0))} back if paid by then</div>` : ''}</div>
@@ -1121,6 +1208,7 @@
           <tr><th scope="row"></th><td class="l">Opening balance</td><td></td><td>${plain(st.opening)}</td></tr>
           ${[...st.rows].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(([d, k, no, site, n]) => { bal = cents(bal + n); return `<tr><th scope="row">${niceShort(d)}</th><td class="l">${k === 'inv' ? `<button data-go="plInvoice" data-id="${esc(no)}">${esc(no)}</button><span>${esc(siteOf(site).name)}</span>` : `Payment<span>${esc(no)}</span>`}</td><td${k === 'pay' ? ' class="good"' : ''}>${plain(n)}</td><td>${plain(bal)}</td></tr>`; }).join('')}
           <tr class="sum"><th scope="row"></th><td class="l">Closing balance</td><td></td><td>${plain(st.closing)}</td></tr></tbody></table>
+        <hr class="side" data-w="doc" hidden>
         <div class="section-title">My Plascon account</div>
         <div class="facts">${[['Customer number', PLASCON.account], ['Account name', PLASCON.company], ['VAT number', PLASCON.vat], ['Terms', PLASCON.terms], ['Reference when you pay', PLASCON.payRef]].filter(x => x[1]).map(x => `<div class="fact"><span>${x[0]}</span><span style="overflow-wrap:anywhere;min-width:0">${esc(x[1])}</span></div>`).join('')}</div>
         <div class="banner" style="margin-top:12px">These are your own records. You don't earn money back at Plascon, and you can't order from them in the app.</div>
@@ -1222,6 +1310,7 @@
         ${later.length ? `<div class="list">${later.map(x => `<button class="row" data-go="${x.go}" data-id="${esc(x.id)}"><div class="main"><div class="t">${esc(x.t)}</div>${x.ref ? `<div class="ref">${esc(x.ref)}</div>` : ''}<div class="s">${nice(x.date)} · ${x.s}</div></div><div class="r">${rand(x.amount)}</div>${I.chev}</button>`).join('')}</div>` : ''}
         ${rb.done.some(d => !d.onTime) ? `<div class="section-title">Paid too late for a rebate</div><div class="list">${rb.done.filter(d => !d.onTime).map(rebateRow).join('')}</div>` : ''}
 
+        <hr class="side" data-w="" hidden>
         <div class="section-title">Since ${niceShort(CASHBACK[0].date)}</div>
         <div class="facts sums"><div class="fact"><span>Balance brought forward</span><span>${rand(CASHBACK[0].amount)}</span></div><div class="fact"><span>Early payment rebate</span><span>+\u00A0${rand(early)}</span></div><div class="fact"><span>App cashback</span><span>+\u00A0${rand(appSum)}</span></div><div class="fact"><span>Used or paid out</span><span>−\u00A0${rand(used)}</span></div><div class="fact total"><span>Balance</span><span>${rand(wallet())}</span></div></div>
 
@@ -1258,6 +1347,7 @@
         <div class="list">${steps.map((s, i) => { sum += s.bonus; return `<div class="club-step${s.done ? ' done' : ''}"><span class="no">${s.done ? '✓' : i + 1}</span><span class="mid"><b>${randWhole(s.need)}</b><span>${s.done ? 'Reached' : 'in the year'}</span></span><span class="amt">${randWhole(s.bonus)}<small>${i ? `${randWhole(sum)} in total` : 'free paint'}</small></span></div>`; }).join('')}</div>
         ${raised ? `<p class="muted" style="margin:8px 2px 0">You bought ${randWhole(clubSpend(String(y - 1)))} in ${y - 1}. To get a bonus you must buy at least ${CLUB.grow}% more than that.</p>` : ''}
 
+        <hr class="side" hidden>
         <div class="section-title">How it works</div>
         <div class="banner">The bonus is on top of your normal cashback and your ${REBATE_PCT}% for paying on time.<br><br><b>What counts:</b> everything you buy through the app from 1 January to 31 December, before VAT. It is updated with your statement on the ${OUT_DAY}th.<br><br><b>Free paint:</b> the bonus comes off your next orders. It is not paid out in cash. Your account must be up to date when you use it.<br><br><b>From your second year:</b> you must also buy ${CLUB.grow}% more than the year before.</div>
         ${next && !yearEnd() && y === CLUB.year ? `<div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="bigYear">Pretend you bought over ${randWhole(next.at)}</button></div>` : ''}
@@ -1277,6 +1367,7 @@
         <div class="section-title">On an order, any time</div>
         ${openCarts().length ? `<p class="muted" style="margin:0 2px 8px">Open an order and choose how much to use.</p><div class="list">${openCarts().map(cartRow).join('')}</div>` : `<p class="muted" style="margin:0 2px 10px">Put the paint on an order. Before you send it, choose how much to use. The smallest amount is ${randWhole(CB_MIN)}.</p><button class="btn btn-primary" data-go="sites" data-ordering="1">Order paint</button>`}
 
+        <hr class="side" data-w="" hidden>
         <div class="section-title">Once a year, in cash or on your account</div>
         ${done ? `<div class="okbox">${esc(done.text)} ✓<br>${rand(-done.amount)} on ${nice(done.date)}</div>`
         : `${open ? `<p class="muted" style="margin:0 2px 8px">You have ${rand(w)} money back left. What do you want to do with it?</p>` : `<div class="banner">From ${out} you can take what is left of your money back in cash, or put it on your Prominent account.</div>`}
@@ -1317,6 +1408,7 @@
         ${p.payee ? `<div class="section-title">What the app read</div>
         <div class="facts"><div class="fact"><span>Amount</span><span>${rand(p.amount)}</span></div><div class="fact"><span>Date paid</span><span>${nice(p.date)}</span></div>
           <div class="fact"><span>Paid to</span><span>${esc(p.payee)}</span></div>${p.ref ? `<div class="fact"><span>Reference</span><span>${esc(p.ref)}</span></div>` : ''}</div>` : ''}
+        <hr class="side" data-w="" hidden>
         <div class="section-title">Proof of payment</div>
         ${p.demo ? `<div class="paper">
           <div class="p-top"><div><b class="p-brand">Your bank</b><br>Payment notification</div><div class="p-title"><b>PROOF OF<br>PAYMENT</b></div></div>
@@ -1360,6 +1452,7 @@
           <div class="p-foot">Line prices exclude VAT. Sample invoice, not a real document.</div>
           <div class="p-stamp" aria-hidden="true">SAMPLE</div>
         </div>
+        <hr class="side" data-w="doc" hidden>
         ${(d => d ? `<div class="list" style="margin-top:12px">${rebateRow(d)}</div>` : days >= 0 ? `<div class="earnbox" style="margin-top:12px">Get <b>${rand(rebateOf(i))}</b> back if your payment shows on Prominent’s statement by <b>${nice(i.due)}</b>.</div>` : '')(rebates().done.find(x => x.inv === i))}
         <div style="margin-top:12px"><button class="btn btn-light" data-act="soon" data-what="Saving or sharing the invoice">Save or share invoice</button></div>
 
@@ -1382,12 +1475,13 @@
         <div class="field"><label for="l-company">Company name on your Prominent account</label><div class="input-wrap"><input id="l-company" data-letter="company" autocomplete="organization" value="${esc(company())}"></div></div>
         <div class="field"><label for="l-vat">VAT number, if you have one</label><div class="input-wrap"><input id="l-vat" data-letter="vat" inputmode="numeric" autocomplete="off" value="${esc(vatNo())}"></div>
           <p class="muted" style="margin:6px 2px 0">Both go on every purchase order, so Prominent can put them on your tax invoice.</p></div>
+        <hr class="side" data-w="" hidden>
         <div class="section-title">Your letterhead</div>
         <p class="muted" style="margin:-4px 0 10px">It goes at the top of every purchase order you send. Use a picture of your own letterhead, or type in your details.</p>
         <div class="paper" id="letterBox">${letterHtml(letterPic(), letterInfo())}</div>
         <label class="btn btn-light file-btn" style="text-align:center;margin:10px 0 16px">${letterPic() ? 'Change the picture' : 'Upload your letterhead (JPG or PNG)'}<input type="file" accept="image/*" data-act="letterFile"></label>
         ${letterPic() ? '' : [['address', 'Business address', 'street-address'], ['phone', 'Phone number', 'tel'], ['email', 'Business email', 'email'], ['reg', 'Company registration number, if you have one', 'off']].map(([k, n, ac]) => `<div class="field"><label for="l-${k}">${n}</label><div class="input-wrap"><input id="l-${k}" data-letter="${k}" autocomplete="${ac}" value="${esc(letterInfo()[k] || '')}"></div></div>`).join('')}
-        <p class="muted">Saved on this phone only.</p>
+        <p class="muted">Saved on this device only.</p>
       </div>` });
 
   screens.sites = (p) => {
@@ -1445,6 +1539,7 @@
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(c.name)}<small>${esc(s.name)}</small></h1></header>
       <div class="content with-bar">
         <div class="big-card">${cardPic(c)}</div>${unclearHtml(c)}
+        <hr class="side" data-w="pic" hidden>
         <div class="section-title">Card details</div>
         <div class="facts">
           <div class="fact"><span>Product</span><span>${esc(c.product)}</span></div>
@@ -1606,6 +1701,7 @@
           <div style="width:64px;flex:0 0 auto">${cardPic(c)}</div>
           <div class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.product)} · ${esc(c.base)} base<br>Site: ${esc(s.name)}<br>Last ordered ${nice(lo[0])}</div></div>
         </div></div>
+        <hr class="side" data-w="" hidden>
         <div class="section-title">Size</div>
         <div class="chip-row">${[1, 5, 20].map(z => `<button class="chip ${pick.size === z ? 'on' : ''}" data-act="size" data-v="${z}">${z} L</button>`).join('')}</div>
         <div class="section-title">How many tins</div>
@@ -1636,6 +1732,7 @@
         <button class="btn btn-light" style="margin-top:12px" data-go="site" data-id="${s.id}">+ Add another colour</button>
         <button class="btn btn-light" style="margin-top:8px" data-go="extras" data-id="${s.id}">+ Primer, rollers and more</button>
         ${cart.items.length ? `
+        <hr class="side" data-w="" hidden>
         <div class="section-title">${freePaint() ? 'Use my free paint and money back' : 'Use my money back'}</div>
         ${late ? `<div class="banner" style="margin:0">${haveText()} You can use it once the overdue ${rand(late)} on your Prominent account is paid.</div><div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="demoPaid">Pretend the overdue amount is paid</button></div>`
           : can < CB_MIN ? `<div class="banner" style="margin:0">${haveText()} You can use money back from ${randWhole(CB_MIN)} on an order.</div>`
@@ -1670,6 +1767,7 @@
         ${tints.map(it => { const c = colourOf(it.colour); return `<div class="checkitem"><div class="ci-pic">${cardPic(c)}</div><div class="main"><b>${esc(c.name)}</b><span>${esc(c.product)} · ${esc(c.base)} base</span><span>${it.qty} × ${it.size} L = ${it.qty * it.size} L</span><span class="tiny">${esc(formulaText(c, it.size))}</span></div>
           <label class="confirm-box"><input type="checkbox" data-sure="${cart.items.indexOf(it)}" ${it.sure ? 'checked' : ''}><span>Yes, <b>${esc(c.name)}</b> in <b>${esc(c.product)}</b> is right for <b>${esc(s.name)}</b>.</span></label></div>`; }).join('')}
         ${extras.length ? `<div class="section-title">Other items</div><div class="facts">${extras.map(it => `<div class="fact"><span>${esc(itemName(it))}</span><span>${it.qty}</span></div>`).join('')}</div>` : ''}
+        <hr class="side" data-w="" hidden>
         <div class="section-title">Order</div>
         <div class="facts">
           <div class="fact"><span>Site</span><span>${esc(s.name)}</span></div>
@@ -1736,6 +1834,7 @@
         ${stepsHtml(o)}
         ${photos.length ? `<div class="section-title">New colour cards from the store</div><div class="card-grid">${photos.map(([it, ph]) => `<div class="ccard">${ph === 'demo' ? cardPic({ ...colourOf(it.colour), photo: '', size: it.size, formula: formulaFor(colourOf(it.colour), it.size), formulas: null, store: o.storeName, tinted: todayIso() }) : `<img class="photo-card" src="${esc(ph)}" alt="New card for ${esc(itemName(it))}">`}<div class="t">${esc(itemName(it))}</div></div>`).join('')}</div>` : ''}
         ${chatHtml(o)}
+        <hr class="side" data-w="" hidden>
         <div class="section-title">What you ordered</div>
         <div class="list">${o.items.map(it => `<div class="row">${itemPic(it)}<div class="main"><div class="t">${esc(itemName(it))}</div><div class="s">${it.colour ? esc(colourOf(it.colour).product) : ''}</div></div><div class="r">${it.qty}${it.colour ? ` × ${it.size} L` : ''}</div></div>`).join('')}
           <div class="row sumrow"><div class="main"><div class="t">Total with VAT</div></div><div class="r">${rand(o.total)}${noPrice(o) ? `<small style="color:#A30B18">${toCome(o)}</small>` : ''}</div></div>
@@ -2178,7 +2277,7 @@
         <div class="p-foot">Your tax invoice must show ${esc(poName(o))} as Your Ref, and our VAT number. The invoice must have the same item numbers and prices as this order. Line prices exclude VAT. Demo order.</div>
         ${o.status === 'Cancelled' ? '<div class="p-stamp" style="color:rgba(196,13,28,.22);font-size:44px">CANCELLED</div>' : ''}
       </div>
-      ${p.no ? `<div style="margin-top:12px"><button class="btn btn-light" data-act="poPdf" data-id="${o.no}">Save as PDF</button></div>${o.mine && role === 'painter' ? invLinksHtml(o) : ''}` : ''}</div>` };
+      ${p.no ? `<hr class="side" data-w="doc" hidden><div style="margin-top:12px"><button class="btn btn-light" data-act="poPdf" data-id="${o.no}">Save as PDF</button></div>${o.mine && role === 'painter' ? invLinksHtml(o) : ''}` : ''}</div>` };
   };
   // Orders, the invoices that came in and scanned colours stay on this device until the shared database exists
   let noSave = false, saveTimer, savedText = '', fullTold = false;
@@ -2405,6 +2504,7 @@
             <div class="facts sums" style="margin-top:10px;color:var(--ink)"><div class="fact"><span>Your list</span><span>${d.kind === 'theirs' ? 'Not there' : minus(d.mine)}</span></div><div class="fact"><span>Prominent's list</span><span>${d.kind === 'mine' ? 'Not there' : minus(d.theirs)}</span></div></div>
             <div class="btn2">${f ? `<button class="btn btn-light" data-act="ownFix" data-id="${esc(d.id)}" data-v="">${f === 'theirs' ? w[1] : w[2]} ✓ (change)</button>` : `<button class="btn btn-light" data-act="ownFix" data-id="${esc(d.id)}" data-v="mine">${w[2]}</button><button class="btn btn-primary" data-act="ownFix" data-id="${esc(d.id)}" data-v="theirs">${w[1]}</button>`}</div></div>`; }).join('')}
           ${a.open ? '<p class="muted" style="margin:0 2px">A difference only counts in the total once you settle it. Ask Prominent for the invoice before you choose.</p>' : ''}` : ''}
+        <hr class="side" data-w="" hidden>
         <div class="section-title">Every invoice on your statement</div><div class="list">${l.map(saleRow).join('')}</div>
         <div class="btn2"><button class="btn btn-light" data-act="ownPdf" data-v="${m}">Save as PDF</button><button class="btn btn-light" data-act="ownCsv" data-v="${m}">Save for Excel</button></div>
         ${!busy && !st.done && !st.theirs ? `<div class="demobox"><b>For the demo</b><button class="btn btn-light" data-act="ownList" data-v="${m}">Prominent sends its own sales list</button></div>` : ''}
@@ -2476,6 +2576,8 @@
   function back() { if (stack.length > 1) stack.pop(); render(); window.scrollTo(0, 0); }
   function tab(name, p = {}) { stack = [{ name: 'home', p: {} }]; if (name !== 'home') stack.push({ name, p }); render(); window.scrollTo(0, 0); }
 
+  // Which menu item is marked on a PC
+  const MENU = { cashback: 'wallet', useCash: 'wallet', site: 'sites', colour: 'sites', snap: 'sites', order: 'sites', extras: 'orders', cart: 'orders', review: 'orders', sent: 'orders', po: 'orders', pay: 'statement', payment: 'statement', invoice: 'invoices', plInvoice: 'plascon' };
   function render() {
     saveSoon();
     const cur = stack[stack.length - 1];
@@ -2483,9 +2585,16 @@
     const s = screens[cur.name](cur.p);
     $('view').innerHTML = s.html + (s.bar ? `<div class="actionbar">${s.bar}</div>` : '');
     $('nav').hidden = !s.nav || !!s.bar;
+    // On a PC everything after the marker goes into a second column. On a phone these are plain boxes under each other.
+    const mark = $('view').querySelector('.content > hr.side');
+    if (mark) {
+      const box = document.createElement('div'), a = document.createElement('div'), b = document.createElement('div'); box.className = `cols ${mark.dataset.w || ''}`; box.append(a, b);
+      while (mark.nextSibling) b.append(mark.nextSibling); while (mark.previousSibling) a.prepend(mark.previousSibling); mark.replaceWith(box);
+    }
+    document.body.dataset.role = role; document.body.dataset.screen = cur.name;
     document.body.classList.toggle('wide', role === 'pc' || (role === 'owner' && cur.name === 'owner'));
     $('strip').innerHTML = '<span>Demo: see it as</span>' + ROLES.map(([k, n]) => { const c = NOTES.filter(x => x.role === k && !x.read).length; return `<button data-role="${k}" class="${k === role ? 'on' : ''}">${n}${c ? `<i>${c}</i>` : ''}</button>`; }).join('');
-    document.querySelectorAll('#nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === s.nav));
+    document.querySelectorAll('#nav [data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === s.nav); b.classList.toggle('at', b.dataset.tab === (MENU[cur.name] || cur.name)); });
   }
 
   // ================= EVENTS =================
@@ -2657,10 +2766,10 @@
     cellInput.value = [d.slice(0, 2), d.slice(2, 5), d.slice(5)].filter(Boolean).join(' ');
     loginError.textContent = '';
   });
-  pinInput.addEventListener('input', () => { pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 4); loginError.textContent = ''; });
+  pinInput.addEventListener('input', () => { pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 4); loginError.textContent = ''; if (!cellInput.value && pinInput.value.length === 4) login(); });
   pinInput.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
   function login() {
-    const cell = cellInput.value.replace(/\D/g, ''), pin = pinInput.value;
+    const cell = cellInput.value.replace(/\D/g, '') || USER.cell, pin = pinInput.value;   // while we are building, an empty number means the demo painter
     if (cell.length !== 9) { loginError.textContent = 'Please enter your full cellphone number.'; return; }
     if (pin.length !== 4) { loginError.textContent = 'Your PIN is 4 numbers.'; return; }
     const own = cell === OWNER.cell && pin === OWNER.pin;
