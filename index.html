@@ -423,6 +423,8 @@
 
   .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30; width: max-content; max-width: calc(100% - 32px); text-align: center; }
   .toast.show { opacity: 1; }
+  .ages.plain > div { background: var(--card); border-radius: 14px; padding: 10px 4px; text-align: center; } .row .s.bad { color: #C40D1C; font-weight: 600; } .row .r small.late { color: #C40D1C; }
+  .sees .fact span:last-child { text-align: right; font-weight: 500; }
   /* ================= PC LAYOUT: a full website from 1000 px wide. Below that nothing changes. ================= */
   .side-logo, .pc-only { display: none !important; }
   .d-g .row:nth-child(n+4) { display: none; } .d-g .row:nth-child(3) { border-bottom: 0; }
@@ -477,7 +479,7 @@
     body[data-screen=site] .grid { max-width: 760px; } .big-card { margin: 0; max-width: 300px; }
     .paper { padding: 34px 38px; font-size: 14px; max-width: 860px; } .p-brand { font-size: 20px; } .p-title b { font-size: 20px; } .p-info b { font-size: 14px; } .p-info span { font-size: 12px; } .p-info div { padding: 9px 12px; } .paper th { font-size: 13px; padding: 9px 8px; } .paper td { padding: 11px 8px; } .paper .code, .paper td small, .p-foot { font-size: 12px; } .p-tot { width: 280px; } .p-tot .big { font-size: 18px; }
     #letterBox, .cols:not(.doc) .paper { padding: 22px; } .po-letter { max-width: 560px; margin: 0 auto; }
-    .found { grid-template-columns: 90px minmax(0, 1fr); } body[data-screen=snap] .content { max-width: calc(760px + 2 * var(--gut)); }
+    .found { grid-template-columns: 90px minmax(0, 1fr); } body[data-screen=rep] .content, body[data-screen=repDoc] .content, body[data-screen=snap] .content { max-width: calc(760px + 2 * var(--gut)); }
     .checkitem { padding: 16px; grid-template-columns: 110px minmax(0, 1fr); } .banner { max-width: 860px; }
     .stats { gap: 16px; } .stat { padding: 18px 20px; } .stat .v { font-size: 24px; }
     .demo-note { text-align: left; } .version { text-align: left; } .divider { max-width: 560px; }
@@ -1030,7 +1032,7 @@
       <div class="content">
         <div class="hello"><h2>${part}, ${esc(USER.first)}</h2><p>${esc(USER.business)}</p></div>
 
-        ${news.map(n => `<div class="notice" role="status"><button class="n-main" data-go="${n.inv ? 'invoice' : 'sent'}" data-id="${n.no}"><b>${esc(n.title)}</b><span>${esc(n.text)}</span></button><button class="n-ok" data-act="noteOk" data-id="${n.no}">OK</button></div>`).join('')}
+        ${news.map(n => `<div class="notice" role="status"><button class="n-main" data-go="${n.go || (n.inv ? 'invoice' : 'sent')}" data-id="${esc(n.no)}"><b>${esc(n.title)}</b><span>${esc(n.text)}</span></button><button class="n-ok" data-act="noteOk" data-id="${esc(n.no)}">OK</button></div>`).join('')}
         ${acctNo() && finMail() && letterOk() ? '' : `<button class="setup" data-go="account"><span class="main"><b>Finish setting up</b><span>Add your Prominent account number, their finance email address and your letterhead.</span></span>${I.chev}</button>`}
         ${clubEarned() > CLUB.seen ? `<div class="notice" role="status"><button class="n-main" data-go="club"><b>You earned ${randWhole(clubEarned() - CLUB.seen)} free paint</b><span>Well done! Tap to see it.</span></button><button class="n-ok" data-act="clubOk">OK</button></div>` : ''}
         ${NOTICES.map(n => { const p = PAYMENTS.find(x => x.id === n.pay); return `<div class="notice" role="status">
@@ -1093,7 +1095,7 @@
           <div style="flex:1"><span class="badge">PRO</span><h3>Know your profit per site</h3><p>Sites, colour cards, team, daily updates, costs and profit on every job.</p></div>
           <button data-act="soon" data-what="PocketPainter Pro">See Pro</button>
         </div>
-        <div class="version">PocketPainter · framework v0.25 · demo data</div>
+        <div class="version">PocketPainter · framework v0.26 · demo data</div>
       </div>` };
   };
 
@@ -1432,6 +1434,19 @@
   };
 
   // Laid out like a Prominent tax invoice. Later the real PDF from Prominent opens here.
+  const invPaper = (i, to) => `<div class="paper">
+          <div class="p-top"><div><b class="p-brand">Prominent Paints</b><br>${esc(i.store)}</div><div class="p-title"><b>${i.amount < 0 ? 'CREDIT NOTE' : 'TAX INVOICE'}</b><br>${esc(i.no)}</div></div>
+          <div class="p-info">
+            <div><span>To</span><b>${esc(to.no)} ${esc(to.name)}</b></div><div><span>Date</span><b>${nice(i.date)}</b></div>
+            <div><span>Your ref</span><b>${esc(to.ref)}</b></div><div><span>Pay by</span><b${daysBetween(ACCOUNT.asOf, i.due) < 0 ? ' style="color:#C40D1C"' : ''}>${nice(i.due)}</b></div>
+            <div><span>Your Vat no</span><b>${esc(to.vat)}</b></div><div></div>
+          </div>
+          <table><thead><tr><th>Item</th><th>Qty</th><th>Net price</th><th>Total</th></tr></thead><tbody>${i.lines.map(l => `<tr><td><span class="code">${esc(l.code)}</span>${esc(l.name)}<br><b>${esc(l.ctext)}</b>${l.retail ? `<small>Retail ${num(l.retail)}</small>` : ''}</td><td>${l.qty}</td><td>${num(l.price)}</td><td>${num(round2(l.qty * l.price))}</td></tr>`).join('')}
+          </tbody></table>
+          <div class="p-tot"><div><span>Subtotal</span><span>${rand(netOf(i.lines))}</span></div><div><span>VAT (15%)</span><span>${rand(i.amount - netOf(i.lines))}</span></div><div class="big"><span>Total</span><span>${rand(i.amount)}</span></div></div>
+          <div class="p-foot">Line prices exclude VAT. Sample invoice, not a real document.</div>
+          <div class="p-stamp" aria-hidden="true">SAMPLE</div>
+        </div>`;
   screens.invoice = (p) => {
     const i = INVOICES.find(x => x.no === p.id), site = siteOf(i.site).name, days = daysBetween(ACCOUNT.asOf, i.due);
     const tinted = i.lines.filter(l => l.colour);
@@ -1439,19 +1454,7 @@
       <header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(i.no)}<small>${esc(site)}</small></h1></header>
       <div class="content">
         ${invCheckHtml(i)}
-        <div class="paper">
-          <div class="p-top"><div><b class="p-brand">Prominent Paints</b><br>${esc(i.store)}</div><div class="p-title"><b>TAX INVOICE</b><br>${esc(i.no)}</div></div>
-          <div class="p-info">
-            <div><span>To</span><b>${esc(acctNo())} ${esc(company())}</b></div><div><span>Date</span><b>${nice(i.date)}</b></div>
-            <div><span>Your ref</span><b>${esc(i.poRef || site)}</b></div><div><span>Pay by</span><b${days < 0 ? ' style="color:#C40D1C"' : ''}>${nice(i.due)}</b></div>
-            <div><span>Your Vat no</span><b>${esc(vatNo())}</b></div><div></div>
-          </div>
-          <table><thead><tr><th>Item</th><th>Qty</th><th>Net price</th><th>Total</th></tr></thead><tbody>${i.lines.map(l => `<tr><td><span class="code">${esc(l.code)}</span>${esc(l.name)}<br><b>${esc(l.ctext)}</b>${l.retail ? `<small>Retail ${num(l.retail)}</small>` : ''}</td><td>${l.qty}</td><td>${num(l.price)}</td><td>${num(round2(l.qty * l.price))}</td></tr>`).join('')}
-          </tbody></table>
-          <div class="p-tot"><div><span>Subtotal</span><span>${rand(netOf(i.lines))}</span></div><div><span>VAT (15%)</span><span>${rand(i.amount - netOf(i.lines))}</span></div><div class="big"><span>Total</span><span>${rand(i.amount)}</span></div></div>
-          <div class="p-foot">Line prices exclude VAT. Sample invoice, not a real document.</div>
-          <div class="p-stamp" aria-hidden="true">SAMPLE</div>
-        </div>
+        ${invPaper(i, { no: acctNo(), name: company(), vat: vatNo(), ref: i.poRef || site })}
         <hr class="side" data-w="doc" hidden>
         ${(d => d ? `<div class="list" style="margin-top:12px">${rebateRow(d)}</div>` : days >= 0 ? `<div class="earnbox" style="margin-top:12px">Get <b>${rand(rebateOf(i))}</b> back if your payment shows on Prominent’s statement by <b>${nice(i.due)}</b>.</div>` : '')(rebates().done.find(x => x.inv === i))}
         <div style="margin-top:12px"><button class="btn btn-light" data-act="soon" data-what="Saving or sharing the invoice">Save or share invoice</button></div>
@@ -1481,6 +1484,9 @@
         <div class="paper" id="letterBox">${letterHtml(letterPic(), letterInfo())}</div>
         <label class="btn btn-light file-btn" style="text-align:center;margin:10px 0 16px">${letterPic() ? 'Change the picture' : 'Upload your letterhead (JPG or PNG)'}<input type="file" accept="image/*" data-act="letterFile"></label>
         ${letterPic() ? '' : [['address', 'Business address', 'street-address'], ['phone', 'Phone number', 'tel'], ['email', 'Business email', 'email'], ['reg', 'Company registration number, if you have one', 'off']].map(([k, n, ac]) => `<div class="field"><label for="l-${k}">${n}</label><div class="input-wrap"><input id="l-${k}" data-letter="${k}" autocomplete="${ac}" value="${esc(letterInfo()[k] || '')}"></div></div>`).join('')}
+        <div class="section-title">Who sees your figures</div>
+        <div class="facts sees">${[['Other contractors', 'Nothing'], ['Your paint store', 'The orders you send them'], ['Your Prominent sales rep', 'Your Prominent account, invoices, orders and the colours on them'], ['The owner of PocketPainter', 'Total sales of everyone together, without names'], ['Plascon and Dulux figures', 'Only you']].map(([a, b]) => `<div class="fact"><span>${a}</span><span>${b}</span></div>`).join('')}</div>
+        <p class="muted" style="margin:8px 2px 16px">This is how it works once the app has real logins. Now everything is a demo.</p>
         <p class="muted">Saved on this device only.</p>
       </div>` });
 
@@ -1858,18 +1864,20 @@
         ${myOrders().length ? `<div class="demobox"><b>For the demo</b>${p.clear ? `Clear every demo order and the invoices linked to them?<div class="btn2"><button class="btn btn-light" data-act="wipe" data-v="">No, keep them</button><button class="btn btn-red" data-act="wipe" data-v="yes">Yes, clear</button></div>` : '<button class="btn btn-light" data-act="wipe" data-v="ask">Start over with no orders</button>'}</div>` : ''}
       </div>` });
 
-  // ---------- Ordering: store side (shop PC, tinter and manager) ----------
+  // ---------- Ordering: store side. One screen on the shop PC; the tinter and the manager tap their name on it. ----------
   // Same app, other login. In this demo the strip at the top switches between the people.
   let role = 'painter', shopId = 'alrode', pcWho = 'Front counter', soundOn = true;
   const stacks = {};
-  const ROLES = [['painter', 'Painter'], ['pc', 'Shop PC'], ['tinter', 'Tinter'], ['manager', 'Manager'], ['owner', 'Owner']];
+  const ROLES = [['painter', 'Painter'], ['pc', 'Store'], ['rep', 'Sales rep'], ['owner', 'Owner']];
   const STAFF = { tinter: 'Sipho (tinter)', manager: 'Naledi (manager)' };   // made-up names
-  const STORE_ROLES = ['pc', 'tinter', 'manager'];
+  const STORE_ROLES = ['pc'];
+  const REP = 'Lerato (sales rep)';   // made-up name
   const LATE_MIN = 10;
-  const whoAmI = () => role === 'painter' ? USER.first : role === 'pc' ? pcWho : STAFF[role];
+  const whoAmI = () => role === 'painter' ? USER.first : role === 'pc' ? pcWho : REP;
+  const whoHtml = () => `<div class="who"><span>Working on the PC now:</span>${['Front counter', STAFF.tinter, STAFF.manager].map(w => `<button class="chip ${pcWho === w ? 'on' : ''}" data-act="pcWho" data-v="${esc(w)}" aria-pressed="${pcWho === w}">${esc(w)}</button>`).join('')}</div>`;
   const NOTES = [];      // notifications: { role, no, title, text, at, read }
   function notify(roles, o, title, text) {
-    roles.forEach(r => NOTES.unshift({ role: r, no: o.no, inv: !!o.inv, title, text, at: clock(), read: false }));
+    roles.forEach(r => NOTES.unshift({ role: r, no: o.no, inv: !!o.inv, go: o.go || '', title, text, at: clock(), read: false }));
     if (roles.includes(role)) showPush();
   }
   const readNotes = (r, no) => NOTES.forEach(n => { if (n.role === r && n.no === no) n.read = true; });
@@ -1877,7 +1885,7 @@
   const newest = () => NOTES.find(x => x.role === role && !x.read);
   function showPush(n = newest()) {   // looks like the notification on a phone
     if (!n) return;
-    const el = $('push'); el.dataset.id = n.no; el.dataset.inv = n.inv ? 1 : ''; el.innerHTML = `${iconSvg(34)}<span><b>${esc(n.title)}</b><span>${esc(n.text)}</span></span><small>${n.at}</small>`;
+    const el = $('push'); el.dataset.id = n.no; el.dataset.inv = n.inv ? 1 : ''; el.dataset.go = n.go || ''; el.innerHTML = `${iconSvg(34)}<span><b>${esc(n.title)}</b><span>${esc(n.text)}</span></span><small>${n.at}</small>`;
     el.classList.add('show'); clearTimeout(pushTimer); pushTimer = setTimeout(() => el.classList.remove('show'), 6000);
   }
   function setRole(r) {
@@ -1888,7 +1896,7 @@
       const o = cur.name === 'sent' ? orderOf(cur.p.id) : myOrders().filter(isOpen).pop();
       if (o && o.store !== shopId) { shopId = o.store; STORE_ROLES.forEach(x => delete stacks[x]); }
     }
-    role = r; stack = stacks[r] || [{ name: r === 'painter' ? 'home' : r === 'owner' ? 'owner' : 'shop', p: {} }];
+    role = r; stack = stacks[r] || [{ name: r === 'painter' ? 'home' : r === 'owner' ? 'owner' : r === 'rep' ? 'rep' : 'shop', p: {} }];
     const n = newest(); $('push').classList.remove('show'); $('toast').classList.remove('show'); render(); window.scrollTo(0, 0); showPush(n);
   }
   const setStatus = (o, status) => { o.status = status; o.times[status] = { by: whoAmI(), at: clock() }; };
@@ -1897,7 +1905,7 @@
   const agoText = m => m < 1 ? 'just now' : m === 1 ? '1 minute ago' : m < 60 ? `${m} minutes ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`;
   const isLate = o => o.status === 'Sent' && minsAgo(o) >= LATE_MIN;
   function checkLate() {
-    ORDERS.filter(o => isLate(o) && !o.lateTold).forEach(o => { o.lateTold = true; notify(['manager'], o, `${o.no} is not accepted yet`, `${o.business} has been waiting ${LATE_MIN} minutes.`); });
+    ORDERS.filter(o => isLate(o) && !o.lateTold).forEach(o => { o.lateTold = true; notify(STORE_ROLES, o, `${o.no} is not accepted yet`, `${o.business} has been waiting ${LATE_MIN} minutes.`); });
   }
   // Two short beeps, repeated on the shop PC until every new order is accepted
   let audio;
@@ -1911,7 +1919,7 @@
   const newHere = () => ORDERS.filter(o => o.store === shopId && o.status === 'Sent');
   const alarm = () => { if (role === 'pc' && soundOn && newHere().length && $('login').hidden) beep(); };
   let ticks = 0;
-  setInterval(() => { checkLate(); alarm(); if (++ticks % 6 === 0 && role !== 'painter' && $('login').hidden && stack[stack.length - 1].name === 'shop') render(); }, 5000);
+  setInterval(() => { checkLate(); alarm(); if (++ticks % 6 === 0 && role === 'pc' && $('login').hidden && stack[stack.length - 1].name === 'shop') render(); }, 5000);
 
   function shopCard(o) {
     const unread = NOTES.some(n => n.role === role && n.no === o.no && !n.read);
@@ -1927,16 +1935,16 @@
     const cols = [['New', all.filter(o => o.status === 'Sent')], ['Busy', all.filter(o => ['Accepted', 'Busy'].includes(o.status))], ['Ready', all.filter(o => ['Ready', 'On the way'].includes(o.status))]];
     const done = all.filter(o => !isOpen(o)), late = all.filter(isLate).length, prob = all.filter(o => o.problem && isOpen(o)).length;
     return { nav: null, html: `
-      <header class="topbar"><h1>${esc(st.name)}<small>${role === 'pc' ? 'Orders on the shop PC' : esc(STAFF[role])}</small></h1>${role === 'pc' ? `<button class="chip" data-act="sound" aria-pressed="${soundOn}">Sound ${soundOn ? 'on' : 'off'}</button>` : ''}</header>
+      <header class="topbar"><h1>${esc(st.name)}<small>Orders on the shop PC</small></h1><button class="chip" data-act="sound" aria-pressed="${soundOn}">Sound ${soundOn ? 'on' : 'off'}</button></header>
       <div class="content" style="padding-bottom:40px">
-        ${role === 'pc' ? `<div class="who"><span>Working on the PC now:</span>${['Front counter', STAFF.tinter, STAFF.manager].map(w => `<button class="chip ${pcWho === w ? 'on' : ''}" data-act="pcWho" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : ''}
-        ${role === 'manager' ? `<div class="stats" style="margin-bottom:14px"><div class="stat"><div class="k">Waiting over ${LATE_MIN} min</div><div class="v"${late ? ' style="color:#C40D1C"' : ''}>${late}</div></div><div class="stat"><div class="k">Problems</div><div class="v"${prob ? ' style="color:#C40D1C"' : ''}>${prob}</div></div></div>` : ''}
+        ${whoHtml()}
+        ${late || prob ? `<div class="warnbox" style="margin:0 0 14px">${[late && `${late} order${late === 1 ? ' is' : 's are'} waiting longer than ${LATE_MIN} minutes.`, prob && `${prob} order${prob === 1 ? ' has' : 's have'} a problem.`].filter(Boolean).join(' ')}</div>` : ''}
         <div class="board">${cols.map(([name, list]) => `<section><h2>${name} <span>${list.length}</span></h2>${list.map(shopCard).join('') || '<p class="muted" style="margin:0 0 8px">Nothing here.</p>'}</section>`).join('')}</div>
         ${done.length ? `<div class="section-title">Finished</div><div class="board">${done.map(shopCard).join('')}</div>` : ''}
         <div class="demobox"><b>For the demo</b>
           <div class="chip-row">${STORES.map(s => `<button class="chip ${s.id === shopId ? 'on' : ''}" data-act="shopPick" data-v="${s.id}">${esc(s.town)}</button>`).join('')}</div>
           ${newHere().some(o => !isLate(o)) ? `<button class="btn btn-light" style="margin-top:10px" data-act="demoLate">Pretend ${LATE_MIN} minutes passed</button>` : ''}
-          <p class="muted" style="margin:10px 0 0">In real life each person logs in and only sees their own store.</p></div>
+          <p class="muted" style="margin:10px 0 0">In real life each store only sees its own orders.</p></div>
       </div>` };
   };
 
@@ -1957,6 +1965,7 @@
     return { nav: null, bar, html: `
       <header class="topbar"><button class="back" data-act="back" aria-label="Back to all orders">${I.back}</button><h1>${esc(o.no)}<small>${esc(o.siteName)}</small></h1>${pill(o)}</header>
       <div class="content with-bar two"><div>
+        ${whoHtml()}
         <div class="tinter-head"><b>${esc(o.business)}</b>${esc(o.siteName)}<br>${o.method === 'collect' ? 'Collect' : 'Deliver'} on ${nice(o.date)}${tint ? '<br>Painter confirmed every colour ✓' : ''}</div>${refBox(o)}
         ${o.mine && cbOf(o) ? `<div class="banner"><b>${rand(cbOf(o))} of the painter’s ${fpOf(o) ? cbOf(o) > fpOf(o) ? 'free paint bonus and money back' : 'free paint bonus' : 'money back'} is used on this order.</b> Invoice the full order. The credit is on the purchase order.</div>` : ''}
         ${o.over ? '<div class="warn"><b>More than the painter\'s credit left.</b> Check with the manager before you start.</div>' : ''}
@@ -2078,7 +2087,7 @@
       case 'sound': soundOn = !soundOn; if (soundOn) beep(); return show();
       case 'pcWho': pcWho = v; return show();
       case 'shopPick': shopId = v; STORE_ROLES.forEach(r => delete stacks[r]); return top();
-      case 'demoLate': newHere().forEach(x => { x.sentMs -= LATE_MIN * 60000; }); checkLate(); return show(role === 'manager' ? '' : 'The manager gets a warning now.');
+      case 'demoLate': newHere().forEach(x => { x.sentMs -= LATE_MIN * 60000; }); checkLate(); return show();
       case 'readyBy': p.ready = v; return show();
       case 'okPrice':
         if (!o.ask) return show();
@@ -2383,7 +2392,7 @@
   }
 
   // ---------- Owner side: the person who runs PocketPainter ----------
-  // Sees sales totals and invoice numbers of every contractor. Never sites, products, prices per item or profit.
+  // Sees sales totals and invoice numbers only. Never which contractor it is, and never sites, products, prices per item or profit.
   // A sale counts once Prominent's tax invoice exists: the net amount before VAT, less credit notes. Orders alone never count.
   const OWNER = { cell: '820000001', pin: '1234' };
   const OWNER_CON = { DA: ['CZA00001', 'Demo Painters A'], DB: ['CZA00002', 'Demo Painters B'], DC: ['CZA00003', 'Demo Coatings C'], DD: ['CZA00004', 'Demo Roofing D'], DE: ['CZA00005', 'Demo Decorators E'] };
@@ -2419,9 +2428,9 @@
   const feeOf = (net, t = terms) => { const share = round2(Math.max(0, net) * t.pct / 100); return { share, fixed: t.fixed, total: round2(share + t.fixed) }; };
   const pctText = n => String(n).replace('.', ',') + '%';
 
-  // Compares two lists on account number + invoice number. Every invoice lands in exactly one group.
+  // Compares two lists on invoice number. Every invoice lands in exactly one group.
   function recon(mine, theirs) {
-    const left = [...theirs], key = s => plainRef(s.acct) + '|' + plainRef(s.no), same = [], diff = [];
+    const left = [...theirs], key = s => plainRef(s.no), same = [], diff = [];
     mine.forEach(s => {
       const n = left.findIndex(t => key(t) === key(s)), t = n < 0 ? null : left.splice(n, 1)[0];
       if (t && Math.abs(t.net - s.net) < 0.005) same.push(s); else diff.push({ id: key(s), kind: t ? 'amount' : 'mine', s, mine: s.net, theirs: t ? t.net : 0 });
@@ -2450,7 +2459,7 @@
   }
   const ownPill = i => `<span class="status-pill ${/Invoiced|Agreed/.test(i.label) ? 'ready' : /settle/.test(i.label) ? 'prob' : ''}">${i.label}</span>`;
   const minus = n => (n < 0 ? '\u2212\u00A0' : '') + rand(Math.abs(n));
-  const saleRow = s => `<div class="row"><div class="main"><div class="t">${esc(s.no)}</div><div class="s">${nice(s.date)} · ${esc(s.shop)}<br>${s.net < 0 ? 'Credit note' : s.po ? `App order ${esc(s.po)}` : 'At the counter, card scanned'}</div></div><div class="r">${minus(s.net)}</div></div>`;
+  const saleRow = s => `<div class="row"><div class="main"><div class="t">${esc(s.no)}</div><div class="s">${nice(s.date)} · ${esc(s.shop)}<br>${s.net < 0 ? 'Credit note' : s.po ? 'App order' : 'At the counter, card scanned'}</div></div><div class="r">${minus(s.net)}</div></div>`;
   const ownTop = (h, small) => `<header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${h}<small>${small}</small></h1></header>`;
   const groupBy = (l, k) => Object.values(l.reduce((g, s) => { (g[s[k]] = g[s[k]] || []).push(s); return g; }, {})).map(list => ({ list, first: list[0], net: sumNet(list) })).sort((a, b) => b.net - a.net);
 
@@ -2458,7 +2467,7 @@
     if (!ownMonths().includes(ownMonth)) ownMonth = ownMonths()[0];
     const l = sales(ownMonth), info = monthInfo(ownMonth), cons = groupBy(l, 'acct'), app = l.filter(s => s.po), counter = l.filter(s => !s.po), loose = notLinked();
     return { nav: null, html: `
-      <header class="topbar"><h1>PocketPainter owner<small>All contractors, all branches</small></h1><button class="chip" data-act="ownOut">Log out</button></header>
+      <header class="topbar"><h1>PocketPainter owner<small>Totals only, no names</small></h1><button class="chip" data-act="ownOut">Log out</button></header>
       <div class="content two"><div>
         <div class="chip-row" style="margin-bottom:12px">${[...ownMonths()].reverse().slice(-3).map(m => `<button class="chip ${m === ownMonth ? 'on' : ''}" data-act="ownMonth" data-v="${m}">${monthName(m, 1)}</button>`).join('')}</div>
         <div class="wallet"><div class="label">Sales through the app, before VAT</div><div class="amount">${rand(info.net)}</div>
@@ -2469,20 +2478,11 @@
         <div class="list">${ownMonths().map(m => { const i = monthInfo(m); return `<button class="row" data-go="ownerMonth" data-id="${m}"><div class="main"><div class="t">${monthName(m)}</div><div class="s" style="margin-top:3px">${ownPill(i)}</div></div><div class="r">${rand(i.fee.total)}<small class="g">on ${randWhole(i.net)}</small></div>${I.chev}</button>`; }).join('')}</div>
         <button class="btn btn-light" style="margin-top:10px" data-go="ownerTerms">My terms: ${pctText(terms.pct)}${terms.fixed ? ` + ${randWhole(terms.fixed)} a month` : ' of sales'}</button>
       </div><div>
-        <div class="section-title">Contractors in ${monthName(ownMonth)}</div>
-        <div class="list">${cons.map(c => `<button class="row" data-go="ownerCon" data-id="${esc(c.first.acct)}"><div class="main"><div class="t">${esc(c.first.name)}</div><div class="s">${esc(c.first.acct)} · ${c.list.length} invoice${c.list.length === 1 ? '' : 's'}</div></div><div class="r">${rand(c.net)}</div>${I.chev}</button>`).join('')}</div>
         <div class="section-title">Branches in ${monthName(ownMonth)}</div>
         <div class="list">${groupBy(l, 'shop').map(b => `<div class="row"><div class="main"><div class="t">${esc(b.first.shop)}</div><div class="s">${b.list.length} invoice${b.list.length === 1 ? '' : 's'}</div></div><div class="r">${rand(b.net)}</div></div>`).join('')}</div>
-        <p class="demo-note">Demo figures. You see sales totals only, never a contractor's sites, clients or profit.</p>
+        <div class="banner" style="margin-top:16px"><b>You don't see names.</b> A contractor's name, account number, sites and profit are never shown here.</div>
+        <p class="demo-note">Demo figures.</p>
       </div></div>` };
-  };
-
-  screens.ownerCon = p => {
-    const all = sales().filter(s => s.acct === p.id), l = all.filter(s => s.date.slice(0, 7) === ownMonth), name = (all[0] || {}).name || '';
-    return { nav: null, html: `${ownTop(esc(name), esc(p.id))}
-      <div class="content"><div class="facts sums">${ownMonths().map(m => `<div class="fact"><span>${monthName(m)}</span><span>${rand(sumNet(all.filter(s => s.date.slice(0, 7) === m)))}</span></div>`).join('')}</div>
-        <div class="section-title">Invoices in ${monthName(ownMonth)}</div>${l.length ? `<div class="list">${l.map(saleRow).join('')}</div>` : '<p class="muted">Nothing bought this month.</p>'}
-        <p class="demo-note">Amounts are before VAT.</p></div>` };
   };
 
   screens.ownerMonth = p => {
@@ -2500,7 +2500,7 @@
         <p class="muted" style="margin:8px 2px 0">Before VAT. Add VAT on your invoice if your company is registered for it.</p>
         ${a ? `<div class="section-title">Compared with Prominent's list</div>
           <div class="okbox">${a.same.length} of ${l.length} invoices agree ✓</div>
-          ${a.diff.map(d => { const f = st.fix[d.id], w = why[d.kind]; return `<div class="${f ? 'demobox' : 'probbox'}" style="${f ? 'margin:0 0 14px;border-style:solid;background:var(--card)' : ''}"><b>${w[0]}: ${esc(d.s.no)}</b><br>${esc(d.s.name)}, ${nice(d.s.date)}<br>${d.s.po ? `App order ${esc(d.s.po)}` : 'At the counter, card scanned'}
+          ${a.diff.map(d => { const f = st.fix[d.id], w = why[d.kind]; return `<div class="${f ? 'demobox' : 'probbox'}" style="${f ? 'margin:0 0 14px;border-style:solid;background:var(--card)' : ''}"><b>${w[0]}: ${esc(d.s.no)}</b><br>${esc(d.s.shop)}, ${nice(d.s.date)}<br>${d.s.po ? 'App order' : 'At the counter, card scanned'}
             <div class="facts sums" style="margin-top:10px;color:var(--ink)"><div class="fact"><span>Your list</span><span>${d.kind === 'theirs' ? 'Not there' : minus(d.mine)}</span></div><div class="fact"><span>Prominent's list</span><span>${d.kind === 'mine' ? 'Not there' : minus(d.theirs)}</span></div></div>
             <div class="btn2">${f ? `<button class="btn btn-light" data-act="ownFix" data-id="${esc(d.id)}" data-v="">${f === 'theirs' ? w[1] : w[2]} ✓ (change)</button>` : `<button class="btn btn-light" data-act="ownFix" data-id="${esc(d.id)}" data-v="mine">${w[2]}</button><button class="btn btn-primary" data-act="ownFix" data-id="${esc(d.id)}" data-v="theirs">${w[1]}</button>`}</div></div>`; }).join('')}
           ${a.open ? '<p class="muted" style="margin:0 2px">A difference only counts in the total once you settle it. Ask Prominent for the invoice before you choose.</p>' : ''}` : ''}
@@ -2541,20 +2541,20 @@
   }
   function ownerCsv(m) {
     const q = s => { s = String(s); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }, amt = n => n.toFixed(2).replace('.', ',');
-    const rows = [...sales(m)].reverse().map(s => [q(s.acct), q(s.name), q(s.no), q(s.date), q(s.shop), q(s.po || 'Counter, card scanned'), amt(s.net)].join(';'));
-    return new Blob(['\uFEFF' + ['Account number;Contractor;Invoice number;Date;Branch;Purchase order;Net amount before VAT', ...rows].join('\r\n') + '\r\n'], { type: 'text/csv' });
+    const rows = [...sales(m)].reverse().map(s => [q(s.no), q(s.date), q(s.shop), q(s.net < 0 ? 'Credit note' : s.po ? 'App order' : 'Counter, card scanned'), amt(s.net)].join(';'));
+    return new Blob(['\uFEFF' + ['Invoice number;Date;Branch;Bought;Net amount before VAT', ...rows].join('\r\n') + '\r\n'], { type: 'text/csv' });
   }
   function ownerPdf(m) {
     const X = 40, R = 555, pages = [], l = [...sales(m)].reverse(), st = stateOf(m), t = st.done || terms, net = sumNet(l), fee = feeOf(net, t); let ops, y;
     const f = n => (Math.round(n * 100) / 100).toString();
     const text = (s, x, yy, size = 9, bold = false, al = 'l') => { const w = textWidth(s, size, bold); ops.push(`BT 0 0 0 rg /F${bold ? 2 : 1} ${size} Tf ${f(al === 'r' ? x - w : x)} ${f(842 - yy)} Td (${pdfCodes(s).map(n => (n === 40 || n === 41 || n === 92 ? '\\' : '') + String.fromCharCode(n)).join('')}) Tj ET`); };
     const line = (yy, w = 0.3) => ops.push(`${w} w 0 0 0 RG ${X} ${f(842 - yy)} m ${R} ${f(842 - yy)} l S`);
-    const cols = [[X + 4, 56], [X + 62, 118], [X + 184, 66], [X + 252, 56], [X + 312, 62], [X + 378, 62]];
-    const head = () => { ops.push(`.87 .88 .9 rg ${X} ${f(842 - y - 18)} ${R - X} 18 re f`); ['Account', 'Contractor', 'Invoice', 'Date', 'Branch', 'Order'].forEach((h, n) => text(h, cols[n][0], y + 12, 8.5, true)); text('Net amount', R - 4, y + 12, 8.5, true, 'r'); y += 18; };
+    const cols = [[X + 4, 90], [X + 104, 80], [X + 194, 100], [X + 304, 90]];
+    const head = () => { ops.push(`.87 .88 .9 rg ${X} ${f(842 - y - 18)} ${R - X} 18 re f`); ['Invoice', 'Date', 'Branch', 'Bought'].forEach((h, n) => text(h, cols[n][0], y + 12, 8.5, true)); text('Net amount', R - 4, y + 12, 8.5, true, 'r'); y += 18; };
     const page = () => { ops = []; pages.push(ops); y = 44; };
     page(); text('PocketPainter', X, y + 8, 18, true); text('SALES STATEMENT', R, y + 8, 14, true, 'r'); y += 28; text('To: Prominent Paints', X, y, 10); text(monthName(m), R, y, 11, true, 'r'); y += 14; line(y, 1.4); y += 16; head();
     l.forEach(s => {
-      const cells = [s.acct, s.name, s.no, nice(s.date), s.shop.replace(' Paint Centre', ''), s.net < 0 ? 'Credit note' : s.po || 'Card scan'].map((c, n) => wrapText(c, 8.5, false, cols[n][1])), h = Math.max(...cells.map(c => c.length)) * 11 + 7;
+      const cells = [s.no, nice(s.date), s.shop.replace(' Paint Centre', ''), s.net < 0 ? 'Credit note' : s.po ? 'App order' : 'Card scan'].map((c, n) => wrapText(c, 8.5, false, cols[n][1])), h = Math.max(...cells.map(c => c.length)) * 11 + 7;
       if (y + h > 790) { page(); head(); }
       cells.forEach((c, n) => c.forEach((q, k) => text(q, cols[n][0], y + 12 + k * 11, 8.5))); text((s.net < 0 ? '-' : '') + num(Math.abs(s.net)), R - 4, y + 12, 8.5, false, 'r'); y += h; line(y);
     });
@@ -2564,6 +2564,96 @@
     y += 34; [...(st.done ? ['This is the list both sides agreed on.'] : ['Please check this list against your own sales and send your queries within 5 working days.', 'The final fee is worked out on the total we both agree on.']), 'Demo statement with made-up figures.'].forEach(s => { text(s, X, y, 9); y += 13; });
     pages.forEach((p, n) => { ops = p; if (pages.length > 1) text(`Page ${n + 1} of ${pages.length}`, R, 818, 8.5, false, 'r'); });
     return pdfFile(pages);
+  }
+
+  // ================= SALES REP (on the phone) =================
+  // Sees only their own clients, and only what Prominent already has: account, invoices, app orders and the colours on them.
+  // Never another supplier, a site's costs, money back or profit. Every page checks again that it belongs to that client.
+  const REP_CLIENTS = { DA: { limit: 150000, paidTo: '2026-10-31' }, DB: { limit: 80000, paidTo: '2026-09-30' }, DC: { limit: 120000, paidTo: '2026-10-31' } };   // made up. The other demo contractors have another rep.
+  const REP_SENT = {};
+  const refOf = i => i.poRef || (siteOf(i.site) || {}).name || '';
+  function repClients() {
+    const a = account(), openOf = i => (a.open.find(x => x.inv === i) || { amount: 0 }).amount;
+    const mine = { acct: acctNo() || 'No number yet', id: 'PR', name: USER.business, limit: ACCOUNT.limit, owe: a.owe, waiting: a.waiting, invoices: INVOICES.map(i => ({ ...i, ref: refOf(i), left: openOf(i) })), orders: myOrders() };
+    const rest = Object.entries(REP_CLIENTS).map(([id, c]) => {
+      const [acct, name] = OWNER_CON[id];
+      const invoices = OWNER_LIST.filter(x => x[0] === id).map(([, no, date, shop, net, po]) => { const amount = net < 0 ? -withVat(-net) : withVat(net); return { no, date, due: cutOf(date, -1), store: shopName(shop), ref: po || 'Bought at the counter', amount, left: date <= c.paidTo ? 0 : amount, lines: [{ code: '', name: net < 0 ? 'Paint returned' : 'Paint and colour charges', ctext: '', qty: 1, price: net }] }; });
+      return { acct, id, name, limit: c.limit, owe: cents(invoices.reduce((t, i) => t + i.left, 0)), waiting: 0, invoices, orders: ORDERS.filter(o => !o.mine && o.account === acct) };
+    });
+    return [mine, ...rest].map(c => {
+      const open = c.invoices.filter(i => i.left), colours = [...new Set([...c.invoices.flatMap(i => i.lines), ...c.orders.filter(o => o.status !== 'Cancelled').flatMap(o => o.items)].map(l => l.colour).filter(Boolean))].map(colourOf);
+      // A credit note comes off the oldest invoices, so it is never overdue itself
+      const overdue = Math.max(0, cents(open.filter(i => i.due < ACCOUNT.asOf).reduce((t, i) => t + i.left, 0)));
+      return { ...c, invoices: [...c.invoices].sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : 0), open, colours, overdue, left: cents(c.limit - c.owe), busy: c.orders.filter(isOpen), ages: AGES.map((n, k) => [n, cents(open.filter(i => ageOf(i.date) === k).reduce((t, i) => t + i.left, 0))]) };
+    }).map(c => ({ ...c, low: c.left < c.limit * 0.1 }));
+  }
+  const clientOf = id => repClients().find(c => c.id === id);
+  const REP_PICKS = [['all', 'All', () => true], ['due', 'Overdue', c => c.overdue], ['low', 'Low credit', c => c.low], ['busy', 'Open orders', c => c.busy.length]];
+  const repTop = (h, small) => `<header class="topbar"><button class="back" data-act="back" aria-label="Back">${I.back}</button><h1>${esc(h)}<small>${esc(small)}</small></h1></header>`;
+  screens.rep = p => {
+    const all = repClients().sort((a, b) => !!b.overdue - !!a.overdue || (a.name < b.name ? -1 : 1)), q = (p.q || '').trim().toLowerCase(), pick = REP_PICKS.find(x => x[0] === (p.pick || 'all'));
+    const list = all.filter(pick[2]).filter(c => !q || `${c.name} ${c.acct}`.toLowerCase().includes(q));
+    return { nav: null, html: `
+      <header class="topbar"><h1>My clients<small>${esc(REP)} · Prominent · Updated ${niceShort(ACCOUNT.asOf)} at ${ACCOUNT.asOfTime}</small></h1></header>
+      <div class="content">
+        <label class="search" for="repSearch">${I.search}<input id="repSearch" type="search" placeholder="Search a client or account number" value="${esc(p.q || '')}" autocomplete="off"></label>
+        <div class="chip-row" style="margin-bottom:14px">${REP_PICKS.map(([k, n, f]) => `<button class="chip ${pick[0] === k ? 'on' : ''}" data-act="repPick" data-v="${k}" aria-pressed="${pick[0] === k}">${n} ${all.filter(f).length}</button>`).join('')}</div>
+        <div class="list">${list.map(c => `<button class="row" data-go="repClient" data-id="${c.id}"><div class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.acct)}</div>${c.overdue ? `<div class="s bad">${rand(c.overdue)} overdue</div>` : c.low ? '<div class="s bad">Low credit</div>' : ''}${c.busy.length ? `<div class="s">${c.busy.length} open order${c.busy.length === 1 ? '' : 's'}</div>` : ''}</div><div class="r">${rand(c.left)}<small class="g">credit left</small></div>${I.chev}</button>`).join('') || '<div class="row"><div class="main muted">No client matches.</div></div>'}</div>
+        <p class="demo-note">Demo clients and figures. A rep only sees their own clients. A client never sees another client.</p>
+      </div>` };
+  };
+  const sentText = key => REP_SENT[key] ? `<div class="s" style="color:var(--green);font-weight:600">Sent at ${REP_SENT[key]} ✓</div>` : '';
+  screens.repClient = p => {
+    const c = clientOf(p.id), k = (kind, no) => `${c.id}~${kind}~${no}`, some = p.all ? c.invoices : c.invoices.slice(0, 4);
+    return { nav: null, html: `${repTop(c.name, c.acct)}
+      <div class="content">
+        <div class="wallet"><div class="label">Credit left</div><div class="amount">${rand(c.left)}</div><div class="owe"><span>Owes<b>${rand(c.owe)}</b></span><span>Limit<b>${rand(c.limit)}</b></span></div></div>
+        ${c.overdue ? `<div class="warnbox">${rand(c.overdue)} is overdue.</div>` : ''}${c.waiting ? `<div class="banner" style="margin:12px 0 0">The client says ${rand(c.waiting)} is paid. It is not on the statement yet.</div>` : ''}
+        <div class="ages plain">${c.ages.filter((a, n) => n < 3 || a[1]).map(([n, v], i) => `<div class="${i > 1 && v ? 'late' : ''}"><span>${n}</span><b>${rand(v)}</b></div>`).join('')}</div>
+        <button class="btn btn-primary" style="margin-top:12px" data-go="repDoc" data-id="${k('statement', '')}">See or send the statement</button>${sentText(k('statement', ''))}
+        ${c.orders.length ? `<div class="section-title">Orders in the app</div><div class="list">${[...c.orders].reverse().map(o => `<button class="row" data-go="repDoc" data-id="${k('order', o.no)}">${itemPic(o.items[0])}<div class="main"><div class="t">${esc(poName(o))}</div><div class="s">${esc(o.items.map(itemText).join(', '))}<br>${esc(o.storeName)}</div>${sentText(k('order', o.no))}</div>${pill(o)}</button>`).join('')}</div>` : ''}
+        <hr class="side" data-w="" hidden>
+        <div class="section-title">Invoices ${c.invoices.length > 4 ? `<button data-act="repAll">${p.all ? 'Show fewer' : `See all ${c.invoices.length}`}</button>` : ''}</div>
+        <div class="list">${some.map(i => `<button class="row" data-go="repDoc" data-id="${k('invoice', i.no)}"><div class="main"><div class="t">${esc(i.no)}</div><div class="ref">${esc(i.ref)}</div><div class="s">${nice(i.date)}</div>${sentText(k('invoice', i.no))}</div><div class="r">${minus(i.amount)}<small class="${i.left > 0 && i.due < ACCOUNT.asOf ? 'late' : 'g'}">${i.amount < 0 ? 'Credit note' : !i.left ? 'Paid' : i.due < ACCOUNT.asOf ? 'Overdue' : i.left < i.amount ? `${rand(i.left)} to pay` : `Pay by ${niceShort(i.due)}`}</small></div>${I.chev}</button>`).join('')}</div>
+        ${c.colours.length ? `<div class="section-title">Colour cards</div><div class="card-grid">${c.colours.map(x => `<button class="ccard" data-go="repDoc" data-id="${k('colour', x.id)}">${cardPic(x)}<div class="t">${esc(x.name)}</div><div class="s">${esc(x.product)}</div>${sentText(k('colour', x.id))}</button>`).join('')}</div>` : ''}
+        <p class="demo-note">Demo figures. You see what Prominent has. Other suppliers, money back and profit are never shown.</p>
+      </div>` };
+  };
+  // One paper of one client: { c, kind, no, x }. Nothing comes back when the paper is not that client's.
+  function repPaper(key) {
+    const [id, kind, no] = key.split('~'), c = clientOf(id), x = !c ? null : kind === 'statement' ? c : kind === 'invoice' ? c.invoices.find(i => i.no === no) : kind === 'order' ? c.orders.find(o => o.no === no) : c.colours.find(k => k.id === no);
+    return x ? { c, kind, no, x } : null;
+  }
+  const repName = d => d.kind === 'statement' ? 'Statement' : d.kind === 'order' ? poName(d.x) : d.kind === 'colour' ? d.x.name : d.no;
+  function stmtPaper(c) {
+    let run = 0;
+    return `<div class="paper"><div class="p-top"><div><b class="p-brand">Prominent Paints</b></div><div class="p-title"><b>STATEMENT</b><br>${nice(ACCOUNT.asOf)}</div></div>
+      <div class="p-info"><div><span>Client</span><b>${esc(c.name)}</b></div><div><span>Account number</span><b>${esc(c.acct)}</b></div></div>
+      <table><thead><tr><th>Open invoice</th><th>Pay by</th><th>To pay</th><th>Balance</th></tr></thead><tbody>${[...c.open].sort((a, b) => a.date < b.date ? -1 : 1).map(i => { run = cents(run + i.left); return `<tr><td>${esc(i.no)}<small>${niceShort(i.date)} · ${esc(i.ref)}</small></td><td>${i.left < 0 ? 'Credit' : niceShort(i.due)}</td><td>${i.left < 0 ? '−' : ''}${num(Math.abs(i.left))}</td><td>${num(run)}</td></tr>`; }).join('') || '<tr><td colspan="4">Nothing to pay.</td></tr>'}</tbody></table>
+      <div class="p-tot">${c.ages.filter(a => a[1]).map(([n, v]) => `<div><span>${n}</span><span>${rand(v)}</span></div>`).join('')}<div class="big"><span>Owed</span><span>${rand(c.owe)}</span></div></div>
+      <div class="p-foot">Sample statement, not a real document.</div><div class="p-stamp" aria-hidden="true">SAMPLE</div></div>`;
+  }
+  screens.repDoc = p => {
+    const d = repPaper(p.id); if (!d) return { nav: null, html: `${repTop('Not found', '')}<div class="content"><p class="muted">This is not one of your client's papers.</p></div>` };
+    const { c, kind, x } = d, at = REP_SENT[p.id];
+    const body = kind === 'statement' ? stmtPaper(c) : kind === 'invoice' ? invPaper(x, { no: c.id === 'PR' ? acctNo() : c.acct, name: c.name, vat: '', ref: x.ref })
+      : kind === 'order' ? `${stepsHtml(x)}<div class="section-title">What was ordered</div><div class="list">${x.items.map(it => `<div class="row">${itemPic(it)}<div class="main"><div class="t">${esc(itemName(it))}</div><div class="s">${it.colour ? esc(colourOf(it.colour).product) : ''}</div></div><div class="r">${it.qty}${it.colour ? ` × ${it.size} L` : ''}</div></div>`).join('')}<div class="row sumrow"><div class="main"><div class="t">Total with VAT</div></div><div class="r">${rand(x.total)}</div></div></div>`
+      : `<div class="big-card">${cardPic(x)}</div><div class="facts" style="margin-top:14px">${[['Product', x.product], ['Base', x.base], ['First tinted', nice(x.tinted)], ['Tinted at', x.store]].map(([a, b]) => `<div class="fact"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}</div>`;
+    return { nav: null, bar: `<button class="btn ${at ? 'btn-light' : 'btn-primary'}" data-act="repSend" data-id="${esc(p.id)}">${at ? 'Send again' : `Send to ${esc(c.name)}`}</button>`, html: `${repTop(repName(d), c.name)}
+      <div class="content with-bar">${at ? `<div class="okbox">Sent to ${esc(c.name)} at ${at} ✓</div>` : ''}${body}
+        <p class="demo-note">It goes to this client's own PocketPainter app, so it can't reach another client. Demo only: no email or WhatsApp is sent.</p></div>` };
+  };
+  // Every button of the sales rep's screens. Returns true when it handled the tap.
+  function repAct(a, el) {
+    const p = stack[stack.length - 1].p;
+    if (a === 'repPick') { p.pick = el.dataset.v; render(); return true; }
+    if (a === 'repAll') { p.all = !p.all; render(); return true; }
+    if (a !== 'repSend') return false;
+    const d = repPaper(el.dataset.id); if (!d) return true;
+    REP_SENT[el.dataset.id] = clock();
+    // Only the demo painter has an app to receive it. The other clients are made up.
+    if (d.c.id === 'PR') notify(['painter'], { no: d.no || 'statement', go: { statement: 'statement', invoice: 'invoice', order: 'sent', colour: 'colour' }[d.kind] }, `${REP} sent you ${d.kind === 'statement' ? 'your statement' : d.kind === 'order' ? 'an update on your order' : d.kind === 'colour' ? 'a colour card' : 'an invoice'}`, d.kind === 'statement' ? `You owe ${rand(d.c.owe)}.` : d.kind === 'order' ? `${repName(d)}: ${statusText(d.x)}` : d.kind === 'colour' ? `${d.x.name}, ${d.x.product}` : `${d.no}, ${minus(d.x.amount)}`);
+    render(); window.scrollTo(0, 0); toast(`Sent to ${d.c.name}. Demo only.`); return true;
   }
 
   // ================= ROUTER =================
@@ -2581,7 +2671,8 @@
   function render() {
     saveSoon();
     const cur = stack[stack.length - 1];
-    if (['sent', 'shopOrder', 'invoice'].includes(cur.name)) readNotes(role, cur.p.id);
+    if (['sent', 'shopOrder', 'invoice', 'colour'].includes(cur.name)) readNotes(role, cur.p.id);
+    if (cur.name === 'statement') readNotes(role, 'statement');
     const s = screens[cur.name](cur.p);
     $('view').innerHTML = s.html + (s.bar ? `<div class="actionbar">${s.bar}</div>` : '');
     $('nav').hidden = !s.nav || !!s.bar;
@@ -2618,7 +2709,7 @@
     if (a === 'clubOk') { CLUB.seen = clubEarned(); return render(); }
     if (a === 'openCard') { $('cardClub').hidden = !clubIn(); return $('cardSheet').classList.add('open'); }
     if (a === 'noteOk') { readNotes('painter', el.dataset.id); return render(); }
-    if (ownerAct(a, el) || orderAct(a, el)) return;
+    if (ownerAct(a, el) || repAct(a, el) || orderAct(a, el)) return;
     if (a === 'age') { const p = stack[stack.length - 1].p, v = el.dataset.v; if (v === 'all' || p.age === +v) delete p.age; else p.age = +v; return render(); }
     if (a === 'saveAcct') {
       const v = $('acctNo').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -2703,9 +2794,9 @@
 
   $('view').addEventListener('input', e => {
     const t = e.target;
-    if (t.id === 'siteSearch') {
+    if (t.id === 'siteSearch' || t.id === 'repSearch') {
       const cur = stack[stack.length - 1]; cur.p.q = t.value;
-      const pos = t.selectionStart; render(); const n = $('siteSearch'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (err) {}
+      const pos = t.selectionStart; render(); const n = $(t.id); n.focus(); try { n.setSelectionRange(pos, pos); } catch (err) {}
     }
     if (t.id === 'payAmount') payDraft.amount = t.value;
     if (t.dataset.tint) {   // any change after a check means the formula must be checked again
@@ -2749,7 +2840,7 @@
 
   $('view').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'msgText') { const o = orderOf(e.target.dataset.no), text = e.target.value.trim(); if (text) { delete msgDraft[role + o.no]; sendMsg(o, text); } } });
   $('strip').addEventListener('click', e => { const b = e.target.closest('[data-role]'); if (b) setRole(b.dataset.role); });
-  $('push').addEventListener('click', () => { $('push').classList.remove('show'); const id = $('push').dataset.id, name = $('push').dataset.inv ? 'invoice' : role === 'painter' ? 'sent' : 'shopOrder', cur = stack[stack.length - 1]; if (cur.name === name && cur.p.id === id) render(); else go(name, { id }); });
+  $('push').addEventListener('click', () => { $('push').classList.remove('show'); const id = $('push').dataset.id, name = $('push').dataset.go || ($('push').dataset.inv ? 'invoice' : role === 'painter' ? 'sent' : 'shopOrder'), cur = stack[stack.length - 1]; if (cur.name === name && cur.p.id === id) render(); else go(name, { id }); });
   $('nav').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'logout') { store.del('pp_logged_in'); $('view').hidden = true; $('nav').hidden = true; $('strip').hidden = true; $('push').classList.remove('show'); $('login').hidden = false; window.scrollTo(0, 0); return; }
